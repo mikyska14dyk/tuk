@@ -181,10 +181,36 @@
     l2.appendChild(e2); f.appendChild(l2);
     var err = el('div', 'min-height:20px;font-size:13px;color:#B03A3A', msg || ''); err.setAttribute('role', 'alert'); f.appendChild(err);
     var btn = el('button', 'height:54px;border:none;border-radius:17px;background:#BE4668;color:#FFFFFF;font:600 16px ' + FONT + ';cursor:pointer', 'Přihlásit se'); btn.type = 'submit'; f.appendChild(btn);
+    var mode = 'in';
+    var sw = el('button', 'min-height:44px;border:none;background:transparent;color:#8F2F4C;font:600 14px ' + FONT + ';cursor:pointer', 'Jsem tu poprvé: nastavit heslo'); sw.type = 'button'; f.appendChild(sw);
+    function setMode(m) {
+      mode = m; btn.disabled = false;
+      btn.textContent = m === 'in' ? 'Přihlásit se' : 'Nastavit heslo';
+      sw.textContent = m === 'in' ? 'Jsem tu poprvé: nastavit heslo' : 'Už heslo mám: přihlásit se';
+      l2.firstChild.nodeValue = m === 'in' ? 'Heslo' : 'Vymysli si heslo (aspoň 8 znaků)';
+      e2.autocomplete = m === 'in' ? 'current-password' : 'new-password';
+    }
+    sw.onclick = function () { err.textContent = ''; err.style.color = '#B03A3A'; setMode(mode === 'in' ? 'up' : 'in'); };
     f.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var em = e1.value.trim(), pw = e2.value;
       if (!em || !pw) { err.textContent = 'Vyplň e-mail i heslo.'; return; }
+      err.style.color = '#B03A3A';
+      if (mode === 'up') {
+        if (pw.length < 8) { err.textContent = 'Heslo musí mít aspoň 8 znaků.'; return; }
+        btn.disabled = true; btn.textContent = 'Nastavuju…'; err.textContent = '';
+        sb.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: location.origin + location.pathname.replace(/[^/]*$/, '') } }).then(function (r) {
+          if (r.error) throw r.error;
+          if (r.data && r.data.session) return;
+          e2.value = ''; setMode('in'); err.style.color = '#3F7559';
+          err.textContent = 'Skoro hotovo. Přišel ti e-mail, klikni v něm na potvrzení a pak se tady přihlas.';
+        }).catch(function (e) {
+          setMode('up');
+          var m = (e && e.message) || '';
+          err.textContent = /database error|not allowed|disabled/i.test(m) ? 'Tenhle e-mail do Ťuku nepatří.' : /already/i.test(m) ? 'Účet už existuje, přihlas se.' : /rate|seconds/i.test(m) ? 'Moc pokusů. Zkus to za chvíli znovu.' : /password/i.test(m) ? 'Heslo je moc slabé, zkus delší.' : 'Nejde se připojit. Zkus to za chvilku znovu.';
+        });
+        return;
+      }
       btn.disabled = true; btn.textContent = 'Přihlašuju…'; err.textContent = '';
       sb.auth.signInWithPassword({ email: em, password: pw }).then(function (r) {
         if (r.error) throw r.error;
