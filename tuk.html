@@ -13,6 +13,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:anti
 button{font-family:inherit;cursor:pointer}
 @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
 @keyframes pop{0%{transform:scale(1)}30%{transform:scale(.88)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media (min-width:700px){.scr{padding-left:calc((100% - 620px) / 2) !important;padding-right:calc((100% - 620px) / 2) !important}}
 </style>
 
 <style>html,body{margin:0;height:100%;background:#FBF5F0;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}#app{min-height:100%}[style*="flex-direction:column"]>:not([style*="flex-grow:1"]){flex-shrink:0}</style>
@@ -20,7 +21,7 @@ button{font-family:inherit;cursor:pointer}
 <div id="app"></div>
 <template id="tpl">
 
-<div style="width:100vw;height:100dvh;box-sizing:border-box;background:#FBF5F0;display:flex;flex-direction:column;color:#2B1E22;overflow:hidden">
+<div class="scr" style="width:100vw;height:100dvh;box-sizing:border-box;background:#FBF5F0;display:flex;flex-direction:column;color:#2B1E22;overflow:hidden">
   <div style="padding:22px 22px 6px;display:flex;align-items:center;gap:12px;flex-shrink:0">
     <a href="./" aria-label="Zpět" style="width:44px;height:44px;border-radius:22px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
@@ -135,11 +136,12 @@ button{font-family:inherit;cursor:pointer}
   }; }
   window.__dcStart = function(templateEl, Comp, props, key){
     tpl = templateEl; root = document.getElementById('app'); comp = new Comp(props);
-    const SK = 'tuk:' + key, SKIP = /^(stack|pendingPush|popping|dragging|dragDx|kolo|moodSheet|moodOpen|curPts|nakupDraft|nakupRenam|menuSent|menuDraft|choreDraft|denDraft|replayN|kresloToast|curBrush|curColor|curSize)/;
+    const SK = 'tuk:' + key, SKIP = /^(stack|pendingPush|popping|dragging|dragDx|kolo|moodSheet|moodOpen|curPts|nakupDraft|nakupRenam|menuSent|menuDraft|choreDraft|denDraft|replayN|kresloToast|curBrush|curColor|curSize|stickerMenu|stickerSel)/;
     try { const saved = JSON.parse(localStorage.getItem(SK) || 'null'); if (saved) comp.state = Object.assign({}, comp.state, saved); } catch (e) {}
     let saveT = 0; window.__dcSave = function(){ clearTimeout(saveT); saveT = setTimeout(function(){ try { const o = {}; for (const k in comp.state) if (!SKIP.test(k)) o[k] = comp.state[k]; localStorage.setItem(SK, JSON.stringify(o)); } catch (e) {} }, 300); };
     ['click','input','keydown','pointerdown','pointermove','pointerup','pointercancel'].forEach(t => document.addEventListener(t, dispatch(t), t.startsWith('pointer') ? { passive: true } : false));
     document.addEventListener('scroll', dispatch('scroll'), true);
+    const _onIn = dispatch('input'); document.addEventListener('change', (ev) => { if (ev.target && ev.target.type === 'file') _onIn(ev); });
     render();
   };
 })();
