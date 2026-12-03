@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ťuk</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ťuk"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FBF5F0"><meta name="robots" content="noindex,nofollow">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&amp;family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#BE4668;text-decoration:none}a:hover{color:#8F2F4C}
+button{font-family:inherit;cursor:pointer}
+.wheelWrap{transform-origin:50% 50%}
+.screenBtn{all:unset;box-sizing:border-box;cursor:pointer}
+.moodRange{width:100%;height:44px;margin:0;accent-color:#2B1E22;cursor:pointer}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes sheetFade{from{opacity:0}to{opacity:1}}
+.sheetUp{animation:sheetUp .32s cubic-bezier(.2,.9,.3,1)}
+.sheetFade{animation:sheetFade .25s ease}
+@media (prefers-reduced-motion: reduce){.sheetUp,.sheetFade{animation:none}}
+</style>
+
+<style>html,body{margin:0;height:100%;background:#FBF5F0;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}#app{min-height:100%}[style*="flex-direction:column"]>:not([style*="flex-grow:1"]){flex-shrink:0}</style>
+</head><body>
+<div id="app"></div>
+<template id="tpl">
+
+
+<div style="width:100vw;height:100dvh;position:relative;overflow:hidden;background:#2B1E22" onPointerDown="{{onDown}}" onPointerMove="{{onMove}}" onPointerUp="{{onUp}}" onPointerCancel="{{onUp}}">
+
+  <!-- ===== DNES ===== -->
+  <div style="{{dnes.wrap}}">
+    <div style="width:100%;height:100%;box-sizing:border-box;background:#FBF5F0;display:flex;flex-direction:column;color:#2B1E22;overflow:hidden">
+
+      <div style="padding:26px 22px 14px;display:flex;align-items:flex-end;justify-content:space-between">
+        <div>
+          <div style="font-family:Fraunces,Georgia,serif;font-size:27px;font-weight:600;color:#BE4668;line-height:1">Ťuk</div>
+          <div style="font-size:13px;color:#857076;margin-top:5px">středa 25. listopadu</div>
+        </div>
+        <div style="width:40px;height:40px;border-radius:20px;background:#F7E4E9;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#8F2F4C">T</div>
+      </div>
+
+      <div style="flex-grow:1;overflow:hidden;padding:0 22px;display:flex;flex-direction:column;gap:14px">
+
+        <div style="background:#FFFFFF;border-radius:22px;padding:20px">
+          <div style="display:flex;align-items:center;gap:7px;margin-bottom:11px">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C8794C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"></path></svg>
+            <span style="font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#C8794C">Ráno od Mikiho</span>
+          </div>
+          <p style="font-family:Fraunces,Georgia,serif;font-size:20px;line-height:1.45;margin:0;color:#2B1E22">Dneska to bude dlouhý den, ale večer jsem celý tvůj. Drž se, zlato.</p>
+          <div style="font-size:12px;color:#A79498;margin-top:13px">doručeno v 7:00</div>
+        </div>
+
+        <button onClick="{{moodOpen}}" class="screenBtn" style="display:flex;align-items:center;gap:14px;width:100%;background:#FFFFFF;border-radius:22px;padding:13px 16px 13px 13px;border:1px solid #EFE2DC">
+          <svg width="54" height="54" viewBox="0 0 160 160" aria-hidden="true" style="flex-shrink:0">
+            <circle cx="80" cy="80" r="74" fill="{{mf.fill}}"></circle>
+            <circle cx="44" cy="96" r="11" fill="#F0A58C" opacity="{{mf.cheek}}"></circle>
+            <circle cx="116" cy="96" r="11" fill="#F0A58C" opacity="{{mf.cheek}}"></circle>
+            <ellipse cx="58" cy="68" rx="6" ry="{{mf.eyeRy}}" fill="#2B1E22"></ellipse>
+            <ellipse cx="102" cy="68" rx="6" ry="{{mf.eyeRy}}" fill="#2B1E22"></ellipse>
+            <path d="{{mf.mouth}}" fill="none" stroke="#2B1E22" stroke-width="5" stroke-linecap="round"></path>
+          </svg>
+          <span style="flex-grow:1;min-width:0">
+            <span style="display:block;font-size:12px;color:#6E595F">Jak se dnes máš?</span>
+            <span style="display:block;font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:600;color:#2B1E22;margin-top:2px">{{moodTitle}}</span>
+            <span style="display:block;font-size:12px;color:#6E595F;margin-top:2px">{{moodSub}}</span>
+          </span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9B3B8" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex-shrink:0"><path d="M9 6l6 6-6 6"></path></svg>
+        </button>
+
+        <button onClick="{{goMenu}}" class="screenBtn" style="display:block;width:100%;text-align:left;background:#FFFFFF;border-radius:22px;padding:17px 18px;border:1px solid #EFE2DC">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+            <div style="min-width:0">
+              <div style="font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#4E8A6B;margin-bottom:6px">Miki potvrdil</div>
+              <div style="font-size:15px;font-weight:500;color:#2B1E22">Film: Romantika</div>
+              <div style="font-size:13px;color:#857076;margin-top:3px">dnes večer · doma, s vínem</div>
+            </div>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9B3B8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+          </div>
+        </button>
+
+        <div style="background:#2B1E22;border-radius:22px;padding:18px;display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:13px;color:#D9C6C9">Výročí svatby</div>
+            <div style="font-family:Fraunces,Georgia,serif;font-size:19px;color:#FFFFFF;margin-top:4px">26. června</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-family:Fraunces,Georgia,serif;font-size:34px;font-weight:600;color:#F0A58C;line-height:1">208</div>
+            <div style="font-size:11px;color:#D9C6C9;letter-spacing:.06em">DNÍ</div>
+          </div>
+        </div>
+
+        <button onClick="{{goKreslo}}" class="screenBtn" style="display:flex;align-items:center;gap:13px;background:#F7E4E9;border-radius:22px;padding:15px 18px;width:100%;text-align:left">
+          <span style="width:38px;height:38px;border-radius:19px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#BE4668" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.12 2.12 0 00-3-3L5 17v3z"></path></svg>
+          </span>
+          <span style="min-width:0">
+            <span style="display:block;font-size:14px;font-weight:500;color:#2B1E22">Nakreslil ti něco</span>
+            <span style="display:block;font-size:12px;color:#8A6B73;margin-top:2px">před 20 minutami · nepřehráno</span>
+          </span>
+        </button>
+
+      </div>
+
+      <nav style="display:flex;padding:9px 8px 20px;background:#FFFFFF;border-top:1px solid #F0E4DF">
+        <button onClick="{{goDnes}}" class="screenBtn" style="flex-grow:1;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#BE4668" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5M5.5 9.5V20h13V9.5"></path></svg>
+          <span style="font-size:10px;font-weight:500;color:#BE4668">Dnes</span>
+        </button>
+        <button onClick="{{goMenu}}" class="screenBtn" style="flex-grow:1;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#9B868B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.6 6h.01M3.6 12h.01M3.6 18h.01"></path></svg>
+          <span style="font-size:10px;color:#9B868B">Menu</span>
+        </button>
+        <button onClick="{{goKreslo}}" class="screenBtn" style="flex-grow:1;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#9B868B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.12 2.12 0 00-3-3L5 17v3z"></path></svg>
+          <span style="font-size:10px;color:#9B868B">Kreslení</span>
+        </button>
+        <a href="tuk.html" style="flex-grow:1;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#9B868B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.4A3.9 3.9 0 0112 8a3.9 3.9 0 017 2.6c0 5-7 9.4-7 9.4z"></path></svg>
+          <span style="font-size:10px;color:#9B868B">Ťuk</span>
+        </a>
+        <a href="kupony.html" style="flex-grow:1;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#9B868B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 006.5 6h11A2.5 2.5 0 0120 8.5a2 2 0 000 7A2.5 2.5 0 0117.5 18h-11A2.5 2.5 0 014 15.5a2 2 0 000-7z"></path></svg>
+          <span style="font-size:10px;color:#9B868B">Kupóny</span>
+        </a>
+      </nav>
+
+    </div>
+    <div style="{{dnes.overlay}}"></div>
+  </div>
+
+  <!-- ===== MENU ===== -->
+  <div style="{{menu.wrap}}">
+    <div style="width:100%;height:100%;box-sizing:border-box;background:#FBF5F0;display:flex;flex-direction:column;color:#2B1E22;overflow:hidden">
+
+      <div style="padding:22px 22px 10px;display:flex;align-items:center;gap:12px">
+        <button onClick="{{pop}}" aria-label="Zpět" class="screenBtn" style="width:34px;height:34px;border-radius:17px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+        </button>
+        <div style="font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;color:#2B1E22">Menu</div>
+      </div>
+
+      <div style="padding:4px 22px 10px;display:flex;gap:8px;overflow-x:auto">
+        <sc-for list="{{menuCats}}" as="c" hint-placeholder-count="4">
+          <button onClick="{{c.pick}}" style="{{c.btn}}">{{c.icon}} {{c.label}}</button>
+        </sc-for>
+      </div>
+
+      <div style="flex-grow:1;min-height:0;overflow-y:auto;padding:10px 22px 12px;display:flex;flex-direction:column;gap:10px">
+
+        <button onClick="{{goKolo}}" class="screenBtn" style="display:flex;align-items:center;gap:13px;background:#2B1E22;border-radius:20px;padding:16px 18px;width:100%;text-align:left">
+          <span style="width:36px;height:36px;border-radius:18px;background:#F0A58C;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:17px">🎡</span>
+          <span style="min-width:0;flex-grow:1">
+            <span style="display:block;font-size:14px;font-weight:500;color:#FFFFFF">Nevím, zatoč kolem</span>
+            <span style="display:block;font-size:12px;color:#D9C6C9;margin-top:2px">vybere a ty doladíš</span>
+          </span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D9C6C9" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+        </button>
+
+        <button onClick="{{goNakup}}" class="screenBtn" style="display:flex;align-items:center;gap:13px;background:#FFFFFF;border:1px solid #EFE2DC;border-radius:20px;padding:15px 18px;width:100%;text-align:left">
+          <span style="width:36px;height:36px;border-radius:18px;background:#EAF3DE;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px">🛒</span>
+          <span style="min-width:0;flex-grow:1">
+            <span style="display:block;font-size:14px;font-weight:500;color:#2B1E22">Nákupní seznam</span>
+            <span style="display:block;font-size:12px;color:#857076;margin-top:2px">sdílíte oba, uvidíte hned</span>
+          </span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9B3B8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+        </button>
+
+        <div style="display:flex;align-items:center;gap:8px;background:#FFFFFF;border:1.5px dashed #D9C6C9;border-radius:17px;padding:6px 6px 6px 15px;flex-shrink:0">
+          <input value="{{menuDraft}}" onChange="{{menuDraftChange}}" onKeyDown="{{menuDraftKey}}" placeholder="{{menuDraftHint}}" aria-label="Vlastní možnost" maxlength="40" style="flex-grow:1;min-width:0;height:44px;border:none;outline:none;background:transparent;font-family:inherit;font-size:14px;font-weight:500;color:#2B1E22">
+          <button onClick="{{menuAddCustom}}" style="{{menuAddBtn}}">Přidat</button>
+        </div>
+
+        <sc-for list="{{menuItems}}" as="it" hint-placeholder-count="6">
+          <button onClick="{{it.pick}}" style="{{it.card}}">
+            <span style="font-size:19px">{{it.emoji}}</span>
+            <span style="flex-grow:1;text-align:left;font-size:14px;font-weight:500;color:#2B1E22">{{it.label}}</span>
+            <sc-if value="{{it.custom}}" hint-placeholder-val="{{ false }}">
+              <span style="font-size:11px;font-weight:600;color:#8F2F4C;background:#F7E4E9;padding:3px 8px;border-radius:8px">vlastní</span>
+            </sc-if>
+            <sc-if value="{{it.on}}" hint-placeholder-val="{{ false }}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#BE4668" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"></path></svg>
+            </sc-if>
+          </button>
+        </sc-for>
+
+      </div>
+
+      <div style="padding:10px 22px 22px;flex-shrink:0">
+        <button onClick="{{menuSend}}" style="{{menuSendBtn}}">
+          {{menuSendLabel}}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"></path></svg>
+        </button>
+      </div>
+
+    </div>
+    <div style="{{menu.overlay}}"></div>
+  </div>
+
+  <!-- ===== KOLO ===== -->
+  <div style="{{kolo.wrap}}">
+    <div style="width:100%;height:100%;box-sizing:border-box;background:#FBF5F0;display:flex;flex-direction:column;color:#2B1E22;overflow:hidden">
+
+      <div style="padding:22px 22px 4px;display:flex;align-items:center;gap:12px">
+        <button onClick="{{pop}}" aria-label="Zpět" class="screenBtn" style="width:34px;height:34px;border-radius:17px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+        </button>
+        <div style="font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;color:#2B1E22">Kolo štěstí</div>
+      </div>
+
+      <div style="padding:10px 22px 0;display:flex;gap:6px">
+        <sc-for list="{{koloCats}}" as="c" hint-placeholder-count="5">
+          <button onClick="{{c.pick}}" style="{{c.btn}}">{{c.icon}} {{c.label}}</button>
+        </sc-for>
+      </div>
+
+      <div style="flex-grow:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+
+        <div style="background:#2B1E22;color:#FFFFFF;font-size:12px;font-weight:500;padding:6px 14px;border-radius:12px;display:flex;align-items:center;gap:6px">
+          <span>{{koloCatIcon}}</span><span>Točíš: {{koloCatLabel}}</span>
+        </div>
+
+        <div style="position:relative;width:350px;height:362px;padding-top:12px">
+
+          <svg width="152" height="34" viewBox="0 0 152 34" style="position:absolute;left:50%;bottom:4px;margin-left:-76px;z-index:0" aria-hidden="true">
+            <path d="M14 2 L138 2 L116 32 L36 32 Z" fill="#6B4430"></path>
+            <path d="M14 2 L138 2 L116 32 L36 32 Z" fill="none" stroke="#3A2416" stroke-width="1.5"></path>
+            <path d="M30 8h92M26 16h100M22 24h108" stroke="#5a3824" stroke-width="1" opacity=".5"></path>
+          </svg>
+
+          <div style="position:absolute;left:50%;top:0;margin-left:-12px;z-index:3;transform-origin:50% 0%;{{koloFlapStyle}}">
+            <svg width="24" height="32" viewBox="0 0 24 32" aria-hidden="true">
+              <circle cx="12" cy="5" r="4.5" fill="url(#koloBolt)" stroke="#3A2416" stroke-width="1"></circle>
+              <path d="M4.5 6 L19.5 6 L12 28 Z" fill="#caa06a" stroke="#6B4430" stroke-width="1.3" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+
+          <div class="wheelWrap" style="position:absolute;left:10px;top:12px;width:330px;height:330px;cursor:grab;touch-action:none;{{koloWheelStyle}}" onPointerDown="{{wheelDown}}" onPointerMove="{{wheelMove}}" onPointerUp="{{wheelUp}}" onPointerCancel="{{wheelUp}}">
+            <svg width="330" height="330" viewBox="0 0 280 280" aria-hidden="true" style="display:block">
+              <defs>
+                <radialGradient id="koloRim" cx="50%" cy="50%" r="50%">
+                  <stop offset="76%" stop-color="#8a5a3a"></stop>
+                  <stop offset="88%" stop-color="#6b4228"></stop>
+                  <stop offset="100%" stop-color="#432813"></stop>
+                </radialGradient>
+                <radialGradient id="koloBolt" cx="35%" cy="32%" r="75%">
+                  <stop offset="0%" stop-color="#f3d9a0"></stop>
+                  <stop offset="55%" stop-color="#b9873f"></stop>
+                  <stop offset="100%" stop-color="#6b4228"></stop>
+                </radialGradient>
+              </defs>
+              <circle cx="140" cy="140" r="138" fill="url(#koloRim)"></circle>
+              <sc-for list="{{koloSlices}}" as="s" hint-placeholder-count="6">
+                <path d="{{s.d}}" fill="{{s.fill}}"></path>
+              </sc-for>
+              <sc-for list="{{koloSlices}}" as="s" hint-placeholder-count="6">
+                <path d="{{s.grain}}" fill="none" stroke="#2B1E22" stroke-opacity=".07" stroke-width="2"></path>
+              </sc-for>
+              <circle cx="140" cy="140" r="136" fill="none" stroke="#3A2416" stroke-width="2.5"></circle>
+              <sc-for list="{{koloPegs}}" as="p" hint-placeholder-count="6">
+                <circle cx="{{p.x}}" cy="{{p.y}}" r="6.5" fill="url(#koloBolt)" stroke="#3A2416" stroke-width="1"></circle>
+              </sc-for>
+            </svg>
+            <div style="position:absolute;left:0;top:0;width:280px;height:280px;transform:scale(1.1786);transform-origin:0 0;pointer-events:none">
+              <sc-for list="{{koloLabels}}" as="l" hint-placeholder-count="6">
+                <div style="{{l.style}}">{{l.text}}</div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="position:absolute;left:50%;top:147px;width:66px;height:66px;margin:0 0 0 -33px;border-radius:33px;z-index:1;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#9a6a42,#6b4228 70%,#432813);box-shadow:0 2px 5px rgba(0,0,0,.4)">
+            <div style="width:48px;height:48px;border-radius:24px;background:#FBF5F0;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:inset 0 0 0 2px #3A2416">{{koloCatIcon}}</div>
+          </div>
+        </div>
+
+        <sc-if value="{{koloShowResult}}" hint-placeholder-val="{{ false }}">
+          <div style="background:#FFFFFF;border-radius:18px;padding:14px 20px;text-align:center;min-width:220px">
+            <div style="font-size:12px;color:#A79498">Kolo vybralo</div>
+            <div style="font-family:Fraunces,Georgia,serif;font-size:20px;font-weight:600;color:#2B1E22;margin-top:3px">{{koloResult}}</div>
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button onClick="{{koloSpin}}" style="flex:1;background:#F2E7E3;border:none;border-radius:12px;padding:10px;font-size:12px;font-weight:500;color:#6E595F">Znovu</button>
+              <button onClick="{{useInMenu}}" style="flex:1.3;background:{{koloAccent}};color:#FFFFFF;border:none;border-radius:12px;padding:10px;font-size:12px;font-weight:500">Použít v menu</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{koloShowSpin}}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{koloSpin}}" style="background:#2B1E22;color:#FFFFFF;border:none;border-radius:17px;padding:14px 34px;font-size:15px;font-weight:500;display:flex;align-items:center;gap:9px">
+            {{koloSpinLabel}}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2v6h-6M3 22v-6h6M3.5 9A9 9 0 0120 7M20.5 15a9 9 0 01-16.5 2"></path></svg>
+          </button>
+        </sc-if>
+      </div>
+
+    </div>
+    <div style="{{kolo.overlay}}"></div>
+  </div>
+
+  <!-- ===== KRESLENÍ ===== -->
+  <div style="{{kreslo.wrap}}">
+    <div style="width:100%;height:100%;box-sizing:border-box;background:#FBF5F0;display:flex;flex-direction:column;color:#2B1E22;overflow:hidden">
+
+      <div style="padding:22px 22px 10px;display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button onClick="{{pop}}" aria-label="Zpět" class="screenBtn" style="width:34px;height:34px;border-radius:17px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+          </button>
+          <div style="font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;color:#2B1E22">Kreslení</div>
+        </div>
+        <button aria-label="Galerie" style="width:34px;height:34px;border-radius:17px;background:#FFFFFF;border:none;display:flex;align-items:center;justify-content:center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="9" cy="9" r="2"></circle><path d="M21 15l-5-5L5 21"></path></svg>
+        </button>
+      </div>
+
+      <div style="padding:6px 22px 0;display:flex;gap:8px">
+        <sc-for list="{{kresloBrushes}}" as="b" hint-placeholder-count="5">
+          <button onClick="{{b.pick}}" aria-label="{{b.label}}" style="{{b.btn}}">{{b.icon}}</button>
+        </sc-for>
+        <div style="flex-grow:1"></div>
+        <sc-for list="{{kresloColors}}" as="c" hint-placeholder-count="5">
+          <button onClick="{{c.pick}}" aria-label="barva" style="{{c.btn}}"></button>
+        </sc-for>
+      </div>
+
+      <div style="padding:8px 22px 10px;display:flex;gap:6px;align-items:center">
+        <button onClick="{{undoStroke}}" aria-label="Zpět tah" style="{{undoBtnStyle}}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 10L4 15l5 5"></path><path d="M4 15h11a5 5 0 005-5 5 5 0 00-5-5H10"></path></svg>
+        </button>
+        <button onClick="{{redoStroke}}" aria-label="Vrátit tah" style="{{redoBtnStyle}}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10l5 5-5 5"></path><path d="M20 15H9a5 5 0 01-5-5 5 5 0 015-5h5"></path></svg>
+        </button>
+        <div style="width:1px;height:20px;background:#EFE2DC;margin:0 2px"></div>
+        <button onClick="{{resetDraw}}" aria-label="Vymazat vše" style="height:34px;border-radius:12px;border:none;background:#FFFFFF;display:flex;align-items:center;gap:6px;padding:0 12px;font-size:12px;color:#B45353">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B45353" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>
+          Reset
+        </button>
+      </div>
+
+      <div style="flex-grow:1;margin:0 22px;border-radius:24px;background:#FFFFFF;position:relative;overflow:hidden;touch-action:none;cursor:crosshair" onPointerDown="{{drawDown}}" onPointerMove="{{drawMove}}" onPointerUp="{{drawUp}}" onPointerCancel="{{drawUp}}">
+        <svg viewBox="0 0 346 560" width="100%" height="100%" style="display:block" role="img" aria-label="Kreslicí plátno">
+          <defs>
+            <filter id="blurSoft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"></feGaussianBlur></filter>
+            <filter id="blurGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3"></feGaussianBlur></filter>
+          </defs>
+          <sc-for list="{{strokeLayers}}" as="l" hint-placeholder-count="0">
+            <path d="{{l.d}}" fill="none" stroke="{{l.color}}" stroke-width="{{l.width}}" stroke-opacity="{{l.opacity}}" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:{{l.blend}}" filter="{{l.filter}}"></path>
+          </sc-for>
+          <sc-for list="{{stampShapes}}" as="st" hint-placeholder-count="0">
+            <path transform="translate({{st.x}}, {{st.y}})" d="M0,-6 C-3,-10 -9,-7 -9,-2 C-9,3 -4,7 0,11 C4,7 9,3 9,-2 C9,-7 3,-10 0,-6 Z" fill="{{st.color}}"></path>
+          </sc-for>
+          <sc-if value="{{showHint}}" hint-placeholder-val="{{ true }}">
+            <text x="173" y="290" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="16" fill="#D9C6C9">ťukni a maluj</text>
+          </sc-if>
+        </svg>
+      </div>
+
+      <div style="padding:14px 22px 24px;display:flex;gap:10px">
+        <button style="flex:1;background:#FFFFFF;border:1px solid #EFE2DC;border-radius:15px;padding:13px;font-size:13px;font-weight:500;color:#6E595F;display:flex;align-items:center;justify-content:center;gap:7px">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4a1 1 0 001 1h3l5 4V5L7 9H4a1 1 0 00-1 1z"></path></svg>
+          Přehrát
+        </button>
+        <button style="flex:1.4;background:#BE4668;color:#FFFFFF;border:none;border-radius:15px;padding:13px;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:7px">
+          Poslat Mikimu
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"></path></svg>
+        </button>
+      </div>
+
+    </div>
+    <div style="{{kreslo.overlay}}"></div>
+  </div>
+
+  <!-- ===== NÁKUPNÍ SEZNAM ===== -->
+  <div style="{{nakup.wrap}}">
+    <div style="width:100%;height:100%;box-sizing:border-box;background:#FBF5F0;display:flex;flex-direction:column;color:#2B1E22;overflow:hidden">
+
+      <div style="padding:22px 22px 6px;display:flex;align-items:center;gap:12px">
+        <button onClick="{{pop}}" aria-label="Zpět" class="screenBtn" style="width:34px;height:34px;border-radius:17px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+        </button>
+        <div style="font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;color:#2B1E22">Nákupní seznam</div>
+      </div>
+
+      <div style="padding:2px 22px 10px;display:flex;align-items:center;gap:8px">
+        <div style="display:flex">
+          <span style="width:22px;height:22px;border-radius:11px;background:#F7E4E9;border:2px solid #FBF5F0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#8F2F4C">T</span>
+          <span style="width:22px;height:22px;border-radius:11px;background:#2B1E22;border:2px solid #FBF5F0;margin-left:-7px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:#FFFFFF">M</span>
+        </div>
+        <span style="font-size:12px;color:#857076">sdílíte oba — kdo přidá, hned to vidíte oba</span>
+      </div>
+
+      <div style="padding:4px 22px 10px;display:flex;gap:8px;overflow-x:auto;flex-shrink:0">
+        <sc-for list="{{nakupLists}}" as="l" hint-placeholder-count="2">
+          <sc-if value="{{l.editing}}" hint-placeholder-val="{{ false }}">
+            <div style="flex-shrink:0;display:flex;align-items:center;gap:4px;background:#FFFFFF;border-radius:13px;padding:4px 4px 4px 12px;border:1.5px solid #2B1E22">
+              <input value="{{l.draft}}" onChange="{{l.onChange}}" onKeyDown="{{l.onKey}}" aria-label="Název seznamu" style="border:none;outline:none;font-size:13px;font-weight:500;font-family:inherit;width:84px;background:transparent;color:#2B1E22">
+              <button onClick="{{l.commit}}" aria-label="Potvrdit název" style="width:26px;height:26px;border-radius:9px;border:none;background:#2B1E22;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:12px">✓</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{l.notEditing}}" hint-placeholder-val="{{ true }}">
+            <div style="flex-shrink:0;display:flex;align-items:center">
+              <button onClick="{{l.pick}}" style="{{l.btn}}">{{l.name}}</button>
+              <sc-if value="{{l.on}}" hint-placeholder-val="{{ false }}">
+                <button onClick="{{l.edit}}" aria-label="Přejmenovat seznam" style="width:26px;height:26px;border-radius:9px;border:none;background:transparent;color:#6E595F;font-size:12px;margin-left:-4px">✎</button>
+              </sc-if>
+            </div>
+          </sc-if>
+        </sc-for>
+        <button onClick="{{nakupAddList}}" aria-label="Nový seznam" style="flex-shrink:0;width:34px;height:34px;border-radius:13px;border:1px dashed #D9C6C9;background:transparent;color:#8A6B73;font-size:16px;display:flex;align-items:center;justify-content:center">+</button>
+      </div>
+
+      <div style="padding:2px 22px 8px;display:flex;align-items:center;gap:8px;flex-shrink:0">
+        <div style="flex-grow:1;min-width:0;display:flex;align-items:center;gap:6px;background:#FFFFFF;border:1.5px dashed #D9C6C9;border-radius:16px;padding:4px 4px 4px 14px">
+          <input value="{{nakupDraft}}" onChange="{{nakupDraftChange}}" onKeyDown="{{nakupDraftKey}}" placeholder="Přidej cokoliv…" aria-label="Přidat položku" maxlength="40" style="flex-grow:1;min-width:0;height:44px;border:none;outline:none;background:transparent;font-family:inherit;font-size:14px;font-weight:500;color:#2B1E22">
+          <button onClick="{{nakupAddDraft}}" style="{{nakupAddBtn}}">Přidat</button>
+        </div>
+      </div>
+
+      <div style="padding:0 22px 6px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;min-height:36px">
+        <span style="font-size:12px;color:#857076">{{nakupCount}}</span>
+        <button onClick="{{nakupClearDone}}" style="{{nakupClearBtn}}">Smazat hotové</button>
+      </div>
+
+      <div style="flex-grow:1;min-height:0;overflow-y:auto;padding:2px 22px 8px;display:flex;flex-direction:column;gap:8px">
+        <sc-for list="{{nakupItems}}" as="it" hint-placeholder-count="4">
+          <div style="display:flex;align-items:stretch;flex-shrink:0;background:#FFFFFF;border-radius:16px">
+            <button onClick="{{it.toggle}}" aria-pressed="{{it.pressed}}" style="flex-grow:1;min-width:0;min-height:52px;display:flex;align-items:center;gap:12px;background:transparent;border:none;border-radius:16px 0 0 16px;padding:0 6px 0 15px;text-align:left;font-family:inherit">
+              <span style="{{it.boxStyle}}">{{it.check}}</span>
+              <span style="{{it.textStyle}}">{{it.text}}</span>
+            </button>
+            <button onClick="{{it.remove}}" aria-label="Smazat položku" style="width:48px;min-height:52px;flex-shrink:0;background:transparent;border:none;border-radius:0 16px 16px 0;display:flex;align-items:center;justify-content:center">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#B9A6AB" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+            </button>
+          </div>
+        </sc-for>
+        <sc-if value="{{nakupEmpty}}" hint-placeholder-val="{{ false }}">
+          <div style="padding:30px 10px;text-align:center;color:#A79498;font-size:13px">zatím prázdno — napiš něco nahoře nebo ťukni na návrh níž</div>
+        </sc-if>
+      </div>
+
+      <div style="padding:6px 0 24px;flex-shrink:0">
+        <div style="font-size:11px;color:#857076;margin:0 22px 8px">rychle přidat</div>
+        <div style="display:flex;gap:7px;overflow-x:auto;padding:0 22px">
+          <sc-for list="{{nakupChips}}" as="ch" hint-placeholder-count="6">
+            <button onClick="{{ch.add}}" style="{{ch.style}}">{{ch.prefix}}{{ch.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+
+    </div>
+    <div style="{{nakup.overlay}}"></div>
+  </div>
+
+  <!-- ===== NÁŠ TÝDEN (nálada) ===== -->
+  <div style="{{nalada.wrap}}">
+    <div style="width:100%;height:100%;box-sizing:border-box;background:#FBF5F0;display:flex;flex-direction:column;color:#2B1E22;overflow:hidden">
+
+      <div style="padding:22px 22px 6px;display:flex;align-items:center;gap:12px">
+        <button onClick="{{pop}}" aria-label="Zpět" class="screenBtn" style="width:44px;height:44px;border-radius:22px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+        </button>
+        <div>
+          <div style="font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;color:#2B1E22">Náš týden</div>
+          <div style="font-size:12px;color:#6E595F;margin-top:1px">nálady vidíte oba</div>
+        </div>
+      </div>
+
+      <div style="flex-grow:1;min-height:0;overflow-y:auto;padding:10px 22px 22px;display:flex;flex-direction:column;gap:12px">
+
+        <button onClick="{{moodOpen}}" class="screenBtn" style="display:flex;align-items:center;gap:14px;width:100%;background:#FFFFFF;border-radius:22px;padding:13px 16px 13px 13px;border:1px solid #EFE2DC">
+          <svg width="54" height="54" viewBox="0 0 160 160" aria-hidden="true" style="flex-shrink:0">
+            <circle cx="80" cy="80" r="74" fill="{{mf.fill}}"></circle>
+                  <circle cx="44" cy="96" r="11" fill="#F0A58C" opacity="{{mf.cheek}}"></circle>
+                  <circle cx="116" cy="96" r="11" fill="#F0A58C" opacity="{{mf.cheek}}"></circle>
+                  <ellipse cx="58" cy="68" rx="7" ry="{{mf.eyeRy}}" fill="#2B1E22"></ellipse>
+                  <ellipse cx="102" cy="68" rx="7" ry="{{mf.eyeRy}}" fill="#2B1E22"></ellipse>
+                  <path d="{{mf.mouth}}" fill="none" stroke="#2B1E22" stroke-width="7" stroke-linecap="round"></path>
+          </svg>
+          <span style="flex-grow:1;min-width:0">
+            <span style="display:block;font-size:12px;color:#6E595F">Dnes</span>
+            <span style="display:block;font-family:Fraunces,Georgia,serif;font-size:19px;font-weight:600;color:#2B1E22;margin-top:2px">{{moodTitle}}</span>
+            <span style="display:block;font-size:12px;color:#6E595F;margin-top:2px">{{moodSub}}</span>
+          </span>
+          <span style="font-size:13px;font-weight:600;color:#8F2F4C;flex-shrink:0">Upravit</span>
+        </button>
+
+        <div style="background:#FFFFFF;border:1px solid #EFE2DC;border-radius:24px;padding:16px 10px 12px 14px">
+          <div style="font-size:14px;font-weight:600;margin-bottom:12px">Posledních 7 dní</div>
+          <div style="display:flex;align-items:stretch;gap:6px">
+            <div style="width:58px;flex-shrink:0;display:flex;flex-direction:column;font-size:12px;font-weight:500;color:#6E595F">
+              <span style="height:28px"></span>
+              <span style="height:46px;display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:4px;background:#BE4668"></span>Ty</span>
+              <span style="height:46px;display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:4px;background:#2B1E22"></span>Miki</span>
+            </div>
+            <div style="flex-grow:1;display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));gap:2px">
+              <sc-for list="{{weekDays}}" as="d" hint-placeholder-count="7">
+                <button onClick="{{d.pick}}" aria-pressed="{{d.pressed}}" aria-label="{{d.aria}}" style="{{d.col}}">
+                  <span style="{{d.head}}">{{d.short}}</span>
+                  <span style="height:46px;display:flex;align-items:center;justify-content:center">
+                    <sc-if value="{{d.hasMe}}" hint-placeholder-val="{{ true }}">
+                      <svg width="30" height="30" viewBox="0 0 160 160" aria-hidden="true">
+                  <circle cx="80" cy="80" r="74" fill="{{d.me.fill}}"></circle>
+                  <circle cx="44" cy="96" r="11" fill="#F0A58C" opacity="{{d.me.cheek}}"></circle>
+                  <circle cx="116" cy="96" r="11" fill="#F0A58C" opacity="{{d.me.cheek}}"></circle>
+                  <ellipse cx="58" cy="68" rx="7" ry="{{d.me.eyeRy}}" fill="#2B1E22"></ellipse>
+                  <ellipse cx="102" cy="68" rx="7" ry="{{d.me.eyeRy}}" fill="#2B1E22"></ellipse>
+                  <path d="{{d.me.mouth}}" fill="none" stroke="#2B1E22" stroke-width="7" stroke-linecap="round"></path>
+                      </svg>
+                    </sc-if>
+                    <sc-if value="{{d.noMe}}" hint-placeholder-val="{{ false }}">
+                      <span style="width:26px;height:26px;border-radius:14px;border:1.5px dashed #C9B3B8;box-sizing:border-box"></span>
+                    </sc-if>
+                  </span>
+                  <span style="height:46px;display:flex;align-items:center;justify-content:center">
+                    <svg width="30" height="30" viewBox="0 0 160 160" aria-hidden="true">
+                  <circle cx="80" cy="80" r="74" fill="{{d.him.fill}}"></circle>
+                  <circle cx="44" cy="96" r="11" fill="#F0A58C" opacity="{{d.him.cheek}}"></circle>
+                  <circle cx="116" cy="96" r="11" fill="#F0A58C" opacity="{{d.him.cheek}}"></circle>
+                  <ellipse cx="58" cy="68" rx="7" ry="{{d.him.eyeRy}}" fill="#2B1E22"></ellipse>
+                  <ellipse cx="102" cy="68" rx="7" ry="{{d.him.eyeRy}}" fill="#2B1E22"></ellipse>
+                  <path d="{{d.him.mouth}}" fill="none" stroke="#2B1E22" stroke-width="7" stroke-linecap="round"></path>
+                    </svg>
+                  </span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:#2B1E22;border-radius:24px;padding:18px">
+          <div style="font-family:Fraunces,Georgia,serif;font-size:20px;color:#FFFFFF;margin-bottom:14px">{{weekSel.title}}</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:center;gap:11px">
+              <span style="width:30px;height:30px;border-radius:15px;background:#F7E4E9;color:#8F2F4C;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0">T</span>
+              <span style="min-width:0">
+                <span style="display:block;font-size:12px;color:#D9C6C9">Ty</span>
+                <span style="display:block;font-size:15px;font-weight:500;color:#FFFFFF;margin-top:1px">{{weekSel.me}}</span>
+              </span>
+            </div>
+            <div style="height:1px;background:#4A3A3F"></div>
+            <div style="display:flex;align-items:center;gap:11px">
+              <span style="width:30px;height:30px;border-radius:15px;background:#F0A58C;color:#2B1E22;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0">M</span>
+              <span style="min-width:0">
+                <span style="display:block;font-size:12px;color:#D9C6C9">Miki</span>
+                <span style="display:block;font-size:15px;font-weight:500;color:#FFFFFF;margin-top:1px">{{weekSel.him}}</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <div style="{{nalada.overlay}}"></div>
+  </div>
+
+  <!-- ===== NÁLADA: panel zespodu ===== -->
+  <sc-if value="{{moodSheet}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;left:0;top:0;width:100%;height:100%;z-index:20">
+      <button onClick="{{moodClose}}" aria-label="Zavřít náladu" class="screenBtn sheetFade" style="position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(43,30,34,.5)"></button>
+      <div class="sheetUp" style="position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;background:#FBF5F0;border-radius:30px 30px 0 0;padding:10px 22px 24px;color:#2B1E22;box-shadow:0 -18px 40px -18px rgba(43,30,34,.5)">
+        <div style="width:40px;height:4px;border-radius:2px;background:#D9C6C9;margin:0 auto 12px"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <div style="font-family:Fraunces,Georgia,serif;font-size:23px;font-weight:600;line-height:1.15">Teri, jak ti dnes je?</div>
+          <button onClick="{{moodClose}}" aria-label="Zavřít" class="screenBtn" style="width:44px;height:44px;border-radius:22px;background:#FFFFFF;border:1px solid #EFE2DC;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+          </button>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px;margin-top:12px;background:#FFFFFF;border:1px solid #EFE2DC;border-radius:24px;padding:14px 16px">
+          <svg width="96" height="96" viewBox="0 0 160 160" role="img" aria-label="{{moodFaceLabel}}" style="flex-shrink:0">
+            <circle cx="80" cy="80" r="74" fill="{{mf.fill}}"></circle>
+            <circle cx="44" cy="96" r="11" fill="#F0A58C" opacity="{{mf.cheek}}"></circle>
+            <circle cx="116" cy="96" r="11" fill="#F0A58C" opacity="{{mf.cheek}}"></circle>
+            <ellipse cx="58" cy="68" rx="6" ry="{{mf.eyeRy}}" fill="#2B1E22"></ellipse>
+            <ellipse cx="102" cy="68" rx="6" ry="{{mf.eyeRy}}" fill="#2B1E22"></ellipse>
+            <path d="{{mf.mouth}}" fill="none" stroke="#2B1E22" stroke-width="5" stroke-linecap="round"></path>
+          </svg>
+          <div style="min-width:0">
+            <div style="font-family:Fraunces,Georgia,serif;font-size:24px;font-weight:600;line-height:1.12">{{moodWord}}</div>
+            <div style="font-size:14px;color:#6E595F;margin-top:5px">{{energyWord}}</div>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <label for="m-mood" style="font-size:14px;font-weight:600">Nálada</label>
+            <span style="font-size:12px;color:#6E595F">velký špatný ←→ bombasticky</span>
+          </div>
+          <input id="m-mood" class="moodRange" type="range" min="0" max="100" step="1" value="{{moodV}}" onChange="{{onMoodV}}" onInput="{{onMoodV}}">
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <label for="m-energy" style="font-size:14px;font-weight:600">Energie</label>
+            <span style="font-size:12px;color:#6E595F">na dně ←→ nabitá</span>
+          </div>
+          <input id="m-energy" class="moodRange" type="range" min="0" max="100" step="1" value="{{energyV}}" onChange="{{onEnergyV}}" onInput="{{onEnergyV}}">
+        </div>
+        <div style="font-size:14px;font-weight:600;margin:6px 0 10px">Čím to je?</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <sc-for list="{{moodTags}}" as="t" hint-placeholder-count="6">
+            <button onClick="{{t.toggle}}" aria-pressed="{{t.pressed}}" style="{{t.btn}}">{{t.label}}</button>
+          </sc-for>
+        </div>
+        <button onClick="{{moodSave}}" style="width:100%;min-height:52px;margin-top:18px;border:none;border-radius:18px;background:#2B1E22;color:#FFFFFF;font-size:15px;font-weight:600">Uložit a poslat Mikimu</button>
+        <sc-if value="{{moodWeekLink}}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{goNalada}}" style="width:100%;min-height:46px;margin-top:6px;border:none;border-radius:16px;background:transparent;color:#8F2F4C;font-family:inherit;font-size:14px;font-weight:600">Zobrazit náš týden</button>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- left-edge grip, shown only when a swipe-back is possible, so it reads as a real affordance -->
+  <sc-if value="{{showGrip}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;left:4px;top:50%;width:4px;height:52px;margin-top:-26px;border-radius:2px;background:rgba(255,255,255,.55);z-index:5;pointer-events:none"></div>
+  </sc-if>
+
+</div>
+</template>
+<script>(function(global,factory){typeof exports==="object"&&typeof module!=="undefined"?module.exports=factory():typeof define==="function"&&define.amd?define(factory):(global=global||self,global.morphdom=factory())})(this,function(){"use strict";var DOCUMENT_FRAGMENT_NODE=11;function morphAttrs(fromNode,toNode){var toNodeAttrs=toNode.attributes;var attr;var attrName;var attrNamespaceURI;var attrValue;var fromValue;if(toNode.nodeType===DOCUMENT_FRAGMENT_NODE||fromNode.nodeType===DOCUMENT_FRAGMENT_NODE){return}for(var i=toNodeAttrs.length-1;i>=0;i--){attr=toNodeAttrs[i];attrName=attr.name;attrNamespaceURI=attr.namespaceURI;attrValue=attr.value;if(attrNamespaceURI){attrName=attr.localName||attrName;fromValue=fromNode.getAttributeNS(attrNamespaceURI,attrName);if(fromValue!==attrValue){if(attr.prefix==="xmlns"){attrName=attr.name}fromNode.setAttributeNS(attrNamespaceURI,attrName,attrValue)}}else{fromValue=fromNode.getAttribute(attrName);if(fromValue!==attrValue){fromNode.setAttribute(attrName,attrValue)}}}var fromNodeAttrs=fromNode.attributes;for(var d=fromNodeAttrs.length-1;d>=0;d--){attr=fromNodeAttrs[d];attrName=attr.name;attrNamespaceURI=attr.namespaceURI;if(attrNamespaceURI){attrName=attr.localName||attrName;if(!toNode.hasAttributeNS(attrNamespaceURI,attrName)){fromNode.removeAttributeNS(attrNamespaceURI,attrName)}}else{if(!toNode.hasAttribute(attrName)){fromNode.removeAttribute(attrName)}}}}var range;var NS_XHTML="http://www.w3.org/1999/xhtml";var doc=typeof document==="undefined"?undefined:document;var HAS_TEMPLATE_SUPPORT=!!doc&&"content"in doc.createElement("template");var HAS_RANGE_SUPPORT=!!doc&&doc.createRange&&"createContextualFragment"in doc.createRange();function createFragmentFromTemplate(str){var template=doc.createElement("template");template.innerHTML=str;return template.content.childNodes[0]}function createFragmentFromRange(str){if(!range){range=doc.createRange();range.selectNode(doc.body)}var fragment=range.createContextualFragment(str);return fragment.childNodes[0]}function createFragmentFromWrap(str){var fragment=doc.createElement("body");fragment.innerHTML=str;return fragment.childNodes[0]}function toElement(str){str=str.trim();if(HAS_TEMPLATE_SUPPORT){return createFragmentFromTemplate(str)}else if(HAS_RANGE_SUPPORT){return createFragmentFromRange(str)}return createFragmentFromWrap(str)}function compareNodeNames(fromEl,toEl){var fromNodeName=fromEl.nodeName;var toNodeName=toEl.nodeName;var fromCodeStart,toCodeStart;if(fromNodeName===toNodeName){return true}fromCodeStart=fromNodeName.charCodeAt(0);toCodeStart=toNodeName.charCodeAt(0);if(fromCodeStart<=90&&toCodeStart>=97){return fromNodeName===toNodeName.toUpperCase()}else if(toCodeStart<=90&&fromCodeStart>=97){return toNodeName===fromNodeName.toUpperCase()}else{return false}}function createElementNS(name,namespaceURI){return!namespaceURI||namespaceURI===NS_XHTML?doc.createElement(name):doc.createElementNS(namespaceURI,name)}function moveChildren(fromEl,toEl){var curChild=fromEl.firstChild;while(curChild){var nextChild=curChild.nextSibling;toEl.appendChild(curChild);curChild=nextChild}return toEl}function syncBooleanAttrProp(fromEl,toEl,name){if(fromEl[name]!==toEl[name]){fromEl[name]=toEl[name];if(fromEl[name]){fromEl.setAttribute(name,"")}else{fromEl.removeAttribute(name)}}}var specialElHandlers={OPTION:function(fromEl,toEl){var parentNode=fromEl.parentNode;if(parentNode){var parentName=parentNode.nodeName.toUpperCase();if(parentName==="OPTGROUP"){parentNode=parentNode.parentNode;parentName=parentNode&&parentNode.nodeName.toUpperCase()}if(parentName==="SELECT"&&!parentNode.hasAttribute("multiple")){if(fromEl.hasAttribute("selected")&&!toEl.selected){fromEl.setAttribute("selected","selected");fromEl.removeAttribute("selected")}parentNode.selectedIndex=-1}}syncBooleanAttrProp(fromEl,toEl,"selected")},INPUT:function(fromEl,toEl){syncBooleanAttrProp(fromEl,toEl,"checked");syncBooleanAttrProp(fromEl,toEl,"disabled");if(fromEl.value!==toEl.value){fromEl.value=toEl.value}if(!toEl.hasAttribute("value")){fromEl.removeAttribute("value")}},TEXTAREA:function(fromEl,toEl){var newValue=toEl.value;if(fromEl.value!==newValue){fromEl.value=newValue}var firstChild=fromEl.firstChild;if(firstChild){var oldValue=firstChild.nodeValue;if(oldValue==newValue||!newValue&&oldValue==fromEl.placeholder){return}firstChild.nodeValue=newValue}},SELECT:function(fromEl,toEl){if(!toEl.hasAttribute("multiple")){var selectedIndex=-1;var i=0;var curChild=fromEl.firstChild;var optgroup;var nodeName;while(curChild){nodeName=curChild.nodeName&&curChild.nodeName.toUpperCase();if(nodeName==="OPTGROUP"){optgroup=curChild;curChild=optgroup.firstChild;if(!curChild){curChild=optgroup.nextSibling;optgroup=null}}else{if(nodeName==="OPTION"){if(curChild.hasAttribute("selected")){selectedIndex=i;break}i++}curChild=curChild.nextSibling;if(!curChild&&optgroup){curChild=optgroup.nextSibling;optgroup=null}}}fromEl.selectedIndex=selectedIndex}}};var ELEMENT_NODE=1;var DOCUMENT_FRAGMENT_NODE$1=11;var TEXT_NODE=3;var COMMENT_NODE=8;function noop(){}function defaultGetNodeKey(node){if(node){return node.getAttribute&&node.getAttribute("id")||node.id}}function morphdomFactory(morphAttrs){return function morphdom(fromNode,toNode,options){if(!options){options={}}if(typeof toNode==="string"){if(fromNode.nodeName==="#document"||fromNode.nodeName==="HTML"){var toNodeHtml=toNode;toNode=doc.createElement("html");toNode.innerHTML=toNodeHtml}else if(fromNode.nodeName==="BODY"){var toNodeBody=toNode;toNode=doc.createElement("html");toNode.innerHTML=toNodeBody;var bodyElement=toNode.querySelector("body");if(bodyElement){toNode=bodyElement}}else{toNode=toElement(toNode)}}else if(toNode.nodeType===DOCUMENT_FRAGMENT_NODE$1){toNode=toNode.firstElementChild}var getNodeKey=options.getNodeKey||defaultGetNodeKey;var onBeforeNodeAdded=options.onBeforeNodeAdded||noop;var onNodeAdded=options.onNodeAdded||noop;var onBeforeElUpdated=options.onBeforeElUpdated||noop;var onElUpdated=options.onElUpdated||noop;var onBeforeNodeDiscarded=options.onBeforeNodeDiscarded||noop;var onNodeDiscarded=options.onNodeDiscarded||noop;var onBeforeElChildrenUpdated=options.onBeforeElChildrenUpdated||noop;var skipFromChildren=options.skipFromChildren||noop;var addChild=options.addChild||function(parent,child){return parent.appendChild(child)};var childrenOnly=options.childrenOnly===true;var fromNodesLookup=Object.create(null);var keyedRemovalList=[];function addKeyedRemoval(key){keyedRemovalList.push(key)}function walkDiscardedChildNodes(node,skipKeyedNodes){if(node.nodeType===ELEMENT_NODE){var curChild=node.firstChild;while(curChild){var key=undefined;if(skipKeyedNodes&&(key=getNodeKey(curChild))){addKeyedRemoval(key)}else{onNodeDiscarded(curChild);if(curChild.firstChild){walkDiscardedChildNodes(curChild,skipKeyedNodes)}}curChild=curChild.nextSibling}}}function removeNode(node,parentNode,skipKeyedNodes){if(onBeforeNodeDiscarded(node)===false){return}if(parentNode){parentNode.removeChild(node)}onNodeDiscarded(node);walkDiscardedChildNodes(node,skipKeyedNodes)}function indexTree(node){if(node.nodeType===ELEMENT_NODE||node.nodeType===DOCUMENT_FRAGMENT_NODE$1){var curChild=node.firstChild;while(curChild){var key=getNodeKey(curChild);if(key){fromNodesLookup[key]=curChild}indexTree(curChild);curChild=curChild.nextSibling}}}indexTree(fromNode);function handleNodeAdded(el){onNodeAdded(el);var curChild=el.firstChild;while(curChild){var nextSibling=curChild.nextSibling;var key=getNodeKey(curChild);if(key){var unmatchedFromEl=fromNodesLookup[key];if(unmatchedFromEl&&compareNodeNames(curChild,unmatchedFromEl)){curChild.parentNode.replaceChild(unmatchedFromEl,curChild);morphEl(unmatchedFromEl,curChild)}else{handleNodeAdded(curChild)}}else{handleNodeAdded(curChild)}curChild=nextSibling}}function cleanupFromEl(fromEl,curFromNodeChild,curFromNodeKey){while(curFromNodeChild){var fromNextSibling=curFromNodeChild.nextSibling;if(curFromNodeKey=getNodeKey(curFromNodeChild)){addKeyedRemoval(curFromNodeKey)}else{removeNode(curFromNodeChild,fromEl,true)}curFromNodeChild=fromNextSibling}}function morphEl(fromEl,toEl,childrenOnly){var toElKey=getNodeKey(toEl);if(toElKey){delete fromNodesLookup[toElKey]}if(!childrenOnly){var beforeUpdateResult=onBeforeElUpdated(fromEl,toEl);if(beforeUpdateResult===false){return}else if(beforeUpdateResult instanceof HTMLElement){fromEl=beforeUpdateResult;indexTree(fromEl)}morphAttrs(fromEl,toEl);onElUpdated(fromEl);if(onBeforeElChildrenUpdated(fromEl,toEl)===false){return}}if(fromEl.nodeName!=="TEXTAREA"){morphChildren(fromEl,toEl)}else{specialElHandlers.TEXTAREA(fromEl,toEl)}}function morphChildren(fromEl,toEl){var skipFrom=skipFromChildren(fromEl,toEl);var curToNodeChild=toEl.firstChild;var curFromNodeChild=fromEl.firstChild;var curToNodeKey;var curFromNodeKey;var fromNextSibling;var toNextSibling;var matchingFromEl;outer:while(curToNodeChild){toNextSibling=curToNodeChild.nextSibling;curToNodeKey=getNodeKey(curToNodeChild);while(!skipFrom&&curFromNodeChild){fromNextSibling=curFromNodeChild.nextSibling;if(curToNodeChild.isSameNode&&curToNodeChild.isSameNode(curFromNodeChild)){curToNodeChild=toNextSibling;curFromNodeChild=fromNextSibling;continue outer}curFromNodeKey=getNodeKey(curFromNodeChild);var curFromNodeType=curFromNodeChild.nodeType;var isCompatible=undefined;if(curFromNodeType===curToNodeChild.nodeType){if(curFromNodeType===ELEMENT_NODE){if(curToNodeKey){if(curToNodeKey!==curFromNodeKey){if(matchingFromEl=fromNodesLookup[curToNodeKey]){if(fromNextSibling===matchingFromEl){isCompatible=false}else{fromEl.insertBefore(matchingFromEl,curFromNodeChild);if(curFromNodeKey){addKeyedRemoval(curFromNodeKey)}else{removeNode(curFromNodeChild,fromEl,true)}curFromNodeChild=matchingFromEl;curFromNodeKey=getNodeKey(curFromNodeChild)}}else{isCompatible=false}}}else if(curFromNodeKey){isCompatible=false}isCompatible=isCompatible!==false&&compareNodeNames(curFromNodeChild,curToNodeChild);if(isCompatible){morphEl(curFromNodeChild,curToNodeChild)}}else if(curFromNodeType===TEXT_NODE||curFromNodeType==COMMENT_NODE){isCompatible=true;if(curFromNodeChild.nodeValue!==curToNodeChild.nodeValue){curFromNodeChild.nodeValue=curToNodeChild.nodeValue}}}if(isCompatible){curToNodeChild=toNextSibling;curFromNodeChild=fromNextSibling;continue outer}if(curFromNodeKey){addKeyedRemoval(curFromNodeKey)}else{removeNode(curFromNodeChild,fromEl,true)}curFromNodeChild=fromNextSibling}if(curToNodeKey&&(matchingFromEl=fromNodesLookup[curToNodeKey])&&compareNodeNames(matchingFromEl,curToNodeChild)){if(!skipFrom){addChild(fromEl,matchingFromEl)}morphEl(matchingFromEl,curToNodeChild)}else{var onBeforeNodeAddedResult=onBeforeNodeAdded(curToNodeChild);if(onBeforeNodeAddedResult!==false){if(onBeforeNodeAddedResult){curToNodeChild=onBeforeNodeAddedResult}if(curToNodeChild.actualize){curToNodeChild=curToNodeChild.actualize(fromEl.ownerDocument||doc)}addChild(fromEl,curToNodeChild);handleNodeAdded(curToNodeChild)}}curToNodeChild=toNextSibling;curFromNodeChild=fromNextSibling}cleanupFromEl(fromEl,curFromNodeChild,curFromNodeKey);var specialElHandler=specialElHandlers[fromEl.nodeName];if(specialElHandler){specialElHandler(fromEl,toEl)}}var morphedNode=fromNode;var morphedNodeType=morphedNode.nodeType;var toNodeType=toNode.nodeType;if(!childrenOnly){if(morphedNodeType===ELEMENT_NODE){if(toNodeType===ELEMENT_NODE){if(!compareNodeNames(fromNode,toNode)){onNodeDiscarded(fromNode);morphedNode=moveChildren(fromNode,createElementNS(toNode.nodeName,toNode.namespaceURI))}}else{morphedNode=toNode}}else if(morphedNodeType===TEXT_NODE||morphedNodeType===COMMENT_NODE){if(toNodeType===morphedNodeType){if(morphedNode.nodeValue!==toNode.nodeValue){morphedNode.nodeValue=toNode.nodeValue}return morphedNode}else{morphedNode=toNode}}}if(morphedNode===toNode){onNodeDiscarded(fromNode)}else{if(toNode.isSameNode&&toNode.isSameNode(morphedNode)){return}morphEl(morphedNode,toNode,childrenOnly);if(keyedRemovalList){for(var i=0,len=keyedRemovalList.length;i<len;i++){var elToRemove=fromNodesLookup[keyedRemovalList[i]];if(elToRemove){removeNode(elToRemove,elToRemove.parentNode,false)}}}}if(!childrenOnly&&morphedNode!==fromNode&&fromNode.parentNode){if(morphedNode.actualize){morphedNode=morphedNode.actualize(fromNode.ownerDocument||doc)}fromNode.parentNode.replaceChild(morphedNode,fromNode)}return morphedNode}}var morphdom=morphdomFactory(morphAttrs);return morphdom});</script>
+<script>(function(){
+  class DCLogic { constructor(props){ this.props = props || {}; this.state = {}; this._q = false; }
+    setState(p){ this.state = Object.assign({}, this.state, typeof p === 'function' ? p(this.state) : p); if(!this._q){ this._q = true; Promise.resolve().then(()=>{ this._q=false; render(); }); } } }
+  window.DCLogic = DCLogic;
+  const EV = { onclick:'click', onchange:'input', oninput:'input', onkeydown:'keydown', onpointerdown:'pointerdown', onpointermove:'pointermove', onpointerup:'pointerup', onpointercancel:'pointercancel' };
+  let tpl, root, comp, reg = [];
+  const HOLE = /\{\{\s*([\w.]+)\s*\}\}/g, ONLY = /^\s*\{\{\s*([\w.]+)\s*\}\}\s*$/;
+  function look(scope, path){ let v = scope; for (const k of path.split('.')) { if (v == null) return undefined; v = v[k]; } return v; }
+  function str(v){ return v == null || v === false ? '' : String(v); }
+  function sub(s, scope){ return s.replace(HOLE, (_, p) => str(look(scope, p))); }
+  function build(node, scope, out){
+    if (node.nodeType === 3) { out.push(document.createTextNode(sub(node.nodeValue, scope))); return; }
+    if (node.nodeType !== 1) return;
+    const tag = node.localName;
+    if (tag === 'sc-for') {
+      const m = ONLY.exec(node.getAttribute('list') || ''); const list = m ? look(scope, m[1]) : null; const as = node.getAttribute('as') || 'item';
+      (Array.isArray(list) ? list : []).forEach((it, i) => { const sc = Object.create(scope); sc[as] = it; sc.index = i; node.childNodes.forEach(c => build(c, sc, out)); });
+      return;
+    }
+    if (tag === 'sc-if') { const m = ONLY.exec(node.getAttribute('value') || ''); if (m && look(scope, m[1])) node.childNodes.forEach(c => build(c, scope, out)); return; }
+    const el = node.namespaceURI === 'http://www.w3.org/1999/xhtml' ? document.createElement(tag) : document.createElementNS(node.namespaceURI, node.tagName);
+    for (const a of node.attributes) {
+      const n = a.name, lo = n.toLowerCase();
+      if (lo.startsWith('hint-')) continue;
+      if (EV[lo]) { const m = ONLY.exec(a.value); const f = m && look(scope, m[1]); if (typeof f === 'function') { reg.push(f); el.setAttribute('data-on-' + EV[lo], reg.length - 1); } continue; }
+      const m = ONLY.exec(a.value);
+      if (m) { const v = look(scope, m[1]); if (v === false || v == null) continue; el.setAttribute(n, v === true ? '' : String(v)); }
+      else el.setAttribute(n, sub(a.value, scope));
+    }
+    const kids = []; node.childNodes.forEach(c => build(c, scope, kids)); kids.forEach(k => el.appendChild(k));
+    if ((tag === 'input' || tag === 'textarea') && el.hasAttribute('value')) el.value = el.getAttribute('value');
+    out.push(el);
+  }
+  function render(){
+    reg = []; if (window.__dcSave) window.__dcSave();
+    let vals = {}; try { vals = comp.renderVals() || {}; } catch (e) { console.error(e); }
+    const scope = Object.assign(Object.create(comp), vals);
+    const out = []; tpl.childNodes.forEach(c => build(c, scope, out));
+    const next = document.createElement('div'); next.id = 'app'; out.forEach(o => next.appendChild(o));
+    morphdom(root, next, { onBeforeElUpdated(from, to){
+      if ((from.tagName === 'INPUT' || from.tagName === 'TEXTAREA') && from === document.activeElement) {
+        for (const a of Array.from(from.attributes)) if (!to.hasAttribute(a.name) && a.name !== 'value') from.removeAttribute(a.name);
+        for (const a of to.attributes) if (a.name !== 'value') from.setAttribute(a.name, a.value);
+        return false;
+      }
+      return true; } });
+  }
+  function dispatch(type){ return function(ev){
+    let el = ev.target;
+    while (el && el !== document) {
+      const id = el.getAttribute && el.getAttribute('data-on-' + type);
+      if (id != null && reg[+id]) {
+        const cur = el; let stopped = false;
+        const proxy = new Proxy(ev, { get(t, k){ if (k === 'currentTarget') return cur; if (k === 'stopPropagation') return () => { stopped = true; t.stopPropagation(); }; if (k === 'nativeEvent') return t; const v = t[k]; return typeof v === 'function' ? v.bind(t) : v; } });
+        try { reg[+id](proxy); } catch (e) { console.error(e); }
+        if (stopped) return;
+      }
+      el = el.parentNode;
+    }
+  }; }
+  window.__dcStart = function(templateEl, Comp, props, key){
+    tpl = templateEl; root = document.getElementById('app'); comp = new Comp(props);
+    const SK = 'tuk:' + key, SKIP = /^(stack|pendingPush|popping|dragging|dragDx|kolo|moodSheet|moodOpen|curPts|nakupDraft|nakupRenam|menuSent|menuDraft)/;
+    try { const saved = JSON.parse(localStorage.getItem(SK) || 'null'); if (saved) comp.state = Object.assign({}, comp.state, saved); } catch (e) {}
+    let saveT = 0; window.__dcSave = function(){ clearTimeout(saveT); saveT = setTimeout(function(){ try { const o = {}; for (const k in comp.state) if (!SKIP.test(k)) o[k] = comp.state[k]; localStorage.setItem(SK, JSON.stringify(o)); } catch (e) {} }, 300); };
+    ['click','input','keydown','pointerdown','pointermove','pointerup','pointercancel'].forEach(t => document.addEventListener(t, dispatch(t), t.startsWith('pointer') ? { passive: true } : false));
+    render();
+  };
+})();
+</script>
+<script>
+
+class Component extends DCLogic {
+
+  push(id) {
+    const stack = (this.state && this.state.stack) || ['dnes'];
+    this.setState({ stack: [...stack, id], pendingPush: true, dragging: false, dragDx: 0 });
+    setTimeout(() => this.setState({ pendingPush: false }), 16);
+  }
+
+  doPop() {
+    const stack = (this.state && this.state.stack) || ['dnes'];
+    if (stack.length < 2) return;
+    this.setState({ popping: true, dragging: false });
+    setTimeout(() => {
+      const s = (this.state && this.state.stack) || ['dnes'];
+      this.setState({ stack: s.slice(0, -1), popping: false, dragDx: 0 });
+    }, 300);
+  }
+
+  onDown(e) {
+    const stack = (this.state && this.state.stack) || ['dnes'];
+    if (stack.length < 2) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const localX = e.clientX - rect.left;
+    if (localX > 18) return;
+    this._startX = e.clientX;
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+    this.setState({ dragging: true, dragDx: 0 });
+  }
+
+  onMove(e) {
+    if (!this.state || !this.state.dragging) return;
+    const dx = Math.max(0, Math.min(390, e.clientX - this._startX));
+    this.setState({ dragDx: dx });
+  }
+
+  onUp() {
+    if (!this.state || !this.state.dragging) return;
+    const dx = this.state.dragDx || 0;
+    if (dx > 90) {
+      this.setState({ dragging: false, popping: true, dragDx: 390 });
+      setTimeout(() => {
+        const s = (this.state && this.state.stack) || ['dnes'];
+        this.setState({ stack: s.slice(0, -1), popping: false, dragDx: 0 });
+      }, 180);
+    } else {
+      this.setState({ dragging: false, dragDx: 0 });
+    }
+  }
+
+  // ---- Kolo: real wheel physics — grab-and-flick with a finger, or tap to spin ----
+  // Friction mixes a constant (coulomb) term with a speed-proportional (viscous) term:
+  // fast at first, then a long slow suspenseful tail before it finally settles.
+  _koloK1 = 20;
+  _koloK2 = 0.5;
+
+  koloSpin = () => {
+    if (this.state && this.state.koloSpinning) return;
+    this._koloVel = 950 + Math.random() * 750;
+    this._startKoloLoop();
+  };
+
+  wheelDown = (e) => {
+    cancelAnimationFrame(this._koloRaf);
+    const rect = e.currentTarget.getBoundingClientRect();
+    this._koloCx = rect.left + rect.width / 2;
+    this._koloCy = rect.top + rect.height / 2;
+    this._koloDragAngle = Math.atan2(e.clientY - this._koloCy, e.clientX - this._koloCx);
+    this._koloDragSamples = [{ t: performance.now(), a: this._koloAngle || 0 }];
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+    this.setState({ koloDragging: true, koloSpinning: false, koloSnap: false, koloResult: null });
+  };
+
+  wheelMove = (e) => {
+    if (!this.state || !this.state.koloDragging) return;
+    const ang = Math.atan2(e.clientY - this._koloCy, e.clientX - this._koloCx);
+    let d = ang - this._koloDragAngle;
+    if (d > Math.PI) d -= Math.PI * 2;
+    if (d < -Math.PI) d += Math.PI * 2;
+    this._koloDragAngle = ang;
+    this._koloAngle = (this._koloAngle || 0) + (d * 180) / Math.PI;
+    const now = performance.now();
+    this._koloDragSamples.push({ t: now, a: this._koloAngle });
+    while (this._koloDragSamples.length > 2 && now - this._koloDragSamples[0].t > 120) this._koloDragSamples.shift();
+    this.setState({ koloRot: this._koloAngle });
+  };
+
+  wheelUp = () => {
+    if (!this.state || !this.state.koloDragging) return;
+    this.setState({ koloDragging: false });
+    const samples = this._koloDragSamples || [];
+    let vel = 0;
+    if (samples.length >= 2) {
+      const a = samples[0], b = samples[samples.length - 1];
+      const dt = (b.t - a.t) / 1000;
+      if (dt > 0.01) vel = (b.a - a.a) / dt;
+    }
+    if (Math.abs(vel) < 60) return; // a slow nudge just leaves it where you put it
+    this._koloVel = Math.max(-2000, Math.min(2000, vel));
+    this._startKoloLoop();
+  };
+
+  _startKoloLoop() {
+    this._koloLastTs = null;
+    const step = 360 / (this._koloN || 6);
+    this._koloLastPeg = Math.floor((this._koloAngle || 0) / step);
+    this.setState({ koloSpinning: true, koloSnap: false, koloResult: null });
+    cancelAnimationFrame(this._koloRaf);
+    this._koloRaf = requestAnimationFrame(this.koloLoop);
+  }
+
+  koloLoop = (ts) => {
+    if (this._koloLastTs == null) this._koloLastTs = ts;
+    const dt = Math.min(0.04, (ts - this._koloLastTs) / 1000);
+    this._koloLastTs = ts;
+    const v = this._koloVel || 0;
+    const sign = v >= 0 ? 1 : -1;
+    const decel = (this._koloK1 + this._koloK2 * Math.abs(v)) * sign;
+    let nv = v - decel * dt;
+    if (sign > 0 && nv < 0) nv = 0;
+    if (sign < 0 && nv > 0) nv = 0;
+    this._koloVel = nv;
+    this._koloAngle = (this._koloAngle || 0) + this._koloVel * dt;
+    const step = 360 / (this._koloN || 6);
+    const idx = Math.floor(this._koloAngle / step);
+    if (idx !== this._koloLastPeg) {
+      this._koloLastPeg = idx;
+      // the clicker catches each peg: a little extra drag, plus it visibly flicks
+      this._koloVel *= 0.93;
+      this.setState({ koloFlap: true });
+      clearTimeout(this._koloFlapT);
+      this._koloFlapT = setTimeout(() => this.setState({ koloFlap: false }), 90);
+    }
+    this.setState({ koloRot: this._koloAngle });
+    if (Math.abs(this._koloVel) > 6) {
+      this._koloRaf = requestAnimationFrame(this.koloLoop);
+    } else {
+      this.koloSettle();
+    }
+  };
+
+  koloSettle = () => {
+    const n = this._koloN || 6;
+    const step = 360 / n;
+    const rotMod = ((this._koloAngle % 360) + 360) % 360;
+    // the pointer is at the top; slice i spans [i*step, (i+1)*step) clockwise from there
+    const under = ((360 - rotMod) % 360 + 360) % 360;
+    const idx = Math.floor(under / step) % n;
+    // nudge the wheel so the winning slice sits centred under the pointer
+    const target = ((360 - (idx * step + step / 2)) % 360 + 360) % 360;
+    const delta = ((target - rotMod + 540) % 360) - 180;
+    this._koloAngle = (this._koloAngle || 0) + delta;
+    this.setState({ koloSpinning: false, koloSnap: true, koloRot: this._koloAngle, koloResult: (this._koloItems || [])[idx] });
+  };
+
+  componentWillUnmount() {
+    cancelAnimationFrame(this._koloRaf);
+    clearTimeout(this._koloFlapT);
+  }
+
+  // ---- Kreslení: skutečná kreslicí plocha (viewBox 0 0 346 560) ----
+  pathFromPts = (pts) => {
+    if (!pts || !pts.length) return '';
+    if (pts.length === 1) return `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)} L${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2;
+      d += ` Q${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
+    }
+    const last = pts[pts.length - 1];
+    d += ` L${last.x.toFixed(1)} ${last.y.toFixed(1)}`;
+    return d;
+  };
+
+  layersFor = (s) => {
+    const d = this.pathFromPts(s.pts);
+    if (!d) return [];
+    switch (s.brush) {
+      case 'fix':
+        return [{ d, color: s.color, width: 11, opacity: 0.55, blend: 'multiply', filter: 'none' }];
+      case 'akvarel':
+        return [{ d, color: s.color, width: 28, opacity: 0.22, blend: 'multiply', filter: 'url(#blurSoft)' }];
+      case 'neon':
+        return [
+          { d, color: s.color, width: 16, opacity: 0.55, blend: 'screen', filter: 'url(#blurGlow)' },
+          { d, color: '#ffffff', width: 2.4, opacity: 0.9, blend: 'normal', filter: 'none' }
+        ];
+      case 'tuzka':
+      default:
+        return [{ d, color: s.color, width: 2.6, opacity: 0.82, blend: 'normal', filter: 'none' }];
+    }
+  };
+
+  _drawLocal = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const scaleX = 346 / rect.width, scaleY = 560 / rect.height;
+    return { x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY };
+  };
+
+  drawDown = (e) => {
+    const { x, y } = this._drawLocal(e);
+    const brush = (this.state && this.state.brush) || 'tuzka';
+    const color = (this.state && this.state.drawColor) || '#2B1E22';
+    if (brush === 'razitko') {
+      const strokes = ((this.state && this.state.strokes) || []).concat([{ type: 'stamp', x, y, color }]);
+      this.setState({ strokes, redoStack: [] });
+      this._drawing = false;
+      return;
+    }
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+    this._drawing = true;
+    this._curPts = [{ x, y }];
+    this.setState({ curBrush: brush, curColor: color, curPts: this._curPts.slice() });
+  };
+
+  drawMove = (e) => {
+    if (!this._drawing) return;
+    const { x, y } = this._drawLocal(e);
+    const last = this._curPts[this._curPts.length - 1];
+    const dx = x - last.x, dy = y - last.y;
+    if (dx * dx + dy * dy < 4) return;
+    this._curPts.push({ x, y });
+    this.setState({ curPts: this._curPts.slice() });
+  };
+
+  drawUp = () => {
+    if (!this._drawing) return;
+    this._drawing = false;
+    const pts = this._curPts;
+    this._curPts = null;
+    if (pts && pts.length > 1) {
+      const strokes = ((this.state && this.state.strokes) || []).concat([{
+        type: 'stroke', brush: this.state.curBrush, color: this.state.curColor, pts
+      }]);
+      this.setState({ strokes, curPts: null, redoStack: [] });
+    } else {
+      this.setState({ curPts: null });
+    }
+  };
+
+  undoStroke = () => {
+    const strokes = (this.state && this.state.strokes) || [];
+    if (!strokes.length) return;
+    const last = strokes[strokes.length - 1];
+    const redo = ((this.state && this.state.redoStack) || []).concat([last]);
+    this.setState({ strokes: strokes.slice(0, -1), redoStack: redo });
+  };
+
+  redoStroke = () => {
+    const redo = (this.state && this.state.redoStack) || [];
+    if (!redo.length) return;
+    const last = redo[redo.length - 1];
+    const strokes = ((this.state && this.state.strokes) || []).concat([last]);
+    this.setState({ strokes, redoStack: redo.slice(0, -1) });
+  };
+
+  resetDraw = () => this.setState({ strokes: [], redoStack: [], curPts: null });
+
+  // ---- Nákupní seznam: víc seznamů, odškrtávání, sdílené mezi vámi oběma ----
+  _defaultNakupLists = [
+    { id: 'vecere', name: 'Večeře', items: [
+      { id: 'n1', text: 'Rajčata', done: true },
+      { id: 'n2', text: 'Bazalka', done: false },
+      { id: 'n3', text: 'Víno', done: false },
+      { id: 'n4', text: 'Svíčky', done: true }
+    ] }
+  ];
+  _quickAddCatalog = ['Mléko', 'Chleba', 'Vejce', 'Máslo', 'Sýr', 'Ovoce', 'Zelenina', 'Káva', 'Toaletní papír', 'Pivo'];
+
+  nakupToggle = (listId, itemId) => {
+    const lists = (this.state && this.state.nakupLists) || this._defaultNakupLists;
+    const next = lists.map((l) => l.id !== listId ? l : { ...l, items: l.items.map((it) => it.id === itemId ? { ...it, done: !it.done } : it) });
+    this.setState({ nakupLists: next });
+  };
+
+  nakupAddItem = (listId, text) => {
+    const t = (text || '').trim();
+    if (!t) return;
+    const lists = (this.state && this.state.nakupLists) || this._defaultNakupLists;
+    const next = lists.map((l) => l.id !== listId ? l : { ...l, items: l.items.concat([{ id: 'i' + Date.now() + Math.random().toString(36).slice(2, 6), text: t, done: false }]) });
+    this.setState({ nakupLists: next });
+  };
+
+  nakupRemoveItem = (listId, itemId) => {
+    const lists = (this.state && this.state.nakupLists) || this._defaultNakupLists;
+    this.setState({ nakupLists: lists.map((l) => l.id !== listId ? l : { ...l, items: l.items.filter((it) => it.id !== itemId) }) });
+  };
+
+  nakupClearDone = (listId) => {
+    const lists = (this.state && this.state.nakupLists) || this._defaultNakupLists;
+    this.setState({ nakupLists: lists.map((l) => l.id !== listId ? l : { ...l, items: l.items.filter((it) => !it.done) }) });
+  };
+
+  nakupAddList = () => {
+    const lists = (this.state && this.state.nakupLists) || this._defaultNakupLists;
+    const n = lists.length + 1;
+    const id = 'l' + Date.now();
+    const name = 'Seznam ' + n;
+    this.setState({ nakupLists: lists.concat([{ id, name, items: [] }]), nakupActive: id, nakupRenamingId: id, nakupRenameDraft: name });
+  };
+
+  nakupStartRename = (listId, currentName) => {
+    this.setState({ nakupRenamingId: listId, nakupRenameDraft: currentName });
+  };
+
+  nakupRenameChange = (val) => {
+    this.setState({ nakupRenameDraft: val });
+  };
+
+  nakupCommitRename = (listId) => {
+    const draft = ((this.state && this.state.nakupRenameDraft) || '').trim();
+    const lists = (this.state && this.state.nakupLists) || this._defaultNakupLists;
+    const next = draft
+      ? lists.map((l) => l.id !== listId ? l : { ...l, name: draft })
+      : lists;
+    this.setState({ nakupLists: next, nakupRenamingId: null, nakupRenameDraft: '' });
+  };
+
+  renderVals() {
+    const a = this.props.accent ?? '#BE4668';
+    const stack = (this.state && this.state.stack) || ['dnes'];
+    const dragging = !!(this.state && this.state.dragging);
+    const popping = !!(this.state && this.state.popping);
+    const pendingPush = !!(this.state && this.state.pendingPush);
+    const dragDx = (this.state && this.state.dragDx) || 0;
+    const top = stack.length - 1;
+    const EASE = 'transform .34s cubic-bezier(.32,.72,0,1), opacity .34s';
+
+    const paramsFor = (id) => {
+      const d = stack.indexOf(id);
+      let tx = 100, z = 0, pe = 'none', overlay = 0, transition = 'none';
+      if (d === top) {
+        const base = pendingPush ? 100 : (popping ? 100 : 0);
+        tx = dragging ? (dragDx / 390) * 100 : base;
+        z = 2; pe = (dragging || popping || pendingPush) ? 'none' : 'auto'; overlay = 0;
+        transition = dragging ? 'none' : EASE;
+      } else if (d === top - 1) {
+        const progress = dragging ? Math.min(1, dragDx / 390) : (popping ? 1 : 0);
+        tx = -28 * (1 - progress); z = 1; pe = 'none'; overlay = 0.16 * (1 - progress);
+        transition = dragging ? 'none' : EASE;
+      } else if (d >= 0) {
+        tx = -28; z = 0; pe = 'none'; overlay = 0.16; transition = 'none';
+      }
+      return {
+        wrap: `position:absolute;inset:0;width:100%;height:100%;transform:translateX(${tx}%);transition:${transition};z-index:${z};pointer-events:${pe}`,
+        overlay: `position:absolute;inset:0;background:#000;opacity:${overlay};pointer-events:none;transition:${transition}`
+      };
+    };
+
+    const dnes = paramsFor('dnes');
+    const menu = paramsFor('menu');
+    const kolo = paramsFor('kolo');
+    const kreslo = paramsFor('kreslo');
+    const nakup = paramsFor('nakup');
+    const nalada = paramsFor('nalada');
+
+    const goDnes = () => this.setState({ stack: ['dnes'], dragDx: 0 });
+    const goMenu = () => this.push('menu');
+    const goKolo = () => this.push('kolo');
+    const goKreslo = () => this.push('kreslo');
+    const goNakup = () => this.push('nakup');
+    const goNalada = () => { this.setState({ moodSheet: false }); this.push('nalada'); };
+    const pop = () => this.doPop();
+
+    // ---- Dnes: mood picker ----
+    const moodDefs = [
+      { id: 'super', label: 'Super', c: '#E8A44C' },
+      { id: 'dobre', label: 'Dobře', c: '#78AE7E' },
+      { id: 'jdeto', label: 'Jde to', c: '#9BAFC4' },
+      { id: 'mdlo', label: 'Mdlo', c: '#B49BB0' },
+      { id: 'tezky', label: 'Těžký', c: '#8E7A86' }
+    ];
+    const moodSel = this.state && this.state.mood;
+    const moods = moodDefs.map((m) => {
+      const on = moodSel === m.id;
+      return {
+        label: m.label,
+        on: on ? 'true' : 'false',
+        btn: 'flex-grow:1;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 2px;border-radius:15px;background:' + (on ? '#FDF1F3' : '#FBF7F5') + ';border:' + (on ? '2px solid ' + a : '1px solid #F2E7E3'),
+        dot: 'width:17px;height:17px;border-radius:9px;background:' + m.c + ';display:block',
+        pick: () => this.setState({ mood: on ? null : m.id })
+      };
+    });
+
+    // ---- Menu ----
+    const MENU_DATA = {
+      film: { emoji: '🎬', items: ['Romantika', 'Komedie', 'Horor', 'Thriller', 'Animák', 'Na pobrečení', 'Akční', 'Sci-fi', 'Fantasy', 'Dokument', 'Pohádka', 'Seriál místo filmu'] },
+      jidlo: { emoji: '🍝', items: ['Sushi', 'Pizza', 'Palačinky', 'Thajské', 'Uvař mi něco', 'Indické', 'Burger', 'Těstoviny', 'Mexické', 'Řízek', 'Polévka', 'Salát', 'Něco sladkého', 'Snídaně do postele'] },
+      rande: { emoji: '💑', items: ['Kino', 'Procházka', 'Wellness', 'Výlet', 'Večeře venku', 'Večer doma', 'Kavárna', 'Bowling', 'Divadlo', 'Koncert', 'Piknik', 'Tancovat'] },
+      doma: { emoji: '🛋️', items: ['Masáž', 'Vana', 'Vaření spolu', 'Deskovky', 'Film a pléd', 'Mlčet a mazlit se', 'Pečení', 'Seriálový maraton', 'Hudba a víno', 'Číst si vedle sebe', 'Jít brzo spát'] }
+    };
+    const menuCat = (this.state && this.state.menuCat) || 'film';
+    const menuSel = this.state && this.state.menuSel;
+    const menuSent = !!(this.state && this.state.menuSent);
+    const menuIcons = { film: '🎬', jidlo: '🍝', rande: '💑', doma: '🛋️' };
+    const menuLabels = { film: 'Film', jidlo: 'Jídlo', rande: 'Rande', doma: 'Doma' };
+    const menuCats = Object.keys(MENU_DATA).map((k) => {
+      const on = k === menuCat;
+      return {
+        label: menuLabels[k],
+        icon: menuIcons[k],
+        btn: 'flex-shrink:0;padding:8px 14px;border-radius:13px;font-size:13px;font-weight:500;border:none;white-space:nowrap;background:' + (on ? '#2B1E22' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#6E595F'),
+        pick: () => this.setState({ menuCat: k, menuSel: null, menuSent: false })
+      };
+    });
+    const menuCustomAll = (this.state && this.state.menuCustom) || {};
+    const menuCustom = menuCustomAll[menuCat] || [];
+    const menuDraft = (this.state && this.state.menuDraft) || '';
+    const menuAddCustom = () => {
+      const t = menuDraft.trim();
+      if (!t) return;
+      const known = menuCustom.concat(MENU_DATA[menuCat].items);
+      const same = known.find((x) => x.toLowerCase() === t.toLowerCase());
+      const next = same ? menuCustom : [t].concat(menuCustom);
+      this.setState({ menuCustom: Object.assign({}, menuCustomAll, { [menuCat]: next }), menuSel: same || t, menuSent: false, menuDraft: '' });
+    };
+    const menuHints = { film: 'Jiný film nebo žánr…', jidlo: 'Na co máš chuť…', rande: 'Jiný nápad na rande…', doma: 'Něco jiného doma…' };
+    const menuItems = menuCustom.concat(MENU_DATA[menuCat].items).map((label, idx) => {
+      const on = menuSel === label;
+      return {
+        label,
+        custom: idx < menuCustom.length,
+        emoji: MENU_DATA[menuCat].emoji,
+        card: 'flex-shrink:0;display:flex;align-items:center;gap:12px;padding:14px 15px;border-radius:17px;border:none;text-align:left;background:' + (on ? '#F7E4E9' : '#FFFFFF') + (on ? ';box-shadow:inset 0 0 0 2px #BE4668' : ''),
+        on: !!on,
+        pick: () => this.setState({ menuSel: on ? null : label, menuSent: false })
+      };
+    });
+
+    // ---- Kolo (+ "Náhoda": pool of every category combined) ----
+    const KOLO_STYLE = {
+      film:  { icon: '🎬', label: 'Film',  accent: '#BE4668', tones: ['#FBEAF0', '#F4C0D1'], text: '#72243E' },
+      jidlo: { icon: '🍝', label: 'Jídlo', accent: '#C8794C', tones: ['#FAECE7', '#F5C4B3'], text: '#712B13' },
+      rande: { icon: '💑', label: 'Rande', accent: '#7A6AA8', tones: ['#EEEDFE', '#CECBF6'], text: '#3C3489' },
+      doma:  { icon: '🛋️', label: 'Doma',  accent: '#4E8A6B', tones: ['#EAF3DE', '#C0DD97'], text: '#27500A' }
+    };
+    const KOLO_MAX = 12;
+    const BASE_KOLO = {};
+    Object.keys(KOLO_STYLE).forEach((k) => {
+      const pool = ((menuCustomAll[k] || []).concat(MENU_DATA[k].items));
+      BASE_KOLO[k] = Object.assign({}, KOLO_STYLE[k], { items: pool.slice(0, KOLO_MAX) });
+    });
+    const allKoloItems = [];
+    Object.keys(BASE_KOLO).forEach((k) => { BASE_KOLO[k].items.slice(0, KOLO_MAX / 4).forEach((x) => allKoloItems.push(x)); });
+    const KOLO_DATA = Object.assign({}, BASE_KOLO, {
+      all: { icon: '🎲', label: 'Náhoda', accent: '#2B1E22', tones: ['#F2E7E3', '#E3D3CB'], text: '#2B1E22', items: allKoloItems }
+    });
+    const koloCat = (this.state && this.state.koloCat) || 'film';
+    const kd = KOLO_DATA[koloCat];
+    const koloRot = (this.state && this.state.koloRot) || this._koloAngle || 0;
+    const koloSpinning = !!(this.state && this.state.koloSpinning);
+    const koloResultVal = this.state && this.state.koloResult;
+    const koloFlap = !!(this.state && this.state.koloFlap);
+
+    const koloCats = Object.keys(KOLO_DATA).map((k) => {
+      const on = k === koloCat;
+      return {
+        label: KOLO_DATA[k].label,
+        icon: KOLO_DATA[k].icon,
+        btn: 'flex:1;padding:8px 2px;border-radius:12px;font-size:11px;font-weight:500;border:none;background:' + (on ? '#2B1E22' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#6E595F'),
+        pick: () => { if (!koloSpinning) { this._koloAngle = 0; this.setState({ koloCat: k, koloRot: 0, koloSnap: false, koloResult: null }); } }
+      };
+    });
+
+    const n = kd.items.length, R = 124, C = 140, step = (Math.PI * 2) / n;
+    this._koloN = n;
+    this._koloItems = kd.items;
+    const koloSlices = kd.items.map((_, i) => {
+      const a0 = i * step - Math.PI / 2, a1 = a0 + step, mid = a0 + step / 2;
+      const x0 = C + R * Math.cos(a0), y0 = C + R * Math.sin(a0);
+      const x1 = C + R * Math.cos(a1), y1 = C + R * Math.sin(a1);
+      const gx0 = C + R * 0.55 * Math.cos(a0 + step * 0.12), gy0 = C + R * 0.55 * Math.sin(a0 + step * 0.12);
+      const gx1 = C + R * 0.55 * Math.cos(a1 - step * 0.12), gy1 = C + R * 0.55 * Math.sin(a1 - step * 0.12);
+      return {
+        d: `M${C} ${C} L${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z`,
+        grain: `M${gx0.toFixed(1)} ${gy0.toFixed(1)} A${(R * 0.55).toFixed(1)} ${(R * 0.55).toFixed(1)} 0 0 1 ${gx1.toFixed(1)} ${gy1.toFixed(1)}`,
+        fill: (n % 2 === 1 && i === n - 1) ? '#FFFFFF' : kd.tones[i % 2]
+      };
+    });
+    const wrapLabel = (t) => {
+      if (t.length <= 10 || t.indexOf(' ') === -1) return [t];
+      let best = null;
+      for (let k = 1; k < t.length - 1; k++) {
+        if (t[k] !== ' ') continue;
+        const l1 = t.slice(0, k), l2 = t.slice(k + 1);
+        const m = Math.max(l1.length, l2.length);
+        if (!best || m < best.m) best = { m, lines: [l1, l2] };
+      }
+      return best ? best.lines : [t];
+    };
+    const koloLabels = [];
+    kd.items.forEach((label, i) => {
+      const mid = i * step - Math.PI / 2 + step / 2;
+      const ux = Math.cos(mid), uy = Math.sin(mid), vx = -uy, vy = ux;
+      const deg = (mid * 180) / Math.PI;
+      const lines = wrapLabel(label);
+      const longest = Math.max.apply(null, lines.map((x) => x.length));
+      const fs = Math.max(8.5, Math.min(lines.length > 1 ? 11.5 : 13, 64 / (longest * 0.66)));
+      const lh = fs + 1.5;
+      lines.forEach((ln, j) => {
+        const off = (j - (lines.length - 1) / 2) * lh;
+        const lx = C + (R - 13) * ux + off * vx, ly = C + (R - 13) * uy + off * vy;
+        koloLabels.push({ text: ln, style: `position:absolute;left:${lx.toFixed(1)}px;top:${ly.toFixed(1)}px;white-space:nowrap;pointer-events:none;font-family:Inter,system-ui,sans-serif;font-weight:600;line-height:1;font-size:${fs.toFixed(1)}px;color:${kd.text};transform-origin:100% 50%;transform:translate(-100%,-50%) rotate(${deg.toFixed(1)}deg)` });
+      });
+    });
+    const koloPegs = kd.items.map((_, i) => {
+      const a0 = i * step - Math.PI / 2;
+      return { x: (C + R * Math.cos(a0)).toFixed(1), y: (C + R * Math.sin(a0)).toFixed(1) };
+    });
+
+    const useInMenu = () => {
+      const result = koloResultVal;
+      let cat = koloCat;
+      if (!MENU_DATA[cat]) cat = Object.keys(BASE_KOLO).find((k) => BASE_KOLO[k].items.indexOf(result) !== -1) || 'film';
+      const curCustom = menuCustomAll[cat] || [];
+      const inList = curCustom.concat(MENU_DATA[cat].items).indexOf(result) !== -1;
+      this.setState({ menuCat: cat, menuSel: result, koloResult: null, menuCustom: Object.assign({}, menuCustomAll, { [cat]: inList ? curCustom : [result].concat(curCustom) }) });
+      this.doPop();
+    };
+
+    // ---- Kreslení ----
+    const brushDefs = [
+      { id: 'tuzka', icon: '✏️' },
+      { id: 'fix', icon: '🖊️' },
+      { id: 'akvarel', icon: '🖌️' },
+      { id: 'neon', icon: '✨' },
+      { id: 'razitko', icon: '💮' }
+    ];
+    const brushSel = (this.state && this.state.brush) || 'tuzka';
+    const kresloBrushes = brushDefs.map((b) => {
+      const on = b.id === brushSel;
+      return {
+        icon: b.icon,
+        label: b.id,
+        btn: 'width:38px;height:38px;border-radius:12px;border:none;font-size:16px;display:flex;align-items:center;justify-content:center;background:' + (on ? '#2B1E22' : '#FFFFFF'),
+        pick: () => this.setState({ brush: b.id })
+      };
+    });
+    const colorDefs = ['#2B1E22', '#BE4668', '#C8794C', '#4E8A6B', '#7A6AA8'];
+    const colorSel = (this.state && this.state.drawColor) || colorDefs[1];
+    const kresloColors = colorDefs.map((hex) => {
+      const on = hex === colorSel;
+      return {
+        btn: 'width:26px;height:26px;border-radius:13px;border:' + (on ? '2.5px solid #2B1E22' : '2px solid #fff') + ';background:' + hex + ';box-shadow:0 0 0 1px #EFE2DC',
+        pick: () => this.setState({ drawColor: hex })
+      };
+    });
+
+    const allStrokes = (this.state && this.state.strokes) || [];
+    const redoStack = (this.state && this.state.redoStack) || [];
+    const curPts = this.state && this.state.curPts;
+    const stampShapes = allStrokes.filter((s) => s.type === 'stamp').map((s) => ({ x: s.x.toFixed(1), y: s.y.toFixed(1), color: s.color }));
+    let strokeLayers = [];
+    allStrokes.filter((s) => s.type === 'stroke').forEach((s) => { strokeLayers = strokeLayers.concat(this.layersFor(s)); });
+    if (curPts && curPts.length > 1) {
+      strokeLayers = strokeLayers.concat(this.layersFor({ brush: this.state.curBrush, color: this.state.curColor, pts: curPts }));
+    }
+    const hasUndo = allStrokes.length > 0;
+    const hasRedo = redoStack.length > 0;
+    const btnBase = 'width:34px;height:34px;border-radius:12px;border:none;background:#FFFFFF;display:flex;align-items:center;justify-content:center;';
+
+    // ---- Nákupní seznam ----
+    const nakupListsState = (this.state && this.state.nakupLists) || this._defaultNakupLists;
+    const nakupActiveId = (this.state && this.state.nakupActive) || nakupListsState[0].id;
+    const activeList = nakupListsState.find((l) => l.id === nakupActiveId) || nakupListsState[0];
+    const nakupRenamingId = this.state && this.state.nakupRenamingId;
+    const nakupLists = nakupListsState.map((l) => {
+      const on = l.id === activeList.id;
+      const editing = nakupRenamingId === l.id;
+      return {
+        name: l.name,
+        on: !!on,
+        editing: !!editing,
+        notEditing: !editing,
+        draft: editing ? ((this.state && this.state.nakupRenameDraft) ?? l.name) : l.name,
+        btn: 'flex-shrink:0;padding:8px 14px;border-radius:13px;font-size:13px;font-weight:500;border:none;white-space:nowrap;background:' + (on ? '#2B1E22' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#6E595F'),
+        pick: () => this.setState({ nakupActive: l.id }),
+        edit: () => this.nakupStartRename(l.id, l.name),
+        onChange: (e) => this.nakupRenameChange(e.target.value),
+        commit: () => this.nakupCommitRename(l.id),
+        onKey: (e) => { if (e.key === 'Enter') this.nakupCommitRename(l.id); }
+      };
+    });
+    const nakupItems = activeList.items.map((it) => ({
+      text: it.text,
+      check: it.done ? '✓' : '',
+      pressed: it.done ? 'true' : 'false',
+      boxStyle: 'width:24px;height:24px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#FFFFFF;background:' + (it.done ? '#4E8A6B' : '#F2E7E3') + ';border:' + (it.done ? '1.5px solid #4E8A6B' : '1.5px solid #D9C6C9'),
+      textStyle: 'font-size:15px;line-height:1.3;color:' + (it.done ? '#8A777C' : '#2B1E22') + ';text-decoration:' + (it.done ? 'line-through' : 'none'),
+      toggle: () => this.nakupToggle(activeList.id, it.id),
+      remove: () => this.nakupRemoveItem(activeList.id, it.id)
+    }));
+    const doneCount = activeList.items.filter((it) => it.done).length;
+    const presentTexts = activeList.items.map((it) => it.text.toLowerCase());
+    const nakupChips = this._quickAddCatalog.map((label) => {
+      const added = presentTexts.indexOf(label.toLowerCase()) !== -1;
+      return {
+        label,
+        prefix: added ? '✓ ' : '+ ',
+        style: 'flex-shrink:0;min-height:44px;padding:0 14px;border-radius:14px;font-family:inherit;font-size:13px;font-weight:500;white-space:nowrap;border:1px solid ' + (added ? 'transparent' : '#EFE2DC') + ';background:' + (added ? '#EAF3DE' : '#FFFFFF') + ';color:' + (added ? '#3F7559' : '#6E595F'),
+        add: () => { if (!added) this.nakupAddItem(activeList.id, label); }
+      };
+    });
+    const nakupDraft = (this.state && this.state.nakupDraft) || '';
+    const nakupAddDraft = () => {
+      const t = nakupDraft.trim();
+      if (!t) return;
+      this.nakupAddItem(activeList.id, t);
+      this.setState({ nakupDraft: '' });
+    };
+
+    const st0 = this.state || {};
+    const moodV = st0.moodV === undefined ? 50 : st0.moodV;
+    const energyV = st0.energyV === undefined ? 50 : st0.energyV;
+    const moodPicked = st0.moodTags || [];
+    const moodSaved = !!st0.moodSaved;
+    const mm = moodV / 100;
+    const me = energyV / 100;
+    const mHex = (c) => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+    const mMix = (a, b, t) => {
+      const A = mHex(a), B = mHex(b);
+      return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',') + ')';
+    };
+    const mK = Math.round((mm - 0.5) * 2 * 26);
+    const moodWord = moodV < 17 ? 'Velký špatný' : moodV < 34 ? 'Jde to, ale dře to' : moodV < 50 ? 'Tak nějak' : moodV < 67 ? 'Dobře' : moodV < 84 ? 'Skvěle' : 'Bombasticky';
+    const energyWord = energyV < 33 ? 'skoro bez energie' : energyV < 66 ? 'v klidu' : 'plná energie';
+    const mf = {
+      fill: mm < 0.5 ? mMix('#D3E2EE', '#F2E7E3', mm * 2) : mMix('#F2E7E3', '#FBD3BF', (mm - 0.5) * 2),
+      cheek: String(Math.max(0, (mm - 0.55) * 1.6).toFixed(2)),
+      eyeRy: String((2 + me * 6).toFixed(1)),
+      mouth: 'M52 104 Q80 ' + (104 + mK) + ' 108 104'
+    };
+    const moodTags = ['škola', 'práce', 'my dva', 'rodina', 'spánek', 'jen tak'].map((label) => {
+      const on = moodPicked.indexOf(label) !== -1;
+      return {
+        label, pressed: on ? 'true' : 'false',
+        btn: 'min-height:44px;padding:0 15px;border-radius:15px;font-family:inherit;font-size:14px;font-weight:500;border:1px solid ' + (on ? '#2B1E22' : '#EFE2DC') + ';background:' + (on ? '#2B1E22' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#2B1E22'),
+        toggle: () => this.setState({ moodTags: on ? moodPicked.filter((x) => x !== label) : moodPicked.concat([label]) })
+      };
+    });
+
+    const faceFor = (mv, ev) => {
+      const a = mv / 100, b = ev / 100;
+      return {
+        fill: a < 0.5 ? mMix('#D3E2EE', '#F2E7E3', a * 2) : mMix('#F2E7E3', '#FBD3BF', (a - 0.5) * 2),
+        cheek: String(Math.max(0, (a - 0.55) * 1.6).toFixed(2)),
+        eyeRy: String((2.5 + b * 6).toFixed(1)),
+        mouth: 'M52 104 Q80 ' + (104 + Math.round((a - 0.5) * 2 * 26)) + ' 108 104'
+      };
+    };
+    const wordFor = (mv) => mv < 17 ? 'Velký špatný' : mv < 34 ? 'Jde to, ale dře to' : mv < 50 ? 'Tak nějak' : mv < 67 ? 'Dobře' : mv < 84 ? 'Skvěle' : 'Bombasticky';
+    const energyFor = (ev) => ev < 33 ? 'skoro bez energie' : ev < 66 ? 'v klidu' : 'plná energie';
+    const WEEK = [
+      { short: 'Čt', title: 'Čtvrtek 26. listopadu', me: [62, 55], him: [70, 60] },
+      { short: 'Pá', title: 'Pátek 27. listopadu', me: [72, 70], him: [88, 80] },
+      { short: 'So', title: 'Sobota 28. listopadu', me: [92, 85], him: [90, 75] },
+      { short: 'Ne', title: 'Neděle 29. listopadu', me: [74, 40], him: [48, 35] },
+      { short: 'Po', title: 'Pondělí 30. listopadu', me: [28, 20], him: [66, 50] },
+      { short: 'Út', title: 'Úterý 1. prosince', me: [45, 38], him: [72, 62] },
+      { short: 'St', title: 'Dnes, středa 2. prosince', me: moodSaved ? [moodV, energyV] : null, him: [60, 55] }
+    ];
+    const weekIdx = st0.weekSel === undefined ? 6 : st0.weekSel;
+    const weekDays = WEEK.map((d, i) => {
+      const on = i === weekIdx;
+      const isToday = i === 6;
+      return {
+        short: d.short, aria: d.title,
+        hasMe: !!d.me, noMe: !d.me,
+        me: d.me ? faceFor(d.me[0], d.me[1]) : faceFor(50, 50),
+        him: faceFor(d.him[0], d.him[1]),
+        pressed: on ? 'true' : 'false',
+        col: 'padding:0;border:none;font-family:inherit;display:flex;flex-direction:column;align-items:stretch;border-radius:14px;background:' + (on ? '#FBF5F0' : 'transparent') + ';box-shadow:' + (on ? 'inset 0 0 0 1.5px #2B1E22' : 'none'),
+        head: 'height:28px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:' + (isToday ? '600' : '500') + ';color:' + (isToday ? '#8F2F4C' : '#6E595F'),
+        pick: () => this.setState({ weekSel: i })
+      };
+    });
+    const wd = WEEK[weekIdx];
+    const weekSel = {
+      title: wd.title,
+      me: wd.me ? wordFor(wd.me[0]) + ' · ' + energyFor(wd.me[1]) : 'Ještě jsi nenastavila',
+      him: wordFor(wd.him[0]) + ' · ' + energyFor(wd.him[1])
+    };
+
+    return {
+      nalada, goNalada, weekDays, weekSel,
+      moodWeekLink: stack[stack.length - 1] !== 'nalada',
+      mf, moodTags, moodV, energyV, moodWord, energyWord,
+      moodFaceLabel: 'Tvář: ' + moodWord + ', ' + energyWord,
+      moodSheet: !!st0.moodSheet,
+      moodTitle: moodSaved ? moodWord : 'Ťukni a nastav',
+      moodSub: moodSaved ? energyWord + ' · Miki to vidí' : 'náladu a energii posuvníkem',
+      moodOpen: () => this.setState({ moodSheet: true }),
+      moodClose: () => this.setState({ moodSheet: false }),
+      moodSave: () => this.setState({ moodSaved: true, moodSheet: false }),
+      onMoodV: (ev) => this.setState({ moodV: Number(ev.target.value) }),
+      onEnergyV: (ev) => this.setState({ energyV: Number(ev.target.value) }),
+      dnes, menu, kolo, kreslo, nakup,
+      goDnes, goMenu, goKolo, goKreslo, goNakup, pop,
+      showGrip: stack.length > 1,
+      moods, picked: !!moodSel,
+      menuCats, menuItems, menuHasSel: !!menuSel, menuNoSel: !menuSel,
+      menuDraft, menuAddCustom, menuDraftHint: menuHints[menuCat],
+      menuSendLabel: menuSent ? 'Odesláno, Miki to vidí' : (menuSel ? 'Poslat objednávku' : 'Nejdřív něco vyber'),
+      menuSendBtn: 'width:100%;min-height:52px;border:none;border-radius:16px;font-family:inherit;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;background:' + (menuSent ? '#EAF3DE' : (menuSel ? '#BE4668' : '#F2E7E3')) + ';color:' + (menuSent ? '#3F7559' : (menuSel ? '#FFFFFF' : '#8A777C')),
+      menuSend: () => { if (menuSel && !menuSent) this.setState({ menuSent: true }); },
+      menuDraftChange: (ev) => this.setState({ menuDraft: ev.target.value }),
+      menuDraftKey: (ev) => { if (ev.key === 'Enter') menuAddCustom(); },
+      menuAddBtn: 'flex-shrink:0;min-height:44px;padding:0 15px;border:none;border-radius:13px;font-family:inherit;font-size:13px;font-weight:600;background:' + (menuDraft.trim() ? '#2B1E22' : '#F2E7E3') + ';color:' + (menuDraft.trim() ? '#FFFFFF' : '#6E595F'),
+      koloCats, koloAccent: kd.accent, koloCatIcon: kd.icon, koloCatLabel: kd.label,
+      koloSlices, koloLabels, koloPegs,
+      koloWheelStyle: `transform:rotate(${koloRot}deg);transition:${(this.state && this.state.koloSnap) ? 'transform .45s cubic-bezier(.2,.8,.3,1)' : 'none'}`,
+      koloFlapStyle: koloFlap
+        ? 'transform:rotate(20deg);transition:transform .05s ease-out'
+        : 'transform:rotate(0deg);transition:transform .22s cubic-bezier(.34,1.56,.64,1)',
+      koloSpin: this.koloSpin, koloSpinLabel: koloSpinning ? 'Točí se…' : 'Zatočit',
+      wheelDown: this.wheelDown, wheelMove: this.wheelMove, wheelUp: this.wheelUp,
+      koloShowSpin: !koloResultVal, koloShowResult: !!koloResultVal, koloResult: koloResultVal || '',
+      useInMenu,
+      kresloBrushes, kresloColors,
+      strokeLayers, stampShapes, showHint: !allStrokes.length && !(curPts && curPts.length > 1),
+      undoStroke: this.undoStroke, redoStroke: this.redoStroke, resetDraw: this.resetDraw,
+      undoBtnStyle: btnBase + (hasUndo ? 'opacity:1' : 'opacity:.4'),
+      redoBtnStyle: btnBase + (hasRedo ? 'opacity:1' : 'opacity:.4'),
+      nakupLists, nakupItems, nakupEmpty: !nakupItems.length, nakupChips, nakupAddList: this.nakupAddList,
+      nakupDraft, nakupAddDraft,
+      nakupDraftChange: (ev) => this.setState({ nakupDraft: ev.target.value }),
+      nakupDraftKey: (ev) => { if (ev.key === 'Enter') nakupAddDraft(); },
+      nakupAddBtn: 'flex-shrink:0;min-height:44px;padding:0 15px;border:none;border-radius:13px;font-family:inherit;font-size:13px;font-weight:600;background:' + (nakupDraft.trim() ? '#2B1E22' : '#F2E7E3') + ';color:' + (nakupDraft.trim() ? '#FFFFFF' : '#6E595F'),
+      nakupCount: activeList.items.length ? (doneCount + ' z ' + activeList.items.length + ' hotovo') : 'prázdný seznam',
+      nakupClearBtn: 'min-height:36px;padding:0 10px;border:none;border-radius:12px;background:transparent;font-family:inherit;font-size:12px;font-weight:600;color:' + (doneCount ? '#8F2F4C' : '#C9B3B8'),
+      nakupClearDone: () => { if (doneCount) this.nakupClearDone(activeList.id); },
+    };
+  }
+}
+
+window.__dcStart(document.getElementById('tpl').content, Component, {}, 'index.html');
+</script>
+</body></html>
