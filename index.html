@@ -28,7 +28,7 @@ button{font-family:inherit;cursor:pointer}
 <template id="tpl">
 
 
-<div style="width:100vw;height:100dvh;position:relative;overflow:hidden;background:#2B1E22" onPointerDown="{{onDown}}" onPointerMove="{{onMove}}" onPointerUp="{{onUp}}" onPointerCancel="{{onUp}}">
+<div style="width:100vw;height:100dvh;position:relative;overflow:hidden;overflow:clip;background:#2B1E22" onScroll="{{rootNoScroll}}" onPointerDown="{{onDown}}" onPointerMove="{{onMove}}" onPointerUp="{{onUp}}" onPointerCancel="{{onUp}}">
 
   <!-- ===== DNES ===== -->
   <div style="{{dnes.wrap}}">
@@ -44,14 +44,14 @@ button{font-family:inherit;cursor:pointer}
 
       <div style="flex-grow:1;overflow:hidden;padding:0 22px;display:flex;flex-direction:column;gap:14px">
 
-        <div style="background:#FFFFFF;border-radius:22px;padding:20px">
+        <button onClick="{{goVzkaz}}" class="screenBtn" style="display:block;width:100%;text-align:left;border:none;background:#FFFFFF;border-radius:22px;padding:20px;font-family:inherit;color:#2B1E22">
           <div style="display:flex;align-items:center;gap:7px;margin-bottom:11px">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C8794C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"></path></svg>
             <span style="font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#C8794C">Ráno od Mikiho</span>
           </div>
           <p style="font-family:Fraunces,Georgia,serif;font-size:20px;line-height:1.45;margin:0;color:#2B1E22">Dneska to bude dlouhý den, ale večer jsem celý tvůj. Drž se, zlato.</p>
           <div style="font-size:12px;color:#A79498;margin-top:13px">doručeno v 7:00</div>
-        </div>
+        </button>
 
         <button onClick="{{moodOpen}}" class="screenBtn" style="display:flex;align-items:center;gap:14px;width:100%;background:#FFFFFF;border-radius:22px;padding:13px 16px 13px 13px;border:1px solid #EFE2DC">
           <svg width="54" height="54" viewBox="0 0 160 160" aria-hidden="true" style="flex-shrink:0">
@@ -213,7 +213,18 @@ button{font-family:inherit;cursor:pointer}
 
       </div>
 
-      <div style="padding:10px 22px 22px;flex-shrink:0">
+      <div style="padding:10px 22px 22px;flex-shrink:0;border-top:1px solid #F0E4DF">
+        <sc-if value="{{menuHasSel}}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:11px;color:#857076;margin-bottom:6px">{{menuSummaryTitle}}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+            <sc-for list="{{menuSummary}}" as="m" hint-placeholder-count="2">
+              <button onClick="{{m.remove}}" aria-label="{{m.aria}}" style="display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 8px 0 12px;border-radius:12px;border:none;background:#F7E4E9;color:#72243E;font-family:inherit;font-size:13px;font-weight:600">
+                <span aria-hidden="true">{{m.icon}}</span><span>{{m.label}}</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B9748A" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
         <button onClick="{{menuSend}}" style="{{menuSendBtn}}">
           {{menuSendLabel}}
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"></path></svg>
@@ -303,6 +314,9 @@ button{font-family:inherit;cursor:pointer}
           <div style="background:#FFFFFF;border-radius:18px;padding:14px 20px;text-align:center;min-width:220px">
             <div style="font-size:12px;color:#A79498">Kolo vybralo</div>
             <div style="font-family:Fraunces,Georgia,serif;font-size:20px;font-weight:600;color:#2B1E22;margin-top:3px">{{koloResult}}</div>
+            <sc-if value="{{koloResultSub}}" hint-placeholder-val="{{ false }}">
+              <div style="font-size:13px;color:#6E595F;margin-top:4px">{{koloResultSub}}</div>
+            </sc-if>
             <div style="display:flex;gap:8px;margin-top:12px">
               <button onClick="{{koloSpin}}" style="flex:1;background:#F2E7E3;border:none;border-radius:12px;padding:10px;font-size:12px;font-weight:500;color:#6E595F">Znovu</button>
               <button onClick="{{useInMenu}}" style="flex:1.3;background:{{koloAccent}};color:#FFFFFF;border:none;border-radius:12px;padding:10px;font-size:12px;font-weight:500">Použít v menu</button>
@@ -480,6 +494,45 @@ button{font-family:inherit;cursor:pointer}
 
     </div>
     <div style="{{nakup.overlay}}"></div>
+  </div>
+
+  <!-- ===== RANNÍ VZKAZ + P. S. ===== -->
+  <div style="{{vzkazScr.wrap}}">
+    <div style="width:100%;height:100%;box-sizing:border-box;background:#FBF5F0;display:flex;flex-direction:column;color:#2B1E22;overflow:hidden">
+      <div style="padding:22px 22px 6px;display:flex;align-items:center;gap:12px;flex-shrink:0">
+        <button onClick="{{pop}}" aria-label="Zpět" class="screenBtn" style="width:44px;height:44px;border-radius:22px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+        </button>
+        <div style="font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600">Ranní vzkaz</div>
+      </div>
+      <div style="flex-grow:1;min-height:0;overflow-y:auto;padding:14px 22px 16px;display:flex;flex-direction:column;gap:14px">
+        <div style="background:#FFFFFF;border-radius:22px;padding:22px">
+          <div style="font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#C8794C">Od Mikiho · 7:00</div>
+          <p style="font-family:Fraunces,Georgia,serif;font-size:23px;line-height:1.4;margin:12px 0 0">Dneska to bude dlouhý den, ale večer jsem celý tvůj. Drž se, zlato.</p>
+        </div>
+        <sc-if value="{{psSent}}" hint-placeholder-val="{{ false }}">
+          <div style="background:#F7E4E9;border-radius:22px;padding:18px 20px">
+            <div style="font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#8F2F4C">Tvoje P. S. · {{psTime}}</div>
+            <p style="font-family:Fraunces,Georgia,serif;font-style:italic;font-size:19px;line-height:1.4;margin:8px 0 0;color:#2B1E22">{{psText}}</p>
+            <div style="font-size:12px;color:#8F2F4C;margin-top:10px">Miki to vidí ♥</div>
+          </div>
+        </sc-if>
+        <sc-if value="{{psEditing}}" hint-placeholder-val="{{ true }}">
+          <div style="font-size:14px;font-weight:600;margin-top:4px">{{psPrompt}}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px">
+            <sc-for list="{{psQuick}}" as="q" hint-placeholder-count="4">
+              <button onClick="{{q.use}}" style="min-height:40px;padding:0 13px;border-radius:13px;border:1px solid #E6D6D0;background:#FFFFFF;font-family:inherit;font-size:13px;color:#2B1E22">{{q.label}}</button>
+            </sc-for>
+          </div>
+          <textarea value="{{psDraft}}" onChange="{{psDraftChange}}" placeholder="Napiš Mikimu odpověď…" aria-label="P. S. pro Mikiho" maxlength="300" rows="4" style="width:100%;box-sizing:border-box;border:1.5px solid #E6D6D0;border-radius:18px;background:#FFFFFF;padding:14px 16px;font-family:inherit;font-size:16px;line-height:1.4;color:#2B1E22;resize:none;outline:none"></textarea>
+          <button onClick="{{psSend}}" style="{{psSendBtn}}">Poslat Mikimu</button>
+        </sc-if>
+        <sc-if value="{{psSent}}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{psEdit}}" style="align-self:flex-start;min-height:40px;padding:0 4px;border:none;background:transparent;font-family:inherit;font-size:13px;font-weight:600;color:#8F2F4C">Připsat ještě něco</button>
+        </sc-if>
+      </div>
+    </div>
+    <div style="{{vzkazScr.overlay}}"></div>
   </div>
 
   <!-- ===== DOMA JE POTŘEBA ===== -->
@@ -745,6 +798,8 @@ button{font-family:inherit;cursor:pointer}
             <button onClick="{{t.toggle}}" aria-pressed="{{t.pressed}}" style="{{t.btn}}">{{t.label}}</button>
           </sc-for>
         </div>
+        <label for="m-note" style="display:block;font-size:14px;font-weight:600;margin:16px 0 8px">Chceš k tomu něco napsat? <span style="font-weight:400;color:#857076">(nepovinné)</span></label>
+        <textarea id="m-note" value="{{moodNote}}" onChange="{{moodNoteChange}}" placeholder="třeba: bolí mě hlava, večer klid" maxlength="200" rows="2" style="width:100%;box-sizing:border-box;border:1.5px solid #E6D6D0;border-radius:16px;background:#FFFFFF;padding:12px 14px;font-family:inherit;font-size:16px;line-height:1.35;color:#2B1E22;resize:none;outline:none"></textarea>
         <button onClick="{{moodSave}}" style="width:100%;min-height:52px;margin-top:18px;border:none;border-radius:18px;background:#2B1E22;color:#FFFFFF;font-size:15px;font-weight:600">Uložit a poslat Mikimu</button>
         <sc-if value="{{moodWeekLink}}" hint-placeholder-val="{{ true }}">
           <button onClick="{{goNalada}}" style="width:100%;min-height:46px;margin-top:6px;border:none;border-radius:16px;background:transparent;color:#8F2F4C;font-family:inherit;font-size:14px;font-weight:600">Zobrazit náš týden</button>
@@ -765,7 +820,7 @@ button{font-family:inherit;cursor:pointer}
   class DCLogic { constructor(props){ this.props = props || {}; this.state = {}; this._q = false; }
     setState(p){ this.state = Object.assign({}, this.state, typeof p === 'function' ? p(this.state) : p); if(!this._q){ this._q = true; Promise.resolve().then(()=>{ this._q=false; render(); }); } } }
   window.DCLogic = DCLogic;
-  const EV = { onclick:'click', onchange:'input', oninput:'input', onkeydown:'keydown', onpointerdown:'pointerdown', onpointermove:'pointermove', onpointerup:'pointerup', onpointercancel:'pointercancel' };
+  const EV = { onclick:'click', onchange:'input', oninput:'input', onkeydown:'keydown', onpointerdown:'pointerdown', onpointermove:'pointermove', onpointerup:'pointerup', onpointercancel:'pointercancel', onscroll:'scroll' };
   let tpl, root, comp, reg = [];
   const HOLE = /\{\{\s*([\w.]+)\s*\}\}/g, ONLY = /^\s*\{\{\s*([\w.]+)\s*\}\}\s*$/;
   function look(scope, path){ let v = scope; for (const k of path.split('.')) { if (v == null) return undefined; v = v[k]; } return v; }
@@ -833,6 +888,7 @@ button{font-family:inherit;cursor:pointer}
     try { const saved = JSON.parse(localStorage.getItem(SK) || 'null'); if (saved) comp.state = Object.assign({}, comp.state, saved); } catch (e) {}
     let saveT = 0; window.__dcSave = function(){ clearTimeout(saveT); saveT = setTimeout(function(){ try { const o = {}; for (const k in comp.state) if (!SKIP.test(k)) o[k] = comp.state[k]; localStorage.setItem(SK, JSON.stringify(o)); } catch (e) {} }, 300); };
     ['click','input','keydown','pointerdown','pointermove','pointerup','pointercancel'].forEach(t => document.addEventListener(t, dispatch(t), t.startsWith('pointer') ? { passive: true } : false));
+    document.addEventListener('scroll', dispatch('scroll'), true);
     render();
   };
 })();
@@ -1318,6 +1374,7 @@ class Component extends DCLogic {
     const nalada = paramsFor('nalada');
     const den = paramsFor('den');
     const domaScr = paramsFor('domaScr');
+    const vzkazScr = paramsFor('vzkazScr');
 
     const goDnes = () => this.setState({ stack: ['dnes'], dragDx: 0 });
     const goMenu = () => this.push('menu');
@@ -1325,6 +1382,7 @@ class Component extends DCLogic {
     const goKreslo = () => this.push('kreslo');
     const goNakup = () => this.push('nakup');
     const goDoma = () => this.push('domaScr');
+    const goVzkaz = () => this.push('vzkazScr');
     const goDen = () => { this.setState({ denOffset: 0 }); this.push('den'); };
     const goNalada = () => { this.setState({ moodSheet: false }); this.push('nalada'); };
     const pop = () => this.doPop();
@@ -1358,17 +1416,22 @@ class Component extends DCLogic {
       doma: { emoji: '🛋️', items: ['Masáž', 'Vana', 'Vaření spolu', 'Pečení spolu', 'Huleníčko', 'Hraní s Missi', 'Fotky – memory lane', 'Čtení & hraní', 'Hraní spolu'] }
     };
     const menuCat = (this.state && this.state.menuCat) || 'film';
-    const menuSel = this.state && this.state.menuSel;
+    const _mst = this.state || {};
+    const menuPicks = Object.assign({}, _mst.menuPicks || ((typeof _mst.menuSel === 'string' && _mst.menuSel) ? { [_mst.menuCat || 'film']: _mst.menuSel } : {}));
+    Object.keys(menuPicks).forEach((k) => { if (!menuPicks[k] || !MENU_DATA[k]) delete menuPicks[k]; });
+    const menuSel = menuPicks[menuCat] || null;
+    const _pickKeys = Object.keys(MENU_DATA).filter((k) => menuPicks[k]);
+    const setPick = (cat, val) => { const next = Object.assign({}, menuPicks); if (val) next[cat] = val; else delete next[cat]; return next; };
     const menuSent = !!(this.state && this.state.menuSent);
     const menuIcons = { film: '🎬', jidlo: '🍝', takeout: '🥡', rande: '💑', doma: '🛋️' };
     const menuLabels = { film: 'Film', jidlo: 'Jídlo', takeout: 'Takeout', rande: 'Rande', doma: 'Doma' };
     const menuCats = Object.keys(MENU_DATA).map((k) => {
       const on = k === menuCat;
       return {
-        label: menuLabels[k],
+        label: menuLabels[k] + (menuPicks[k] ? ' ✓' : ''),
         icon: menuIcons[k],
         btn: 'flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 16px;box-sizing:border-box;border-radius:14px;font-family:inherit;font-size:14px;line-height:1;font-weight:600;white-space:nowrap;border:1px solid ' + (on ? '#2B1E22' : '#E6D6D0') + ';background:' + (on ? '#2B1E22' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#2B1E22'),
-        pick: () => this.setState({ menuCat: k, menuSel: null, menuSent: false })
+        pick: () => this.setState({ menuCat: k })
       };
     });
     const menuCustomAll = (this.state && this.state.menuCustom) || {};
@@ -1380,7 +1443,7 @@ class Component extends DCLogic {
       const known = menuCustom.concat(MENU_DATA[menuCat].items);
       const same = known.find((x) => x.toLowerCase() === t.toLowerCase());
       const next = same ? menuCustom : [t].concat(menuCustom);
-      this.setState({ menuCustom: Object.assign({}, menuCustomAll, { [menuCat]: next }), menuSel: same || t, menuSent: false, menuDraft: '' });
+      this.setState({ menuCustom: Object.assign({}, menuCustomAll, { [menuCat]: next }), menuPicks: setPick(menuCat, same || t), menuSent: false, menuDraft: '' });
     };
     const menuHints = { film: 'Jiný film nebo žánr…', jidlo: 'Na co máš chuť…', takeout: 'Odkud si objednáme…', rande: 'Jiný nápad na rande…', doma: 'Něco jiného doma…' };
     const menuItems = menuCustom.concat(MENU_DATA[menuCat].items).map((label, idx) => {
@@ -1391,7 +1454,7 @@ class Component extends DCLogic {
         emoji: MENU_DATA[menuCat].emoji,
         card: 'flex-shrink:0;display:flex;align-items:center;gap:12px;padding:14px 15px;border-radius:17px;border:none;text-align:left;background:' + (on ? '#F7E4E9' : '#FFFFFF') + (on ? ';box-shadow:inset 0 0 0 2px #BE4668' : ''),
         on: !!on,
-        pick: () => this.setState({ menuSel: on ? null : label, menuSent: false })
+        pick: () => this.setState({ menuPicks: setPick(menuCat, on ? null : label), menuSent: false })
       };
     });
 
@@ -1411,7 +1474,25 @@ class Component extends DCLogic {
     });
     const allKoloItems = [];
     Object.keys(BASE_KOLO).forEach((k) => { BASE_KOLO[k].items.slice(0, Math.floor(KOLO_MAX / Object.keys(BASE_KOLO).length)).forEach((x) => allKoloItems.push(x)); });
+    // Celý večer: kombinace film + jídlo + doma/rande
+    const _seed0 = (this.state && this.state.vecerSeed) || 1;
+    let _sd = _seed0 * 2654435761 >>> 0;
+    const _rnd = () => { _sd = (_sd + 0x6D2B79F5) >>> 0; let t = _sd; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const _short = (arr) => { const a = arr.filter((x) => x.length <= 13); return a.length ? a : arr; };
+    const _poolOf = (cats) => { const out = []; cats.forEach((c) => _short((menuCustomAll[c] || []).concat(MENU_DATA[c].items)).forEach((x) => out.push({ cat: c, label: x }))); return out; };
+    const _films = _poolOf(['film']), _foods = _poolOf(['jidlo', 'takeout']), _after = _poolOf(['doma', 'rande']);
+    const _pick = (arr) => arr[Math.floor(_rnd() * arr.length)];
+    const VECER_COMBOS = [];
+    for (let i = 0; i < 6; i++) {
+      let c, tries = 0;
+      do { c = { film: _pick(_films), food: _pick(_foods), after: _pick(_after) }; tries++; }
+      while (tries < 20 && VECER_COMBOS.some((x) => x.film.label === c.film.label || x.food.label === c.food.label));
+      c.label = c.film.label + ' + ' + c.food.label;
+      VECER_COMBOS.push(c);
+    }
+    this._vecerCombos = VECER_COMBOS;
     const KOLO_DATA = Object.assign({}, BASE_KOLO, {
+      vecer: { icon: '🌙', label: 'Celý večer', accent: '#6B5AA8', tones: ['#EEEAF8', '#D6CEF0'], text: '#3C3489', items: VECER_COMBOS.map((c) => c.label) },
       all: { icon: '🎲', label: 'Náhoda', accent: '#2B1E22', tones: ['#F2E7E3', '#E3D3CB'], text: '#2B1E22', items: allKoloItems }
     });
     const koloCat = (this.state && this.state.koloCat) || 'film';
@@ -1427,7 +1508,7 @@ class Component extends DCLogic {
         label: KOLO_DATA[k].label,
         icon: KOLO_DATA[k].icon,
         btn: 'flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:0 12px;box-sizing:border-box;border-radius:13px;font-family:inherit;font-size:13px;line-height:1;font-weight:600;white-space:nowrap;border:1px solid ' + (on ? '#2B1E22' : '#E6D6D0') + ';background:' + (on ? '#2B1E22' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#2B1E22'),
-        pick: () => { if (!koloSpinning) { this._koloAngle = 0; this.setState({ koloCat: k, koloRot: 0, koloSnap: false, koloResult: null }); } }
+        pick: () => { if (!koloSpinning) { this._koloAngle = 0; this.setState(Object.assign({ koloCat: k, koloRot: 0, koloSnap: false, koloResult: null }, k === 'vecer' ? { vecerSeed: ((this.state && this.state.vecerSeed) || 1) + 1 } : {})); } }
       };
     });
 
@@ -1479,11 +1560,20 @@ class Component extends DCLogic {
 
     const useInMenu = () => {
       const result = koloResultVal;
+      if (koloCat === 'vecer') {
+        const combo = (this._vecerCombos || []).find((c) => c.label === result);
+        if (combo) {
+          const picks = { film: combo.film.label, [combo.food.cat]: combo.food.label, [combo.after.cat]: combo.after.label };
+          this.setState({ menuCat: 'film', menuPicks: picks, menuSent: false, koloResult: null });
+          this.doPop();
+          return;
+        }
+      }
       let cat = koloCat;
       if (!MENU_DATA[cat]) cat = Object.keys(BASE_KOLO).find((k) => BASE_KOLO[k].items.indexOf(result) !== -1) || 'film';
       const curCustom = menuCustomAll[cat] || [];
       const inList = curCustom.concat(MENU_DATA[cat].items).indexOf(result) !== -1;
-      this.setState({ menuCat: cat, menuSel: result, koloResult: null, menuCustom: Object.assign({}, menuCustomAll, { [cat]: inList ? curCustom : [result].concat(curCustom) }) });
+      this.setState({ menuCat: cat, menuPicks: setPick(cat, result), menuSent: false, koloResult: null, menuCustom: Object.assign({}, menuCustomAll, { [cat]: inList ? curCustom : [result].concat(curCustom) }) });
       this.doPop();
     };
 
@@ -1729,7 +1819,7 @@ class Component extends DCLogic {
       const mvx = st1.moodV ?? 50, evx = st1.energyV ?? 50;
       const ww = mvx < 17 ? 'Velký špatný' : mvx < 34 ? 'Jde to, ale dře to' : mvx < 50 ? 'Tak nějak' : mvx < 67 ? 'Dobře' : mvx < 84 ? 'Skvěle' : 'Bombasticky';
       const ee = evx < 34 ? 'na dně' : evx < 67 ? 'v klidu' : 'nabitá';
-      denToday.push({ t: 'teď', kind: 'nalada', who: 'Teri', text: 'Teri: ' + ww + ' · ' + ee });
+      denToday.push({ t: 'teď', kind: 'nalada', who: 'Teri', text: 'Teri: ' + ww + ' · ' + ee + (st1.moodNote && st1.moodNote.trim() ? ' — „' + st1.moodNote.trim() + '“' : '') });
     }
     (st1.denNotes || []).forEach((n) => denToday.push({ t: n.t, kind: 'poznamka', who: 'Teri', text: n.text }));
 
@@ -1769,6 +1859,7 @@ class Component extends DCLogic {
     const choreDraft = st1.choreDraft || '';
     const choreAddDraft = () => { const t = choreDraft.trim(); if (!t) return; choreAdd(t.charAt(0).toUpperCase() + t.slice(1)); this.setState({ choreDraft: '' }); };
     chores.filter((c) => c.done).forEach((c) => denToday.push({ t: c.doneAt || 'dnes', kind: 'doma', who: c.doneBy === 'Spolu' ? 'oba' : c.doneBy, text: (c.doneBy === 'Spolu' ? 'Spolu' : c.doneBy) + ': ' + c.name.toLowerCase() + ' hotovo' }));
+    if (st1.psText) denToday.push({ t: st1.psTime || 'teď', kind: 'vzkaz', who: 'Teri', text: 'P. S.: „' + st1.psText + '“' });
     if (st1.drawSent) denToday.push({ t: st1.drawSentAt || 'teď', kind: 'kresba', who: 'Teri', text: 'Teri ti poslala kresbu' });
     const denDayEvents = denOffset === 0 ? denToday : DEN_DAYS[denOffset].events;
     const denEvents = denDayEvents.map((ev) => {
@@ -1792,7 +1883,23 @@ class Component extends DCLogic {
       const d = new Date(); const hh = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
       this.setState({ denNotes: (st1.denNotes || []).concat([{ t: hh, text: t }]), denDraft: '' });
     };
+    const psDraft = st1.psDraft || '';
+    const psSendFn = () => {
+      const t = psDraft.trim(); if (!t) return;
+      const d = new Date();
+      this.setState({ psText: st1.psText && st1.psEditing ? st1.psText + ' ' + t : t, psTime: d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'), psDraft: '', psEditing: false });
+    };
     return {
+      vzkazScr, goVzkaz,
+      psSent: !!st1.psText, psText: st1.psText || '', psTime: st1.psTime || '',
+      psEditing: !st1.psText || !!st1.psEditing,
+      psPrompt: st1.psText ? 'Připiš ještě něco' : 'Připiš P. S.',
+      psDraft, psDraftChange: (e) => this.setState({ psDraft: e.target.value }),
+      psQuick: ['Díky, lásko ♥', 'Ty taky, zlato', 'Večer se těším', 'Pusu'].map((label) => ({ label, use: () => this.setState({ psDraft: psDraft ? psDraft + ' ' + label : label }) })),
+      psSend: psSendFn, psEdit: () => this.setState({ psEditing: true }),
+      psSendBtn: 'width:100%;min-height:52px;border:none;border-radius:16px;font-family:inherit;font-size:15px;font-weight:600;background:' + (psDraft.trim() ? '#BE4668' : '#F2E7E3') + ';color:' + (psDraft.trim() ? '#FFFFFF' : '#8A777C'),
+      moodNote: st1.moodNote || '', moodNoteChange: (e) => this.setState({ moodNote: e.target.value }),
+      rootNoScroll: (e) => { const el = e.currentTarget; if (el && (el.scrollLeft || el.scrollTop)) { el.scrollLeft = 0; el.scrollTop = 0; } },
       domaScr, goDoma, choresOpen, choresDone, choreChips, choreDraft, choreAddDraft,
       choresNone: !choresOpen.length, choresHasDone: !!choresDone.length,
       domaSummary: openNames.length ? openNames.join(', ') : 'všechno hotovo',
@@ -1802,7 +1909,7 @@ class Component extends DCLogic {
       todayLabel, anniDays: anniDays === 0 ? 'Dnes!' : anniDays,
       den, goDen, denEvents, denPreview, denDraft, denAdd,
       denTitle: DEN_DAYS[denOffset].title, denIsToday: denOffset === 0,
-      denEvening: st1.menuSent ? 'Večer: ' + (st1.menuSel || 'máte plán') + ' · Miki potvrdil' : 'Večer: ještě nemáte plán. Vybrat?',
+      denEvening: st1.menuSent && _pickKeys.length ? 'Večer: ' + _pickKeys.map((k) => menuPicks[k]).join(' + ') + ' · Miki potvrdil' : 'Večer: ještě nemáte plán. Vybrat?',
       denPrev: () => this.setState({ denOffset: Math.min(DEN_DAYS.length - 1, denOffset + 1) }),
       denNext: () => this.setState({ denOffset: Math.max(0, denOffset - 1) }),
       denNextStyle: 'width:44px;height:44px;border-radius:22px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0;opacity:' + (denOffset === 0 ? '0.35' : '1'),
@@ -1825,11 +1932,13 @@ class Component extends DCLogic {
       goDnes, goMenu, goKolo, goKreslo, goNakup, pop,
       showGrip: stack.length > 1,
       moods, picked: !!moodSel,
-      menuCats, menuItems, menuHasSel: !!menuSel, menuNoSel: !menuSel,
+      menuCats, menuItems, menuHasSel: !!_pickKeys.length, menuNoSel: !_pickKeys.length,
+      menuSummary: _pickKeys.map((k) => ({ icon: menuIcons[k], label: menuPicks[k], aria: 'Odebrat ' + menuPicks[k], remove: () => this.setState({ menuPicks: setPick(k, null), menuSent: false }) })),
+      menuSummaryTitle: _pickKeys.length > 1 ? 'tvůj večer' : 'tvoje objednávka',
       menuDraft, menuAddCustom, menuDraftHint: menuHints[menuCat],
-      menuSendLabel: menuSent ? 'Odesláno, Miki to vidí' : (menuSel ? 'Poslat objednávku' : 'Nejdřív něco vyber'),
-      menuSendBtn: 'width:100%;min-height:52px;border:none;border-radius:16px;font-family:inherit;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;background:' + (menuSent ? '#EAF3DE' : (menuSel ? '#BE4668' : '#F2E7E3')) + ';color:' + (menuSent ? '#3F7559' : (menuSel ? '#FFFFFF' : '#8A777C')),
-      menuSend: () => { if (menuSel && !menuSent) this.setState({ menuSent: true }); },
+      menuSendLabel: menuSent ? 'Odesláno, Miki to vidí' : (_pickKeys.length > 1 ? 'Poslat celý večer' : (_pickKeys.length ? 'Poslat objednávku' : 'Vyber, na co máš chuť')),
+      menuSendBtn: 'width:100%;min-height:52px;border:none;border-radius:16px;font-family:inherit;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;background:' + (menuSent ? '#EAF3DE' : (_pickKeys.length ? '#BE4668' : '#F2E7E3')) + ';color:' + (menuSent ? '#3F7559' : (_pickKeys.length ? '#FFFFFF' : '#8A777C')),
+      menuSend: () => { if (_pickKeys.length && !menuSent) this.setState({ menuSent: true }); },
       menuDraftChange: (ev) => this.setState({ menuDraft: ev.target.value }),
       menuDraftKey: (ev) => { if (ev.key === 'Enter') menuAddCustom(); },
       menuAddBtn: 'flex-shrink:0;min-height:44px;padding:0 15px;border:none;border-radius:13px;font-family:inherit;font-size:13px;font-weight:600;background:' + (menuDraft.trim() ? '#2B1E22' : '#F2E7E3') + ';color:' + (menuDraft.trim() ? '#FFFFFF' : '#6E595F'),
@@ -1842,6 +1951,7 @@ class Component extends DCLogic {
       koloSpin: this.koloSpin, koloSpinLabel: koloSpinning ? 'Točí se…' : 'Zatočit',
       wheelDown: this.wheelDown, wheelMove: this.wheelMove, wheelUp: this.wheelUp,
       koloShowSpin: !koloResultVal, koloShowResult: !!koloResultVal, koloResult: koloResultVal || '',
+      koloResultSub: (() => { if (koloCat !== 'vecer' || !koloResultVal) return ''; const c = (this._vecerCombos || []).find((x) => x.label === koloResultVal); return c ? 'a pak: ' + c.after.label : ''; })(),
       useInMenu,
       kresloBrushes, kresloColors, kresloSizes,
       kresloViewBox: '0 0 ' + kvb.w + ' ' + kvb.h,

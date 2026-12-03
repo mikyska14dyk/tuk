@@ -21,42 +21,49 @@ button{font-family:inherit;cursor:pointer}
 <template id="tpl">
 
 <div style="width:100vw;height:100dvh;box-sizing:border-box;background:#FBF5F0;display:flex;flex-direction:column;color:#2B1E22;overflow:hidden">
-
-  <div style="padding:22px 22px 10px;display:flex;align-items:center;gap:12px">
-    <a href="./" aria-label="Zpět" style="width:34px;height:34px;border-radius:17px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+  <div style="padding:22px 22px 6px;display:flex;align-items:center;gap:12px;flex-shrink:0">
+    <a href="./" aria-label="Zpět" style="width:44px;height:44px;border-radius:22px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
     </a>
     <div style="font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;color:#2B1E22">Ťuk</div>
   </div>
-
-  <div style="flex-grow:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:0 30px">
-    <p style="font-size:14px;color:#857076;text-align:center;margin:0;max-width:220px">{{hint}}</p>
-
-    <button onClick="{{send}}" aria-label="Myslím na tebe" style="{{btnStyle}}">
-      <svg width="78" height="78" viewBox="0 0 24 24" fill="{{heartFill}}" stroke="#FFFFFF" stroke-width="1.4" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.4A3.9 3.9 0 0112 8a3.9 3.9 0 017 2.6c0 5-7 9.4-7 9.4z"></path></svg>
-    </button>
-
-    <sc-if value="{{sent}}" hint-placeholder-val="{{ false }}">
-      <div style="background:#2B1E22;color:#FFFFFF;font-size:13px;padding:9px 16px;border-radius:14px">Odesláno · myslí na ni ❤️</div>
-    </sc-if>
-    <sc-if value="{{notSent}}" hint-placeholder-val="{{ true }}">
-      <div style="font-size:12px;color:#A79498">{{count}} ťuknutí tento týden</div>
-    </sc-if>
-  </div>
-
-  <div style="padding:16px 22px 26px">
-    <div style="font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:#A79498;margin-bottom:10px">Dnešní ťuky</div>
-    <div style="display:flex;flex-direction:column;gap:8px">
-      <sc-for list="{{log}}" as="l" hint-placeholder-count="2">
-        <div style="display:flex;align-items:center;gap:10px;background:#FFFFFF;border-radius:15px;padding:11px 14px">
-          <span style="width:26px;height:26px;border-radius:13px;background:#F7E4E9;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0">{{l.emoji}}</span>
-          <span style="font-size:13px;color:#2B1E22;flex-grow:1">{{l.who}}</span>
-          <span style="font-size:12px;color:#A79498">{{l.time}}</span>
-        </div>
-      </sc-for>
+  <div style="flex-grow:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:18px;padding:18px 26px 8px">
+      <p style="font-size:14px;color:#857076;text-align:center;margin:0;max-width:250px">{{hint}}</p>
+      <button onClick="{{send}}" aria-label="Ťuknout Mikimu" style="{{btnStyle}}">
+        <svg width="70" height="70" viewBox="0 0 24 24" fill="{{heartFill}}" stroke="#FFFFFF" stroke-width="1.4" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.4A3.9 3.9 0 0112 8a3.9 3.9 0 017 2.6c0 5-7 9.4-7 9.4z"></path></svg>
+      </button>
+      <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+        <div style="background:#2B1E22;color:#FFFFFF;font-size:13px;padding:10px 16px;border-radius:14px;text-align:center">{{toast}}</div>
+      </sc-if>
+    </div>
+    <div style="padding:6px 22px 0">
+      <div style="font-size:13px;font-weight:600;margin-bottom:8px">Připiš pár slov <span style="font-weight:400;color:#857076">(nepovinné)</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:9px">
+        <sc-for list="{{quick}}" as="q" hint-placeholder-count="5">
+          <button onClick="{{q.use}}" style="{{q.style}}">{{q.label}}</button>
+        </sc-for>
+      </div>
+      <input value="{{draft}}" onChange="{{draftChange}}" onKeyDown="{{draftKey}}" placeholder="nebo napiš vlastní…" aria-label="Zpráva k ťuknutí" maxlength="120" style="width:100%;box-sizing:border-box;height:48px;border:1.5px solid #E6D6D0;border-radius:16px;background:#FFFFFF;padding:0 15px;font-family:inherit;font-size:16px;color:#2B1E22;outline:none">
+    </div>
+    <div style="padding:18px 22px 24px">
+      <div style="font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:#A79498;margin-bottom:10px">Ťuky</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <sc-for list="{{log}}" as="l" hint-placeholder-count="3">
+          <div style="{{l.box}}">
+            <span style="{{l.dot}}">{{l.emoji}}</span>
+            <span style="flex-grow:1;min-width:0">
+              <span style="display:block;font-size:13px;font-weight:500;color:#2B1E22">{{l.who}}</span>
+              <sc-if value="{{l.msg}}" hint-placeholder-val="{{ false }}">
+                <span style="display:block;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:15px;color:#2B1E22;margin-top:2px">„{{l.msg}}“</span>
+              </sc-if>
+            </span>
+            <span style="font-size:12px;color:#A79498;flex-shrink:0">{{l.time}}</span>
+          </div>
+        </sc-for>
+      </div>
     </div>
   </div>
-
 </div>
 </template>
 <script>(function(global,factory){typeof exports==="object"&&typeof module!=="undefined"?module.exports=factory():typeof define==="function"&&define.amd?define(factory):(global=global||self,global.morphdom=factory())})(this,function(){"use strict";var DOCUMENT_FRAGMENT_NODE=11;function morphAttrs(fromNode,toNode){var toNodeAttrs=toNode.attributes;var attr;var attrName;var attrNamespaceURI;var attrValue;var fromValue;if(toNode.nodeType===DOCUMENT_FRAGMENT_NODE||fromNode.nodeType===DOCUMENT_FRAGMENT_NODE){return}for(var i=toNodeAttrs.length-1;i>=0;i--){attr=toNodeAttrs[i];attrName=attr.name;attrNamespaceURI=attr.namespaceURI;attrValue=attr.value;if(attrNamespaceURI){attrName=attr.localName||attrName;fromValue=fromNode.getAttributeNS(attrNamespaceURI,attrName);if(fromValue!==attrValue){if(attr.prefix==="xmlns"){attrName=attr.name}fromNode.setAttributeNS(attrNamespaceURI,attrName,attrValue)}}else{fromValue=fromNode.getAttribute(attrName);if(fromValue!==attrValue){fromNode.setAttribute(attrName,attrValue)}}}var fromNodeAttrs=fromNode.attributes;for(var d=fromNodeAttrs.length-1;d>=0;d--){attr=fromNodeAttrs[d];attrName=attr.name;attrNamespaceURI=attr.namespaceURI;if(attrNamespaceURI){attrName=attr.localName||attrName;if(!toNode.hasAttributeNS(attrNamespaceURI,attrName)){fromNode.removeAttributeNS(attrNamespaceURI,attrName)}}else{if(!toNode.hasAttribute(attrName)){fromNode.removeAttribute(attrName)}}}}var range;var NS_XHTML="http://www.w3.org/1999/xhtml";var doc=typeof document==="undefined"?undefined:document;var HAS_TEMPLATE_SUPPORT=!!doc&&"content"in doc.createElement("template");var HAS_RANGE_SUPPORT=!!doc&&doc.createRange&&"createContextualFragment"in doc.createRange();function createFragmentFromTemplate(str){var template=doc.createElement("template");template.innerHTML=str;return template.content.childNodes[0]}function createFragmentFromRange(str){if(!range){range=doc.createRange();range.selectNode(doc.body)}var fragment=range.createContextualFragment(str);return fragment.childNodes[0]}function createFragmentFromWrap(str){var fragment=doc.createElement("body");fragment.innerHTML=str;return fragment.childNodes[0]}function toElement(str){str=str.trim();if(HAS_TEMPLATE_SUPPORT){return createFragmentFromTemplate(str)}else if(HAS_RANGE_SUPPORT){return createFragmentFromRange(str)}return createFragmentFromWrap(str)}function compareNodeNames(fromEl,toEl){var fromNodeName=fromEl.nodeName;var toNodeName=toEl.nodeName;var fromCodeStart,toCodeStart;if(fromNodeName===toNodeName){return true}fromCodeStart=fromNodeName.charCodeAt(0);toCodeStart=toNodeName.charCodeAt(0);if(fromCodeStart<=90&&toCodeStart>=97){return fromNodeName===toNodeName.toUpperCase()}else if(toCodeStart<=90&&fromCodeStart>=97){return toNodeName===fromNodeName.toUpperCase()}else{return false}}function createElementNS(name,namespaceURI){return!namespaceURI||namespaceURI===NS_XHTML?doc.createElement(name):doc.createElementNS(namespaceURI,name)}function moveChildren(fromEl,toEl){var curChild=fromEl.firstChild;while(curChild){var nextChild=curChild.nextSibling;toEl.appendChild(curChild);curChild=nextChild}return toEl}function syncBooleanAttrProp(fromEl,toEl,name){if(fromEl[name]!==toEl[name]){fromEl[name]=toEl[name];if(fromEl[name]){fromEl.setAttribute(name,"")}else{fromEl.removeAttribute(name)}}}var specialElHandlers={OPTION:function(fromEl,toEl){var parentNode=fromEl.parentNode;if(parentNode){var parentName=parentNode.nodeName.toUpperCase();if(parentName==="OPTGROUP"){parentNode=parentNode.parentNode;parentName=parentNode&&parentNode.nodeName.toUpperCase()}if(parentName==="SELECT"&&!parentNode.hasAttribute("multiple")){if(fromEl.hasAttribute("selected")&&!toEl.selected){fromEl.setAttribute("selected","selected");fromEl.removeAttribute("selected")}parentNode.selectedIndex=-1}}syncBooleanAttrProp(fromEl,toEl,"selected")},INPUT:function(fromEl,toEl){syncBooleanAttrProp(fromEl,toEl,"checked");syncBooleanAttrProp(fromEl,toEl,"disabled");if(fromEl.value!==toEl.value){fromEl.value=toEl.value}if(!toEl.hasAttribute("value")){fromEl.removeAttribute("value")}},TEXTAREA:function(fromEl,toEl){var newValue=toEl.value;if(fromEl.value!==newValue){fromEl.value=newValue}var firstChild=fromEl.firstChild;if(firstChild){var oldValue=firstChild.nodeValue;if(oldValue==newValue||!newValue&&oldValue==fromEl.placeholder){return}firstChild.nodeValue=newValue}},SELECT:function(fromEl,toEl){if(!toEl.hasAttribute("multiple")){var selectedIndex=-1;var i=0;var curChild=fromEl.firstChild;var optgroup;var nodeName;while(curChild){nodeName=curChild.nodeName&&curChild.nodeName.toUpperCase();if(nodeName==="OPTGROUP"){optgroup=curChild;curChild=optgroup.firstChild;if(!curChild){curChild=optgroup.nextSibling;optgroup=null}}else{if(nodeName==="OPTION"){if(curChild.hasAttribute("selected")){selectedIndex=i;break}i++}curChild=curChild.nextSibling;if(!curChild&&optgroup){curChild=optgroup.nextSibling;optgroup=null}}}fromEl.selectedIndex=selectedIndex}}};var ELEMENT_NODE=1;var DOCUMENT_FRAGMENT_NODE$1=11;var TEXT_NODE=3;var COMMENT_NODE=8;function noop(){}function defaultGetNodeKey(node){if(node){return node.getAttribute&&node.getAttribute("id")||node.id}}function morphdomFactory(morphAttrs){return function morphdom(fromNode,toNode,options){if(!options){options={}}if(typeof toNode==="string"){if(fromNode.nodeName==="#document"||fromNode.nodeName==="HTML"){var toNodeHtml=toNode;toNode=doc.createElement("html");toNode.innerHTML=toNodeHtml}else if(fromNode.nodeName==="BODY"){var toNodeBody=toNode;toNode=doc.createElement("html");toNode.innerHTML=toNodeBody;var bodyElement=toNode.querySelector("body");if(bodyElement){toNode=bodyElement}}else{toNode=toElement(toNode)}}else if(toNode.nodeType===DOCUMENT_FRAGMENT_NODE$1){toNode=toNode.firstElementChild}var getNodeKey=options.getNodeKey||defaultGetNodeKey;var onBeforeNodeAdded=options.onBeforeNodeAdded||noop;var onNodeAdded=options.onNodeAdded||noop;var onBeforeElUpdated=options.onBeforeElUpdated||noop;var onElUpdated=options.onElUpdated||noop;var onBeforeNodeDiscarded=options.onBeforeNodeDiscarded||noop;var onNodeDiscarded=options.onNodeDiscarded||noop;var onBeforeElChildrenUpdated=options.onBeforeElChildrenUpdated||noop;var skipFromChildren=options.skipFromChildren||noop;var addChild=options.addChild||function(parent,child){return parent.appendChild(child)};var childrenOnly=options.childrenOnly===true;var fromNodesLookup=Object.create(null);var keyedRemovalList=[];function addKeyedRemoval(key){keyedRemovalList.push(key)}function walkDiscardedChildNodes(node,skipKeyedNodes){if(node.nodeType===ELEMENT_NODE){var curChild=node.firstChild;while(curChild){var key=undefined;if(skipKeyedNodes&&(key=getNodeKey(curChild))){addKeyedRemoval(key)}else{onNodeDiscarded(curChild);if(curChild.firstChild){walkDiscardedChildNodes(curChild,skipKeyedNodes)}}curChild=curChild.nextSibling}}}function removeNode(node,parentNode,skipKeyedNodes){if(onBeforeNodeDiscarded(node)===false){return}if(parentNode){parentNode.removeChild(node)}onNodeDiscarded(node);walkDiscardedChildNodes(node,skipKeyedNodes)}function indexTree(node){if(node.nodeType===ELEMENT_NODE||node.nodeType===DOCUMENT_FRAGMENT_NODE$1){var curChild=node.firstChild;while(curChild){var key=getNodeKey(curChild);if(key){fromNodesLookup[key]=curChild}indexTree(curChild);curChild=curChild.nextSibling}}}indexTree(fromNode);function handleNodeAdded(el){onNodeAdded(el);var curChild=el.firstChild;while(curChild){var nextSibling=curChild.nextSibling;var key=getNodeKey(curChild);if(key){var unmatchedFromEl=fromNodesLookup[key];if(unmatchedFromEl&&compareNodeNames(curChild,unmatchedFromEl)){curChild.parentNode.replaceChild(unmatchedFromEl,curChild);morphEl(unmatchedFromEl,curChild)}else{handleNodeAdded(curChild)}}else{handleNodeAdded(curChild)}curChild=nextSibling}}function cleanupFromEl(fromEl,curFromNodeChild,curFromNodeKey){while(curFromNodeChild){var fromNextSibling=curFromNodeChild.nextSibling;if(curFromNodeKey=getNodeKey(curFromNodeChild)){addKeyedRemoval(curFromNodeKey)}else{removeNode(curFromNodeChild,fromEl,true)}curFromNodeChild=fromNextSibling}}function morphEl(fromEl,toEl,childrenOnly){var toElKey=getNodeKey(toEl);if(toElKey){delete fromNodesLookup[toElKey]}if(!childrenOnly){var beforeUpdateResult=onBeforeElUpdated(fromEl,toEl);if(beforeUpdateResult===false){return}else if(beforeUpdateResult instanceof HTMLElement){fromEl=beforeUpdateResult;indexTree(fromEl)}morphAttrs(fromEl,toEl);onElUpdated(fromEl);if(onBeforeElChildrenUpdated(fromEl,toEl)===false){return}}if(fromEl.nodeName!=="TEXTAREA"){morphChildren(fromEl,toEl)}else{specialElHandlers.TEXTAREA(fromEl,toEl)}}function morphChildren(fromEl,toEl){var skipFrom=skipFromChildren(fromEl,toEl);var curToNodeChild=toEl.firstChild;var curFromNodeChild=fromEl.firstChild;var curToNodeKey;var curFromNodeKey;var fromNextSibling;var toNextSibling;var matchingFromEl;outer:while(curToNodeChild){toNextSibling=curToNodeChild.nextSibling;curToNodeKey=getNodeKey(curToNodeChild);while(!skipFrom&&curFromNodeChild){fromNextSibling=curFromNodeChild.nextSibling;if(curToNodeChild.isSameNode&&curToNodeChild.isSameNode(curFromNodeChild)){curToNodeChild=toNextSibling;curFromNodeChild=fromNextSibling;continue outer}curFromNodeKey=getNodeKey(curFromNodeChild);var curFromNodeType=curFromNodeChild.nodeType;var isCompatible=undefined;if(curFromNodeType===curToNodeChild.nodeType){if(curFromNodeType===ELEMENT_NODE){if(curToNodeKey){if(curToNodeKey!==curFromNodeKey){if(matchingFromEl=fromNodesLookup[curToNodeKey]){if(fromNextSibling===matchingFromEl){isCompatible=false}else{fromEl.insertBefore(matchingFromEl,curFromNodeChild);if(curFromNodeKey){addKeyedRemoval(curFromNodeKey)}else{removeNode(curFromNodeChild,fromEl,true)}curFromNodeChild=matchingFromEl;curFromNodeKey=getNodeKey(curFromNodeChild)}}else{isCompatible=false}}}else if(curFromNodeKey){isCompatible=false}isCompatible=isCompatible!==false&&compareNodeNames(curFromNodeChild,curToNodeChild);if(isCompatible){morphEl(curFromNodeChild,curToNodeChild)}}else if(curFromNodeType===TEXT_NODE||curFromNodeType==COMMENT_NODE){isCompatible=true;if(curFromNodeChild.nodeValue!==curToNodeChild.nodeValue){curFromNodeChild.nodeValue=curToNodeChild.nodeValue}}}if(isCompatible){curToNodeChild=toNextSibling;curFromNodeChild=fromNextSibling;continue outer}if(curFromNodeKey){addKeyedRemoval(curFromNodeKey)}else{removeNode(curFromNodeChild,fromEl,true)}curFromNodeChild=fromNextSibling}if(curToNodeKey&&(matchingFromEl=fromNodesLookup[curToNodeKey])&&compareNodeNames(matchingFromEl,curToNodeChild)){if(!skipFrom){addChild(fromEl,matchingFromEl)}morphEl(matchingFromEl,curToNodeChild)}else{var onBeforeNodeAddedResult=onBeforeNodeAdded(curToNodeChild);if(onBeforeNodeAddedResult!==false){if(onBeforeNodeAddedResult){curToNodeChild=onBeforeNodeAddedResult}if(curToNodeChild.actualize){curToNodeChild=curToNodeChild.actualize(fromEl.ownerDocument||doc)}addChild(fromEl,curToNodeChild);handleNodeAdded(curToNodeChild)}}curToNodeChild=toNextSibling;curFromNodeChild=fromNextSibling}cleanupFromEl(fromEl,curFromNodeChild,curFromNodeKey);var specialElHandler=specialElHandlers[fromEl.nodeName];if(specialElHandler){specialElHandler(fromEl,toEl)}}var morphedNode=fromNode;var morphedNodeType=morphedNode.nodeType;var toNodeType=toNode.nodeType;if(!childrenOnly){if(morphedNodeType===ELEMENT_NODE){if(toNodeType===ELEMENT_NODE){if(!compareNodeNames(fromNode,toNode)){onNodeDiscarded(fromNode);morphedNode=moveChildren(fromNode,createElementNS(toNode.nodeName,toNode.namespaceURI))}}else{morphedNode=toNode}}else if(morphedNodeType===TEXT_NODE||morphedNodeType===COMMENT_NODE){if(toNodeType===morphedNodeType){if(morphedNode.nodeValue!==toNode.nodeValue){morphedNode.nodeValue=toNode.nodeValue}return morphedNode}else{morphedNode=toNode}}}if(morphedNode===toNode){onNodeDiscarded(fromNode)}else{if(toNode.isSameNode&&toNode.isSameNode(morphedNode)){return}morphEl(morphedNode,toNode,childrenOnly);if(keyedRemovalList){for(var i=0,len=keyedRemovalList.length;i<len;i++){var elToRemove=fromNodesLookup[keyedRemovalList[i]];if(elToRemove){removeNode(elToRemove,elToRemove.parentNode,false)}}}}if(!childrenOnly&&morphedNode!==fromNode&&fromNode.parentNode){if(morphedNode.actualize){morphedNode=morphedNode.actualize(fromNode.ownerDocument||doc)}fromNode.parentNode.replaceChild(morphedNode,fromNode)}return morphedNode}}var morphdom=morphdomFactory(morphAttrs);return morphdom});</script>
@@ -64,7 +71,7 @@ button{font-family:inherit;cursor:pointer}
   class DCLogic { constructor(props){ this.props = props || {}; this.state = {}; this._q = false; }
     setState(p){ this.state = Object.assign({}, this.state, typeof p === 'function' ? p(this.state) : p); if(!this._q){ this._q = true; Promise.resolve().then(()=>{ this._q=false; render(); }); } } }
   window.DCLogic = DCLogic;
-  const EV = { onclick:'click', onchange:'input', oninput:'input', onkeydown:'keydown', onpointerdown:'pointerdown', onpointermove:'pointermove', onpointerup:'pointerup', onpointercancel:'pointercancel' };
+  const EV = { onclick:'click', onchange:'input', oninput:'input', onkeydown:'keydown', onpointerdown:'pointerdown', onpointermove:'pointermove', onpointerup:'pointerup', onpointercancel:'pointercancel', onscroll:'scroll' };
   let tpl, root, comp, reg = [];
   const HOLE = /\{\{\s*([\w.]+)\s*\}\}/g, ONLY = /^\s*\{\{\s*([\w.]+)\s*\}\}\s*$/;
   function look(scope, path){ let v = scope; for (const k of path.split('.')) { if (v == null) return undefined; v = v[k]; } return v; }
@@ -132,6 +139,7 @@ button{font-family:inherit;cursor:pointer}
     try { const saved = JSON.parse(localStorage.getItem(SK) || 'null'); if (saved) comp.state = Object.assign({}, comp.state, saved); } catch (e) {}
     let saveT = 0; window.__dcSave = function(){ clearTimeout(saveT); saveT = setTimeout(function(){ try { const o = {}; for (const k in comp.state) if (!SKIP.test(k)) o[k] = comp.state[k]; localStorage.setItem(SK, JSON.stringify(o)); } catch (e) {} }, 300); };
     ['click','input','keydown','pointerdown','pointermove','pointerup','pointercancel'].forEach(t => document.addEventListener(t, dispatch(t), t.startsWith('pointer') ? { passive: true } : false));
+    document.addEventListener('scroll', dispatch('scroll'), true);
     render();
   };
 })();
@@ -140,24 +148,45 @@ button{font-family:inherit;cursor:pointer}
 
 class Component extends DCLogic {
   renderVals() {
-    const sent = !!(this.state && this.state.sent);
-    const anim = this.state && this.state.anim;
+    const st = this.state || {};
+    const anim = !!st.anim;
+    const draft = st.draft || '';
+    const mine = st.myTuks || [];
     const send = () => {
-      this.setState({ sent: true, anim: true });
-      setTimeout(() => this.setState({ anim: false }), 500);
+      const d = new Date();
+      const t = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+      const msg = draft.trim();
+      this.setState({ myTuks: [{ time: t, msg }].concat(mine).slice(0, 30), draft: '', anim: true, toast: msg ? 'Ťuk i se vzkazem doletěl k Mikimu ♥' : 'Ťuk doletěl k Mikimu ♥' });
+      clearTimeout(this._t1); clearTimeout(this._t2);
+      this._t1 = setTimeout(() => this.setState({ anim: false }), 500);
+      this._t2 = setTimeout(() => this.setState({ toast: null }), 2600);
     };
-    const log = [
-      { who: 'Ty jsi jí poslal ťuk', time: 'včera 22:14', emoji: '💌' },
-      { who: 'Poslala ti ťuk', time: 'včera 18:02', emoji: '💗' }
+    const QUICK = ['myslím na tebe', 'chybíš mi', 'těším se domů', 'pusu', 'jsi nejlepší'];
+    const quick = QUICK.map((label) => {
+      const on = draft === label;
+      return {
+        label,
+        style: 'min-height:38px;padding:0 12px;border-radius:12px;font-family:inherit;font-size:13px;border:1px solid ' + (on ? '#BE4668' : '#E6D6D0') + ';background:' + (on ? '#F7E4E9' : '#FFFFFF') + ';color:' + (on ? '#8F2F4C' : '#2B1E22'),
+        use: () => this.setState({ draft: on ? '' : label })
+      };
+    });
+    const sample = [
+      { who: 'Miki ti ťukl', time: 'dnes 9:40', msg: 'drž se na přednášce', emoji: '💗', fromHim: true },
+      { who: 'Miki ti ťukl', time: 'včera 22:14', msg: '', emoji: '💗', fromHim: true }
     ];
+    const log = mine.map((m) => ({ who: 'Ťukla jsi Mikimu', time: 'dnes ' + m.time, msg: m.msg, emoji: '💌', fromHim: false })).concat(sample).map((l) => ({
+      who: l.who, time: l.time, msg: l.msg || '', emoji: l.emoji,
+      box: 'display:flex;align-items:flex-start;gap:10px;border-radius:15px;padding:11px 14px;background:' + (l.fromHim ? '#FFFFFF' : '#F7E4E9'),
+      dot: 'width:28px;height:28px;border-radius:14px;background:' + (l.fromHim ? '#F7E4E9' : '#FFFFFF') + ';display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0'
+    }));
     return {
-      hint: sent ? 'Ťuknutí doletělo.' : 'Klepni, když na ni zrovna myslíš. Přijde jí notifikace.',
-      sent,
-      notSent: !sent,
-      count: 4,
-      heartFill: sent ? '#BE4668' : '#E89AAC',
-      btnStyle: 'width:150px;height:150px;border-radius:75px;border:none;background:#BE4668;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px -10px rgba(190,70,104,.55);animation:' + (anim ? 'pop .5s ease' : 'pulse 2.6s ease-in-out infinite'),
-      send,
+      hint: 'Ťukni, když na Mikiho myslíš. Přijde mu upozornění.',
+      toast: st.toast || null,
+      heartFill: anim ? '#FFFFFF' : '#E89AAC',
+      btnStyle: 'width:150px;height:150px;border-radius:75px;border:none;background:#BE4668;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px -10px rgba(190,70,104,.55);transition:transform .15s;transform:scale(' + (anim ? '0.92' : '1') + ')',
+      send, quick, draft,
+      draftChange: (e) => this.setState({ draft: e.target.value }),
+      draftKey: (e) => { if (e.key === 'Enter') send(); },
       log
     };
   }
