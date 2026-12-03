@@ -37,7 +37,7 @@ button{font-family:inherit;cursor:pointer}
       <div style="padding:26px 22px 14px;display:flex;align-items:flex-end;justify-content:space-between">
         <div>
           <div style="font-family:Fraunces,Georgia,serif;font-size:27px;font-weight:600;color:#BE4668;line-height:1">Ťuk</div>
-          <div style="font-size:13px;color:#857076;margin-top:5px">středa 25. listopadu</div>
+          <div style="font-size:13px;color:#857076;margin-top:5px">{{todayLabel}}</div>
         </div>
         <div style="width:40px;height:40px;border-radius:20px;background:#F7E4E9;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#8F2F4C">T</div>
       </div>
@@ -87,7 +87,7 @@ button{font-family:inherit;cursor:pointer}
             <div style="font-family:Fraunces,Georgia,serif;font-size:19px;color:#FFFFFF;margin-top:4px">26. června</div>
           </div>
           <div style="text-align:right">
-            <div style="font-family:Fraunces,Georgia,serif;font-size:34px;font-weight:600;color:#F0A58C;line-height:1">208</div>
+            <div style="font-family:Fraunces,Georgia,serif;font-size:34px;font-weight:600;color:#F0A58C;line-height:1">{{anniDays}}</div>
             <div style="font-size:11px;color:#D9C6C9;letter-spacing:.06em">DNÍ</div>
           </div>
         </div>
@@ -158,9 +158,9 @@ button{font-family:inherit;cursor:pointer}
         <div style="font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;color:#2B1E22">Menu</div>
       </div>
 
-      <div style="padding:4px 22px 10px;display:flex;gap:8px;overflow-x:auto">
-        <sc-for list="{{menuCats}}" as="c" hint-placeholder-count="4">
-          <button onClick="{{c.pick}}" style="{{c.btn}}">{{c.icon}} {{c.label}}</button>
+      <div style="padding:4px 22px 12px;display:flex;gap:8px;overflow-x:auto;flex-shrink:0">
+        <sc-for list="{{menuCats}}" as="c" hint-placeholder-count="5">
+          <button onClick="{{c.pick}}" style="{{c.btn}}"><span aria-hidden="true">{{c.icon}}</span><span>{{c.label}}</span></button>
         </sc-for>
       </div>
 
@@ -226,9 +226,9 @@ button{font-family:inherit;cursor:pointer}
         <div style="font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;color:#2B1E22">Kolo štěstí</div>
       </div>
 
-      <div style="padding:10px 22px 0;display:flex;gap:6px">
-        <sc-for list="{{koloCats}}" as="c" hint-placeholder-count="5">
-          <button onClick="{{c.pick}}" style="{{c.btn}}">{{c.icon}} {{c.label}}</button>
+      <div style="padding:10px 16px 0;display:flex;gap:6px;overflow-x:auto;flex-shrink:0">
+        <sc-for list="{{koloCats}}" as="c" hint-placeholder-count="6">
+          <button onClick="{{c.pick}}" style="{{c.btn}}"><span aria-hidden="true">{{c.icon}}</span><span>{{c.label}}</span></button>
         </sc-for>
       </div>
 
@@ -1031,7 +1031,7 @@ class Component extends DCLogic {
       { id: 'n4', text: 'Svíčky', done: true }
     ] }
   ];
-  _quickAddCatalog = ['Mléko', 'Chleba', 'Vejce', 'Máslo', 'Sýr', 'Ovoce', 'Zelenina', 'Káva', 'Toaletní papír', 'Pivo'];
+  _quickAddCatalog = ['Mléko', 'Chleba', 'Vejce', 'Máslo', 'Sýr', 'Ovoce', 'Zelenina', 'Káva', 'Toaletní papír', 'Pivo', 'Víno', 'Granule pro Missi', 'Pamlsky pro Missi', 'Jogurty', 'Těstoviny', 'Rajčata', 'Banány', 'Čokoláda'];
 
   nakupToggle = (listId, itemId) => {
     const lists = (this.state && this.state.nakupLists) || this._defaultNakupLists;
@@ -1154,20 +1154,21 @@ class Component extends DCLogic {
     const MENU_DATA = {
       film: { emoji: '🎬', items: ['Romantika', 'Komedie', 'Horor', 'Thriller', 'Animák', 'Na pobrečení', 'Akční', 'Sci-fi', 'Fantasy', 'Dokument', 'Pohádka', 'Seriál místo filmu'] },
       jidlo: { emoji: '🍝', items: ['Sushi', 'Pizza', 'Palačinky', 'Thajské', 'Uvař mi něco', 'Indické', 'Burger', 'Těstoviny', 'Mexické', 'Řízek', 'Polévka', 'Salát', 'Něco sladkého', 'Snídaně do postele'] },
-      rande: { emoji: '💑', items: ['Kino', 'Procházka', 'Wellness', 'Výlet', 'Večeře venku', 'Večer doma', 'Kavárna', 'Bowling', 'Divadlo', 'Koncert', 'Piknik', 'Tancovat'] },
-      doma: { emoji: '🛋️', items: ['Masáž', 'Vana', 'Vaření spolu', 'Deskovky', 'Film a pléd', 'Mlčet a mazlit se', 'Pečení', 'Seriálový maraton', 'Hudba a víno', 'Číst si vedle sebe', 'Jít brzo spát'] }
+      takeout: { emoji: '🥡', items: ['Indická', 'Pizza', 'Kebab', 'Baliwok', 'Česká', 'Sushi'] },
+      rande: { emoji: '💑', items: ['Večer doma', 'Bowling', 'Procházka', 'Výlet', 'Kino', 'Večeře', 'Překvap mě'] },
+      doma: { emoji: '🛋️', items: ['Masáž', 'Vana', 'Vaření spolu', 'Pečení spolu', 'Huleníčko', 'Hraní s Missi', 'Fotky – memory lane', 'Čtení & hraní', 'Hraní spolu'] }
     };
     const menuCat = (this.state && this.state.menuCat) || 'film';
     const menuSel = this.state && this.state.menuSel;
     const menuSent = !!(this.state && this.state.menuSent);
-    const menuIcons = { film: '🎬', jidlo: '🍝', rande: '💑', doma: '🛋️' };
-    const menuLabels = { film: 'Film', jidlo: 'Jídlo', rande: 'Rande', doma: 'Doma' };
+    const menuIcons = { film: '🎬', jidlo: '🍝', takeout: '🥡', rande: '💑', doma: '🛋️' };
+    const menuLabels = { film: 'Film', jidlo: 'Jídlo', takeout: 'Takeout', rande: 'Rande', doma: 'Doma' };
     const menuCats = Object.keys(MENU_DATA).map((k) => {
       const on = k === menuCat;
       return {
         label: menuLabels[k],
         icon: menuIcons[k],
-        btn: 'flex-shrink:0;padding:8px 14px;border-radius:13px;font-size:13px;font-weight:500;border:none;white-space:nowrap;background:' + (on ? '#2B1E22' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#6E595F'),
+        btn: 'flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 16px;box-sizing:border-box;border-radius:14px;font-family:inherit;font-size:14px;line-height:1;font-weight:600;white-space:nowrap;border:1px solid ' + (on ? '#2B1E22' : '#E6D6D0') + ';background:' + (on ? '#2B1E22' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#2B1E22'),
         pick: () => this.setState({ menuCat: k, menuSel: null, menuSent: false })
       };
     });
@@ -1182,7 +1183,7 @@ class Component extends DCLogic {
       const next = same ? menuCustom : [t].concat(menuCustom);
       this.setState({ menuCustom: Object.assign({}, menuCustomAll, { [menuCat]: next }), menuSel: same || t, menuSent: false, menuDraft: '' });
     };
-    const menuHints = { film: 'Jiný film nebo žánr…', jidlo: 'Na co máš chuť…', rande: 'Jiný nápad na rande…', doma: 'Něco jiného doma…' };
+    const menuHints = { film: 'Jiný film nebo žánr…', jidlo: 'Na co máš chuť…', takeout: 'Odkud si objednáme…', rande: 'Jiný nápad na rande…', doma: 'Něco jiného doma…' };
     const menuItems = menuCustom.concat(MENU_DATA[menuCat].items).map((label, idx) => {
       const on = menuSel === label;
       return {
@@ -1199,6 +1200,7 @@ class Component extends DCLogic {
     const KOLO_STYLE = {
       film:  { icon: '🎬', label: 'Film',  accent: '#BE4668', tones: ['#FBEAF0', '#F4C0D1'], text: '#72243E' },
       jidlo: { icon: '🍝', label: 'Jídlo', accent: '#C8794C', tones: ['#FAECE7', '#F5C4B3'], text: '#712B13' },
+      takeout: { icon: '🥡', label: 'Takeout', accent: '#B5892E', tones: ['#FAEEDA', '#FAC775'], text: '#633806' },
       rande: { icon: '💑', label: 'Rande', accent: '#7A6AA8', tones: ['#EEEDFE', '#CECBF6'], text: '#3C3489' },
       doma:  { icon: '🛋️', label: 'Doma',  accent: '#4E8A6B', tones: ['#EAF3DE', '#C0DD97'], text: '#27500A' }
     };
@@ -1209,7 +1211,7 @@ class Component extends DCLogic {
       BASE_KOLO[k] = Object.assign({}, KOLO_STYLE[k], { items: pool.slice(0, KOLO_MAX) });
     });
     const allKoloItems = [];
-    Object.keys(BASE_KOLO).forEach((k) => { BASE_KOLO[k].items.slice(0, KOLO_MAX / 4).forEach((x) => allKoloItems.push(x)); });
+    Object.keys(BASE_KOLO).forEach((k) => { BASE_KOLO[k].items.slice(0, Math.floor(KOLO_MAX / Object.keys(BASE_KOLO).length)).forEach((x) => allKoloItems.push(x)); });
     const KOLO_DATA = Object.assign({}, BASE_KOLO, {
       all: { icon: '🎲', label: 'Náhoda', accent: '#2B1E22', tones: ['#F2E7E3', '#E3D3CB'], text: '#2B1E22', items: allKoloItems }
     });
@@ -1225,7 +1227,7 @@ class Component extends DCLogic {
       return {
         label: KOLO_DATA[k].label,
         icon: KOLO_DATA[k].icon,
-        btn: 'flex:1;padding:8px 2px;border-radius:12px;font-size:11px;font-weight:500;border:none;background:' + (on ? '#2B1E22' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#6E595F'),
+        btn: 'flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:0 12px;box-sizing:border-box;border-radius:13px;font-family:inherit;font-size:13px;line-height:1;font-weight:600;white-space:nowrap;border:1px solid ' + (on ? '#2B1E22' : '#E6D6D0') + ';background:' + (on ? '#2B1E22' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#2B1E22'),
         pick: () => { if (!koloSpinning) { this._koloAngle = 0; this.setState({ koloCat: k, koloRot: 0, koloSnap: false, koloResult: null }); } }
       };
     });
@@ -1341,7 +1343,7 @@ class Component extends DCLogic {
         editing: !!editing,
         notEditing: !editing,
         draft: editing ? ((this.state && this.state.nakupRenameDraft) ?? l.name) : l.name,
-        btn: 'flex-shrink:0;padding:8px 14px;border-radius:13px;font-size:13px;font-weight:500;border:none;white-space:nowrap;background:' + (on ? '#2B1E22' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#6E595F'),
+        btn: 'flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 16px;box-sizing:border-box;border-radius:14px;font-family:inherit;font-size:14px;line-height:1;font-weight:600;white-space:nowrap;border:1px solid ' + (on ? '#2B1E22' : '#E6D6D0') + ';background:' + (on ? '#2B1E22' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#2B1E22'),
         pick: () => this.setState({ nakupActive: l.id }),
         edit: () => this.nakupStartRename(l.id, l.name),
         onChange: (e) => this.nakupRenameChange(e.target.value),
@@ -1450,8 +1452,16 @@ class Component extends DCLogic {
     };
 
 
+    const _now = new Date();
+    const _dn = ['neděle','pondělí','úterý','středa','čtvrtek','pátek','sobota'];
+    const _mn = ['ledna','února','března','dubna','května','června','července','srpna','září','října','listopadu','prosince'];
+    const todayLabel = _dn[_now.getDay()] + ' ' + _now.getDate() + '. ' + _mn[_now.getMonth()];
+    const _t0 = new Date(_now.getFullYear(), _now.getMonth(), _now.getDate());
+    let _anni = new Date(_now.getFullYear(), 5, 26);
+    if (_anni < _t0) _anni = new Date(_now.getFullYear() + 1, 5, 26);
+    const anniDays = Math.round((_anni - _t0) / 86400000);
     const DEN_DAYS = [
-      { title: 'Dnes · čtvrtek 3. prosince', events: [
+      { title: 'Dnes · ' + todayLabel, events: [
         { t: '7:00', kind: 'vzkaz', who: 'Miki', text: '„Dneska to bude dlouhý den, ale večer jsem celý tvůj. Drž se, zlato.“' },
         { t: '9:12', kind: 'tuk', who: 'Teri', text: 'Teri ťukla Mikimu ♥' },
         { t: '13:40', kind: 'kresba', who: 'Miki', text: 'Miki ti něco nakreslil' },
@@ -1512,6 +1522,7 @@ class Component extends DCLogic {
       this.setState({ denNotes: (st1.denNotes || []).concat([{ t: hh, text: t }]), denDraft: '' });
     };
     return {
+      todayLabel, anniDays: anniDays === 0 ? 'Dnes!' : anniDays,
       den, goDen, denEvents, denPreview, denDraft, denAdd,
       denTitle: DEN_DAYS[denOffset].title, denIsToday: denOffset === 0,
       denEvening: st1.menuSent ? 'Večer: ' + (st1.menuSel || 'máte plán') + ' · Miki potvrdil' : 'Večer: ještě nemáte plán. Vybrat?',
