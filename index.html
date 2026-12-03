@@ -14,6 +14,7 @@ a{color:#BE4668;text-decoration:none}a:hover{color:#8F2F4C}
 button{font-family:inherit;cursor:pointer}
 .wheelWrap{transform-origin:50% 50%}
 .screenBtn{all:unset;box-sizing:border-box;cursor:pointer}
+.dnesScroll>*{flex-shrink:0}
 .moodRange{width:100%;height:44px;margin:0;accent-color:#2B1E22;cursor:pointer}
 @keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
 @keyframes sheetFade{from{opacity:0}to{opacity:1}}
@@ -45,7 +46,7 @@ button{font-family:inherit;cursor:pointer}
         <button onClick="{{accountMenu}}" aria-label="Účet" style="width:44px;height:44px;border-radius:22px;border:none;background:#F7E4E9;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:14px;font-weight:600;color:#8F2F4C">{{avatarLetter}}</button>
       </div>
 
-      <div style="flex-grow:1;overflow:hidden;padding:0 22px;display:flex;flex-direction:column;gap:14px">
+      <div class="dnesScroll" style="flex-grow:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 22px 16px;display:flex;flex-direction:column;gap:14px">
 
         <button onClick="{{goVzkaz}}" class="screenBtn" style="display:block;width:100%;text-align:left;border:none;background:#FFFFFF;border-radius:22px;padding:20px;font-family:inherit;color:#2B1E22">
           <div style="display:flex;align-items:center;gap:7px;margin-bottom:11px">
@@ -946,8 +947,8 @@ button{font-family:inherit;cursor:pointer}
 })();
 </script>
 <script>window.TUK_CFG={"url": "https://slsgiccunxolbmwnefgq.supabase.co", "key": "sb_publishable_ZdcIsiq8LBrPZuq8JhDURQ_Gm8McSCO"};</script>
-<script src="vendor.js?v=1796305213"></script>
-<script src="sync.js?v=1796305213"></script>
+<script src="vendor.js?v=1796306340"></script>
+<script src="sync.js?v=1796306340"></script>
 <script>
 
 class Component extends DCLogic {
