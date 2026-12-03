@@ -990,8 +990,8 @@ button{font-family:inherit;cursor:pointer}
 })();
 </script>
 <script>window.TUK_CFG={"url": "https://slsgiccunxolbmwnefgq.supabase.co", "key": "sb_publishable_ZdcIsiq8LBrPZuq8JhDURQ_Gm8McSCO"};</script>
-<script src="vendor.js?v=1796338892"></script>
-<script src="sync.js?v=1796338892"></script>
+<script src="vendor.js?v=1796339976"></script>
+<script src="sync.js?v=1796339976"></script>
 <script>
 
 class Component extends DCLogic {
@@ -1535,14 +1535,14 @@ class Component extends DCLogic {
     if (this._replayT) { clearInterval(this._replayT); this._replayT = null; this.setState({ replayN: null }); return; }
     const total = strokes.reduce((a, s) => a + ((s.type === 'stamp' || s.type === 'sticker') ? 1 : s.pts.length), 0);
     if (!total) return;
-    const step = Math.max(1, Math.ceil(total / 150));
+    const step = Math.max(1, Math.ceil(total / 225));
     let n = 0;
     this.setState({ replayN: 0 });
     this._replayT = setInterval(() => {
       n += step;
       if (n >= total) { clearInterval(this._replayT); this._replayT = null; this.setState({ replayN: null }); return; }
       this.setState({ replayN: n });
-    }, 16);
+    }, total < 225 ? 24 : 16);
   };
 
   sendDraw = () => {
