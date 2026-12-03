@@ -184,6 +184,15 @@ button{font-family:inherit;cursor:pointer}
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9B3B8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
         </button>
 
+        <button onClick="{{goDoma}}" class="screenBtn" style="display:flex;align-items:center;gap:13px;background:#FFFFFF;border:1px solid #EFE2DC;border-radius:20px;padding:15px 18px;width:100%;text-align:left">
+          <span style="width:36px;height:36px;border-radius:18px;background:#EEEAF8;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px">🧺</span>
+          <span style="min-width:0;flex-grow:1">
+            <span style="display:block;font-size:14px;font-weight:500;color:#2B1E22">Doma je potřeba</span>
+            <span style="display:block;font-size:12px;color:#857076;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{domaSummary}}</span>
+          </span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9B3B8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+        </button>
+
         <div style="display:flex;align-items:center;gap:8px;background:#FFFFFF;border:1.5px dashed #D9C6C9;border-radius:17px;padding:6px 6px 6px 15px;flex-shrink:0">
           <input value="{{menuDraft}}" onChange="{{menuDraftChange}}" onKeyDown="{{menuDraftKey}}" placeholder="{{menuDraftHint}}" aria-label="Vlastní možnost" maxlength="40" style="flex-grow:1;min-width:0;height:44px;border:none;outline:none;background:transparent;font-family:inherit;font-size:14px;font-weight:500;color:#2B1E22">
           <button onClick="{{menuAddCustom}}" style="{{menuAddBtn}}">Přidat</button>
@@ -465,6 +474,65 @@ button{font-family:inherit;cursor:pointer}
 
     </div>
     <div style="{{nakup.overlay}}"></div>
+  </div>
+
+  <!-- ===== DOMA JE POTŘEBA ===== -->
+  <div style="{{domaScr.wrap}}">
+    <div style="width:100%;height:100%;box-sizing:border-box;background:#FBF5F0;display:flex;flex-direction:column;color:#2B1E22;overflow:hidden">
+
+      <div style="padding:22px 22px 6px;display:flex;align-items:center;gap:12px;flex-shrink:0">
+        <button onClick="{{pop}}" aria-label="Zpět" class="screenBtn" style="width:44px;height:44px;border-radius:22px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+        </button>
+        <div>
+          <div style="font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;color:#2B1E22">Doma je potřeba</div>
+          <div style="font-size:12px;color:#6E595F;margin-top:1px">ťukni, co je potřeba, a kdo to vezme</div>
+        </div>
+      </div>
+
+      <div style="flex-grow:1;min-height:0;overflow-y:auto;padding:12px 22px 12px;display:flex;flex-direction:column;gap:8px">
+        <sc-for list="{{choresOpen}}" as="c" hint-placeholder-count="3">
+          <div style="display:flex;align-items:center;gap:10px;background:#FFFFFF;border:1px solid #EFE2DC;border-radius:18px;padding:8px 8px 8px 14px;flex-shrink:0">
+            <span aria-hidden="true" style="font-size:20px;width:26px;text-align:center;flex-shrink:0">{{c.icon}}</span>
+            <span style="flex-grow:1;min-width:0;font-size:15px;font-weight:500">{{c.name}}</span>
+            <button onClick="{{c.cycle}}" aria-label="Kdo to udělá" style="{{c.whoStyle}}">{{c.who}}</button>
+            <button onClick="{{c.done}}" aria-label="Hotovo" style="width:44px;height:44px;border-radius:14px;border:1.5px solid #D9C6C9;background:#F2E7E3;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4E8A6B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+            </button>
+          </div>
+        </sc-for>
+        <sc-if value="{{choresNone}}" hint-placeholder-val="{{ false }}">
+          <div style="padding:26px 10px;text-align:center;color:#857076;font-size:14px">Všechno hotovo. Doma je klid ♥</div>
+        </sc-if>
+
+        <sc-if value="{{choresHasDone}}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:11px;color:#857076;margin:10px 0 0">hotovo dnes</div>
+          <sc-for list="{{choresDone}}" as="c" hint-placeholder-count="2">
+            <div style="display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;flex-shrink:0">
+              <span aria-hidden="true" style="font-size:18px;width:26px;text-align:center;flex-shrink:0;opacity:.6">{{c.icon}}</span>
+              <span style="flex-grow:1;min-width:0;font-size:14px;color:#8A777C;text-decoration:line-through">{{c.name}}</span>
+              <span style="font-size:12px;color:#4E8A6B;font-weight:500">{{c.by}}</span>
+              <button onClick="{{c.undo}}" style="min-height:36px;padding:0 10px;border:none;background:transparent;font-family:inherit;font-size:12px;color:#8F2F4C">vrátit</button>
+            </div>
+          </sc-for>
+        </sc-if>
+      </div>
+
+      <div style="padding:8px 22px 24px;flex-shrink:0;border-top:1px solid #F0E4DF;background:#FBF5F0">
+        <div style="font-size:11px;color:#857076;margin:6px 0 8px">přidat</div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px">
+          <sc-for list="{{choreChips}}" as="ch" hint-placeholder-count="9">
+            <button onClick="{{ch.add}}" style="{{ch.style}}"><span aria-hidden="true">{{ch.icon}}</span><span>{{ch.label}}</span></button>
+          </sc-for>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;background:#FFFFFF;border:1.5px dashed #D9C6C9;border-radius:16px;padding:4px 4px 4px 14px;margin-top:10px">
+          <input value="{{choreDraft}}" onChange="{{choreDraftChange}}" onKeyDown="{{choreDraftKey}}" placeholder="Něco jiného…" aria-label="Jiná práce doma" maxlength="40" style="flex-grow:1;min-width:0;height:42px;border:none;outline:none;background:transparent;font-family:inherit;font-size:14px;color:#2B1E22">
+          <button onClick="{{choreAddDraft}}" style="{{choreAddBtn}}">Přidat</button>
+        </div>
+      </div>
+
+    </div>
+    <div style="{{domaScr.overlay}}"></div>
   </div>
 
   <!-- ===== NÁŠ TÝDEN (nálada) ===== -->
@@ -755,7 +823,7 @@ button{font-family:inherit;cursor:pointer}
   }; }
   window.__dcStart = function(templateEl, Comp, props, key){
     tpl = templateEl; root = document.getElementById('app'); comp = new Comp(props);
-    const SK = 'tuk:' + key, SKIP = /^(stack|pendingPush|popping|dragging|dragDx|kolo|moodSheet|moodOpen|curPts|nakupDraft|nakupRenam|menuSent|menuDraft)/;
+    const SK = 'tuk:' + key, SKIP = /^(stack|pendingPush|popping|dragging|dragDx|kolo|moodSheet|moodOpen|curPts|nakupDraft|nakupRenam|menuSent|menuDraft|choreDraft|denDraft)/;
     try { const saved = JSON.parse(localStorage.getItem(SK) || 'null'); if (saved) comp.state = Object.assign({}, comp.state, saved); } catch (e) {}
     let saveT = 0; window.__dcSave = function(){ clearTimeout(saveT); saveT = setTimeout(function(){ try { const o = {}; for (const k in comp.state) if (!SKIP.test(k)) o[k] = comp.state[k]; localStorage.setItem(SK, JSON.stringify(o)); } catch (e) {} }, 300); };
     ['click','input','keydown','pointerdown','pointermove','pointerup','pointercancel'].forEach(t => document.addEventListener(t, dispatch(t), t.startsWith('pointer') ? { passive: true } : false));
@@ -1120,12 +1188,14 @@ class Component extends DCLogic {
     const nakup = paramsFor('nakup');
     const nalada = paramsFor('nalada');
     const den = paramsFor('den');
+    const domaScr = paramsFor('domaScr');
 
     const goDnes = () => this.setState({ stack: ['dnes'], dragDx: 0 });
     const goMenu = () => this.push('menu');
     const goKolo = () => this.push('kolo');
     const goKreslo = () => this.push('kreslo');
     const goNakup = () => this.push('nakup');
+    const goDoma = () => this.push('domaScr');
     const goDen = () => { this.setState({ denOffset: 0 }); this.push('den'); };
     const goNalada = () => { this.setState({ moodSheet: false }); this.push('nalada'); };
     const pop = () => this.doPop();
@@ -1487,7 +1557,8 @@ class Component extends DCLogic {
       kresba:  { label: 'Kresba', dot: '#BE4668', bg: '#F7E4E9' },
       nakup:   { label: 'Nákup', dot: '#4E8A6B', bg: 'transparent' },
       vecer:   { label: 'Večer', dot: '#6B5AA8', bg: '#EEEAF8' },
-      poznamka:{ label: 'Poznámka', dot: '#857076', bg: '#FFFFFF' }
+      poznamka:{ label: 'Poznámka', dot: '#857076', bg: '#FFFFFF' },
+      doma:    { label: 'Doma', dot: '#6B5AA8', bg: 'transparent' }
     };
     const st1 = this.state || {};
     const denOffset = Math.max(0, Math.min(DEN_DAYS.length - 1, st1.denOffset || 0));
@@ -1499,6 +1570,43 @@ class Component extends DCLogic {
       denToday.push({ t: 'teď', kind: 'nalada', who: 'Teri', text: 'Teri: ' + ww + ' · ' + ee });
     }
     (st1.denNotes || []).forEach((n) => denToday.push({ t: n.t, kind: 'poznamka', who: 'Teri', text: n.text }));
+
+    const CHORE_LIST = [
+      { name: 'Vysát', icon: '🌀' }, { name: 'Vytřít', icon: '🪣' }, { name: 'Uklidit', icon: '🧹' },
+      { name: 'Prádlo', icon: '🧺' }, { name: 'Uvařit', icon: '🍳' }, { name: 'Okna', icon: '🪟' },
+      { name: 'Prach', icon: '🪶' }, { name: 'Nádobí', icon: '🍽️' }, { name: 'Nákup', icon: '🛒' }
+    ];
+    const choreIcon = (n) => (CHORE_LIST.find((c) => c.name === n) || { icon: '✨' }).icon;
+    const chores = st1.chores || [{ id: 'c1', name: 'Nádobí', who: 'Miki', done: false }, { id: 'c2', name: 'Prádlo', who: 'Kdokoli', done: false }];
+    const setChores = (next) => this.setState({ chores: next });
+    const WHO = ['Kdokoli', 'Miki', 'Teri', 'Spolu'];
+    const _hhmm = () => { const d = new Date(); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+    const choresOpen = chores.filter((c) => !c.done).map((c) => ({
+      name: c.name, icon: choreIcon(c.name), who: c.who,
+      whoStyle: 'flex-shrink:0;min-height:36px;padding:0 11px;border-radius:12px;border:none;font-family:inherit;font-size:12px;font-weight:600;background:' + ({ Miki: '#2B1E22', Teri: '#BE4668', Spolu: '#6B5AA8' }[c.who] || '#F2E7E3') + ';color:' + (c.who === 'Kdokoli' ? '#6E595F' : '#FFFFFF'),
+      cycle: () => setChores(chores.map((x) => x.id !== c.id ? x : { ...x, who: WHO[(WHO.indexOf(x.who) + 1) % WHO.length] })),
+      done: () => setChores(chores.map((x) => x.id !== c.id ? x : { ...x, done: true, doneAt: _hhmm(), doneBy: x.who === 'Kdokoli' ? 'Teri' : x.who }))
+    }));
+    const choresDone = chores.filter((c) => c.done).map((c) => ({
+      name: c.name, icon: choreIcon(c.name), by: c.doneBy === 'Spolu' ? 'spolu' : c.doneBy,
+      undo: () => setChores(chores.map((x) => x.id !== c.id ? x : { ...x, done: false }))
+    }));
+    const openNames = chores.filter((c) => !c.done).map((c) => c.name);
+    const choreAdd = (name) => {
+      if (openNames.indexOf(name) !== -1) return;
+      setChores(chores.filter((c) => !(c.done && c.name === name)).concat([{ id: 'c' + Date.now(), name, who: 'Kdokoli', done: false }]));
+    };
+    const choreChips = CHORE_LIST.map((c) => {
+      const on = openNames.indexOf(c.name) !== -1;
+      return {
+        label: c.name, icon: c.icon,
+        style: 'display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 12px;border-radius:13px;font-family:inherit;font-size:13px;font-weight:500;border:1px solid ' + (on ? 'transparent' : '#E6D6D0') + ';background:' + (on ? '#EEEAF8' : '#FFFFFF') + ';color:' + (on ? '#3C3489' : '#2B1E22'),
+        add: () => choreAdd(c.name)
+      };
+    });
+    const choreDraft = st1.choreDraft || '';
+    const choreAddDraft = () => { const t = choreDraft.trim(); if (!t) return; choreAdd(t.charAt(0).toUpperCase() + t.slice(1)); this.setState({ choreDraft: '' }); };
+    chores.filter((c) => c.done).forEach((c) => denToday.push({ t: c.doneAt || 'dnes', kind: 'doma', who: c.doneBy === 'Spolu' ? 'oba' : c.doneBy, text: (c.doneBy === 'Spolu' ? 'Spolu' : c.doneBy) + ': ' + c.name.toLowerCase() + ' hotovo' }));
     const denDayEvents = denOffset === 0 ? denToday : DEN_DAYS[denOffset].events;
     const denEvents = denDayEvents.map((ev) => {
       const k = DEN_KIND[ev.kind] || DEN_KIND.poznamka;
@@ -1522,6 +1630,12 @@ class Component extends DCLogic {
       this.setState({ denNotes: (st1.denNotes || []).concat([{ t: hh, text: t }]), denDraft: '' });
     };
     return {
+      domaScr, goDoma, choresOpen, choresDone, choreChips, choreDraft, choreAddDraft,
+      choresNone: !choresOpen.length, choresHasDone: !!choresDone.length,
+      domaSummary: openNames.length ? openNames.join(', ') : 'všechno hotovo',
+      choreDraftChange: (e) => this.setState({ choreDraft: e.target.value }),
+      choreDraftKey: (e) => { if (e.key === 'Enter') choreAddDraft(); },
+      choreAddBtn: 'flex-shrink:0;min-height:42px;padding:0 14px;border:none;border-radius:13px;font-family:inherit;font-size:13px;font-weight:600;background:' + (choreDraft.trim() ? '#2B1E22' : '#F2E7E3') + ';color:' + (choreDraft.trim() ? '#FFFFFF' : '#6E595F'),
       todayLabel, anniDays: anniDays === 0 ? 'Dnes!' : anniDays,
       den, goDen, denEvents, denPreview, denDraft, denAdd,
       denTitle: DEN_DAYS[denOffset].title, denIsToday: denOffset === 0,
