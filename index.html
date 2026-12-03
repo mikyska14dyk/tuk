@@ -326,68 +326,74 @@ button{font-family:inherit;cursor:pointer}
   <div style="{{kreslo.wrap}}">
     <div style="width:100%;height:100%;box-sizing:border-box;background:#FBF5F0;display:flex;flex-direction:column;color:#2B1E22;overflow:hidden">
 
-      <div style="padding:22px 22px 10px;display:flex;align-items:center;justify-content:space-between">
-        <div style="display:flex;align-items:center;gap:12px">
-          <button onClick="{{pop}}" aria-label="Zpět" class="screenBtn" style="width:34px;height:34px;border-radius:17px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
-          </button>
-          <div style="font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;color:#2B1E22">Kreslení</div>
-        </div>
-        <button aria-label="Galerie" style="width:34px;height:34px;border-radius:17px;background:#FFFFFF;border:none;display:flex;align-items:center;justify-content:center">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="9" cy="9" r="2"></circle><path d="M21 15l-5-5L5 21"></path></svg>
+      <div style="padding:20px 22px 8px;display:flex;align-items:center;gap:12px;flex-shrink:0">
+        <button onClick="{{pop}}" aria-label="Zpět" class="screenBtn" style="width:44px;height:44px;border-radius:22px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
         </button>
+        <div style="font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;color:#2B1E22;flex-grow:1">Kreslení</div>
+        <span style="font-size:12px;color:#857076">{{kresloPenNote}}</span>
       </div>
 
-      <div style="padding:6px 22px 0;display:flex;gap:8px">
-        <sc-for list="{{kresloBrushes}}" as="b" hint-placeholder-count="5">
-          <button onClick="{{b.pick}}" aria-label="{{b.label}}" style="{{b.btn}}">{{b.icon}}</button>
+      <div style="display:flex;gap:6px;overflow-x:auto;padding:4px 22px 6px;flex-shrink:0">
+        <sc-for list="{{kresloBrushes}}" as="b" hint-placeholder-count="9">
+          <button onClick="{{b.pick}}" aria-label="{{b.label}}" aria-pressed="{{b.pressed}}" style="{{b.btn}}"><span aria-hidden="true" style="font-size:15px">{{b.icon}}</span><span>{{b.label}}</span></button>
         </sc-for>
+      </div>
+
+      <div style="display:flex;gap:7px;overflow-x:auto;padding:4px 22px 6px;align-items:center;flex-shrink:0">
+        <sc-for list="{{kresloColors}}" as="c" hint-placeholder-count="12">
+          <button onClick="{{c.pick}}" aria-label="{{c.label}}" aria-pressed="{{c.pressed}}" style="{{c.btn}}"></button>
+        </sc-for>
+        <label style="{{kresloCustomStyle}}" aria-label="Vlastní barva">
+          <input type="color" value="{{kresloColorVal}}" onChange="{{kresloColorPick}}" aria-label="Vlastní barva" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;border:none;padding:0;cursor:pointer">
+        </label>
+      </div>
+
+      <div style="padding:4px 22px 10px;display:flex;gap:6px;align-items:center;flex-shrink:0">
+        <div style="display:flex;background:#FFFFFF;border-radius:13px;padding:3px;gap:2px" role="group" aria-label="Tloušťka">
+          <sc-for list="{{kresloSizes}}" as="z" hint-placeholder-count="3">
+            <button onClick="{{z.pick}}" aria-label="{{z.label}}" aria-pressed="{{z.pressed}}" style="{{z.btn}}"><span style="{{z.dot}}"></span></button>
+          </sc-for>
+        </div>
         <div style="flex-grow:1"></div>
-        <sc-for list="{{kresloColors}}" as="c" hint-placeholder-count="5">
-          <button onClick="{{c.pick}}" aria-label="barva" style="{{c.btn}}"></button>
-        </sc-for>
-      </div>
-
-      <div style="padding:8px 22px 10px;display:flex;gap:6px;align-items:center">
         <button onClick="{{undoStroke}}" aria-label="Zpět tah" style="{{undoBtnStyle}}">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 10L4 15l5 5"></path><path d="M4 15h11a5 5 0 005-5 5 5 0 00-5-5H10"></path></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 10L4 15l5 5"></path><path d="M4 15h11a5 5 0 005-5 5 5 0 00-5-5H10"></path></svg>
         </button>
         <button onClick="{{redoStroke}}" aria-label="Vrátit tah" style="{{redoBtnStyle}}">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10l5 5-5 5"></path><path d="M20 15H9a5 5 0 01-5-5 5 5 0 015-5h5"></path></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10l5 5-5 5"></path><path d="M20 15H9a5 5 0 01-5-5 5 5 0 015-5h5"></path></svg>
         </button>
-        <div style="width:1px;height:20px;background:#EFE2DC;margin:0 2px"></div>
-        <button onClick="{{resetDraw}}" aria-label="Vymazat vše" style="height:34px;border-radius:12px;border:none;background:#FFFFFF;display:flex;align-items:center;gap:6px;padding:0 12px;font-size:12px;color:#B45353">
+        <button onClick="{{resetDraw}}" aria-label="Vymazat vše" style="height:40px;border-radius:12px;border:none;background:#FFFFFF;display:flex;align-items:center;gap:6px;padding:0 12px;font-family:inherit;font-size:12px;color:#B45353">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B45353" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg>
-          Reset
+          Smazat
         </button>
       </div>
 
-      <div style="flex-grow:1;margin:0 22px;border-radius:24px;background:#FFFFFF;position:relative;overflow:hidden;touch-action:none;cursor:crosshair" onPointerDown="{{drawDown}}" onPointerMove="{{drawMove}}" onPointerUp="{{drawUp}}" onPointerCancel="{{drawUp}}">
-        <svg viewBox="0 0 346 560" width="100%" height="100%" style="display:block" role="img" aria-label="Kreslicí plátno">
+      <div style="flex-grow:1;min-height:0;margin:0 22px;border-radius:24px;background:#FFFFFF;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair" onPointerDown="{{drawDown}}" onPointerMove="{{drawMove}}" onPointerUp="{{drawUp}}" onPointerCancel="{{drawUp}}">
+        <svg viewBox="{{kresloViewBox}}" width="100%" height="100%" style="display:block;pointer-events:none" role="img" aria-label="Kreslicí plátno">
           <defs>
             <filter id="blurSoft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"></feGaussianBlur></filter>
             <filter id="blurGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3"></feGaussianBlur></filter>
           </defs>
           <sc-for list="{{strokeLayers}}" as="l" hint-placeholder-count="0">
-            <path d="{{l.d}}" fill="none" stroke="{{l.color}}" stroke-width="{{l.width}}" stroke-opacity="{{l.opacity}}" stroke-linecap="round" stroke-linejoin="round" style="mix-blend-mode:{{l.blend}}" filter="{{l.filter}}"></path>
+            <path d="{{l.d}}" fill="{{l.fill}}" stroke="{{l.color}}" stroke-width="{{l.width}}" stroke-opacity="{{l.opacity}}" fill-opacity="{{l.fillOpacity}}" stroke-dasharray="{{l.dash}}" stroke-linecap="round" stroke-linejoin="round" style="{{l.style}}" filter="{{l.filter}}"></path>
           </sc-for>
-          <sc-for list="{{stampShapes}}" as="st" hint-placeholder-count="0">
-            <path transform="translate({{st.x}}, {{st.y}})" d="M0,-6 C-3,-10 -9,-7 -9,-2 C-9,3 -4,7 0,11 C4,7 9,3 9,-2 C9,-7 3,-10 0,-6 Z" fill="{{st.color}}"></path>
-          </sc-for>
-          <sc-if value="{{showHint}}" hint-placeholder-val="{{ true }}">
-            <text x="173" y="290" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="16" fill="#D9C6C9">ťukni a maluj</text>
-          </sc-if>
         </svg>
+        <sc-if value="{{showHint}}" hint-placeholder-val="{{ true }}">
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-family:Fraunces,Georgia,serif;font-size:16px;color:#D9C6C9">maluj prstem nebo tužkou</div>
+        </sc-if>
+        <sc-if value="{{kresloToast}}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;left:12px;right:12px;bottom:12px;background:#2B1E22;color:#FFFFFF;border-radius:14px;padding:12px 14px;font-size:13px;text-align:center;pointer-events:none">{{kresloToast}}</div>
+        </sc-if>
       </div>
 
-      <div style="padding:14px 22px 24px;display:flex;gap:10px">
-        <button style="flex:1;background:#FFFFFF;border:1px solid #EFE2DC;border-radius:15px;padding:13px;font-size:13px;font-weight:500;color:#6E595F;display:flex;align-items:center;justify-content:center;gap:7px">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4a1 1 0 001 1h3l5 4V5L7 9H4a1 1 0 00-1 1z"></path></svg>
-          Přehrát
+      <div style="padding:12px 22px 22px;display:flex;gap:10px;flex-shrink:0">
+        <button onClick="{{replayDraw}}" style="{{replayBtnStyle}}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l12 8-12 8z"></path></svg>
+          {{replayLabel}}
         </button>
-        <button style="flex:1.4;background:#BE4668;color:#FFFFFF;border:none;border-radius:15px;padding:13px;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:7px">
-          Poslat Mikimu
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"></path></svg>
+        <button onClick="{{sendDraw}}" style="{{sendDrawBtnStyle}}">
+          {{sendDrawLabel}}
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"></path></svg>
         </button>
       </div>
 
@@ -823,7 +829,7 @@ button{font-family:inherit;cursor:pointer}
   }; }
   window.__dcStart = function(templateEl, Comp, props, key){
     tpl = templateEl; root = document.getElementById('app'); comp = new Comp(props);
-    const SK = 'tuk:' + key, SKIP = /^(stack|pendingPush|popping|dragging|dragDx|kolo|moodSheet|moodOpen|curPts|nakupDraft|nakupRenam|menuSent|menuDraft|choreDraft|denDraft)/;
+    const SK = 'tuk:' + key, SKIP = /^(stack|pendingPush|popping|dragging|dragDx|kolo|moodSheet|moodOpen|curPts|nakupDraft|nakupRenam|menuSent|menuDraft|choreDraft|denDraft|replayN|kresloToast|curBrush|curColor|curSize)/;
     try { const saved = JSON.parse(localStorage.getItem(SK) || 'null'); if (saved) comp.state = Object.assign({}, comp.state, saved); } catch (e) {}
     let saveT = 0; window.__dcSave = function(){ clearTimeout(saveT); saveT = setTimeout(function(){ try { const o = {}; for (const k in comp.state) if (!SKIP.test(k)) o[k] = comp.state[k]; localStorage.setItem(SK, JSON.stringify(o)); } catch (e) {} }, 300); };
     ['click','input','keydown','pointerdown','pointermove','pointerup','pointercancel'].forEach(t => document.addEventListener(t, dispatch(t), t.startsWith('pointer') ? { passive: true } : false));
@@ -1006,70 +1012,193 @@ class Component extends DCLogic {
     return d;
   };
 
-  layersFor = (s) => {
-    const d = this.pathFromPts(s.pts);
-    if (!d) return [];
+  // šířky štětců v px (velikost M); S = 0.55×, L = 1.9×
+  _brushBase = { tuzka: 2.2, pero: 4.5, fix: 9, zvyraz: 20, akvarel: 26, kreda: 7, neon: 13, guma: 22, razitko: 1 };
+  _sizeMul = { S: 0.55, M: 1, L: 1.9 };
+
+  // obrys tahu s proměnlivou šířkou podle přítlaku (Apple Pencil)
+  outlineFromPts = (pts, base, minF, maxF) => {
+    const n = pts.length;
+    const rad = (p) => Math.max(0.35, base * (minF + (maxF - minF) * p) / 2);
+    if (n === 1) {
+      const r = rad(pts[0].p), x = pts[0].x, y = pts[0].y;
+      return `M${(x - r).toFixed(1)} ${y.toFixed(1)}a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${(2 * r).toFixed(2)} 0a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${(-2 * r).toFixed(2)} 0Z`;
+    }
+    // vyhlazení přítlaku, ať tah nezubí
+    const pr = pts.map((q, i) => {
+      const a = pts[Math.max(0, i - 1)].p, b = q.p, c = pts[Math.min(n - 1, i + 1)].p;
+      return (a + 2 * b + c) / 4;
+    });
+    const L = [], R = [];
+    for (let i = 0; i < n; i++) {
+      const p0 = pts[Math.max(0, i - 1)], p1 = pts[Math.min(n - 1, i + 1)];
+      let dx = p1.x - p0.x, dy = p1.y - p0.y;
+      const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len;
+      // jemné zúžení na začátku a konci tahu
+      const taper = Math.min(1, (i + 1) / 4, (n - i) / 4);
+      const r = rad(pr[i]) * (0.55 + 0.45 * taper);
+      L.push([pts[i].x - dy * r, pts[i].y + dx * r, r]);
+      R.push([pts[i].x + dy * r, pts[i].y - dx * r, r]);
+    }
+    const f = (v) => v.toFixed(1);
+    let d = `M${f(L[0][0])} ${f(L[0][1])}`;
+    for (let i = 1; i < n; i++) d += `L${f(L[i][0])} ${f(L[i][1])}`;
+    const re = R[n - 1][2];
+    d += `A${re.toFixed(2)} ${re.toFixed(2)} 0 0 1 ${f(R[n - 1][0])} ${f(R[n - 1][1])}`;
+    for (let i = n - 2; i >= 0; i--) d += `L${f(R[i][0])} ${f(R[i][1])}`;
+    const rs = L[0][2];
+    d += `A${rs.toFixed(2)} ${rs.toFixed(2)} 0 0 1 ${f(L[0][0])} ${f(L[0][1])}Z`;
+    return d;
+  };
+
+  _heartPath = (x, y, k) => {
+    const f = (v) => v.toFixed(1);
+    const P = (a, b) => `${f(x + a * k)} ${f(y + b * k)}`;
+    return `M${P(0, -6)}C${P(-3, -10)} ${P(-9, -7)} ${P(-9, -2)}C${P(-9, 3)} ${P(-4, 7)} ${P(0, 11)}C${P(4, 7)} ${P(9, 3)} ${P(9, -2)}C${P(9, -7)} ${P(3, -10)} ${P(0, -6)}Z`;
+  };
+
+  layersFor = (s, ptsOverride) => {
+    const mul = this._sizeMul[s.size || 'M'] || 1;
+    const w = (this._brushBase[s.brush] || 3) * mul;
+    const base = { fill: 'none', fillOpacity: 1, dash: 'none', style: '', filter: 'none', opacity: 1, width: w, color: s.color };
+    if (s.type === 'stamp') {
+      return [Object.assign({}, base, { d: this._heartPath(s.x, s.y, mul * 1.3), fill: s.color, color: 'none', width: 0 })];
+    }
+    const pts = ptsOverride || s.pts;
+    if (!pts || !pts.length) return [];
+    if (s.brush === 'tuzka' || s.brush === 'pero') {
+      const d = s.brush === 'pero' ? this.outlineFromPts(pts, w, 0.25, 1.6) : this.outlineFromPts(pts, w, 0.55, 1.25);
+      return [Object.assign({}, base, { d, fill: s.color, fillOpacity: s.brush === 'tuzka' ? 0.85 : 1, color: 'none', width: 0 })];
+    }
+    const d = this.pathFromPts(pts);
     switch (s.brush) {
-      case 'fix':
-        return [{ d, color: s.color, width: 11, opacity: 0.55, blend: 'multiply', filter: 'none' }];
-      case 'akvarel':
-        return [{ d, color: s.color, width: 28, opacity: 0.22, blend: 'multiply', filter: 'url(#blurSoft)' }];
-      case 'neon':
-        return [
-          { d, color: s.color, width: 16, opacity: 0.55, blend: 'screen', filter: 'url(#blurGlow)' },
-          { d, color: '#ffffff', width: 2.4, opacity: 0.9, blend: 'normal', filter: 'none' }
-        ];
-      case 'tuzka':
-      default:
-        return [{ d, color: s.color, width: 2.6, opacity: 0.82, blend: 'normal', filter: 'none' }];
+      case 'fix': return [Object.assign({}, base, { d, opacity: 0.6, style: 'mix-blend-mode:multiply' })];
+      case 'zvyraz': return [Object.assign({}, base, { d, opacity: 0.32, style: 'mix-blend-mode:multiply' })];
+      case 'akvarel': return [
+        Object.assign({}, base, { d, opacity: 0.2, style: 'mix-blend-mode:multiply', filter: 'url(#blurSoft)' }),
+        Object.assign({}, base, { d, width: w * 0.45, opacity: 0.18, style: 'mix-blend-mode:multiply' })
+      ];
+      case 'kreda': return [
+        Object.assign({}, base, { d, opacity: 0.55, dash: `${(0.6 * mul).toFixed(1)} ${(2.6 * mul).toFixed(1)}` }),
+        Object.assign({}, base, { d, width: w * 0.5, opacity: 0.45, dash: `${(1.4 * mul).toFixed(1)} ${(1.8 * mul).toFixed(1)}` })
+      ];
+      case 'neon': return [
+        Object.assign({}, base, { d, opacity: 0.6, filter: 'url(#blurGlow)' }),
+        Object.assign({}, base, { d, width: Math.max(1.6, w * 0.2), color: '#FFFFFF', opacity: 0.95 })
+      ];
+      case 'guma': return [Object.assign({}, base, { d, color: '#FFFFFF' })];
+      default: return [Object.assign({}, base, { d })];
     }
   };
 
-  _drawLocal = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const scaleX = 346 / rect.width, scaleY = 560 / rect.height;
-    return { x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY };
+  _layerCache = new WeakMap();
+  cachedLayers = (s) => {
+    let l = this._layerCache.get(s);
+    if (!l) { l = this.layersFor(s); this._layerCache.set(s, l); }
+    return l;
+  };
+
+  _drawPoint = (ev, el, pointerType) => {
+    const rect = el.getBoundingClientRect();
+    const w = el.offsetWidth || rect.width, h = el.offsetHeight || rect.height;
+    const sx = w / (rect.width || w), sy = h / (rect.height || h);
+    let p = 0.5;
+    if (pointerType === 'pen' && ev.pressure > 0) p = Math.min(1, Math.max(0.05, ev.pressure));
+    return { x: (ev.clientX - rect.left) * sx, y: (ev.clientY - rect.top) * sy, p };
   };
 
   drawDown = (e) => {
-    const { x, y } = this._drawLocal(e);
+    if (this._replayT) return;
+    const el = e.currentTarget;
+    const pt = e.pointerType || 'mouse';
+    if (pt === 'pen') this._penSeen = true;
+    // když kreslí tužka, dlaň a prsty na displeji se ignorují
+    if (pt === 'touch' && this._penSeen) return;
+    if (this._drawing) return;
+    const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
+    const vb = (this.state && this.state.kvb) || null;
+    const vbNext = (!vb || ((!this.state.strokes || !this.state.strokes.length) && (vb.w !== w || vb.h !== h))) ? { w, h } : null;
+    const pos = this._drawPoint(e, el, pt);
     const brush = (this.state && this.state.brush) || 'tuzka';
-    const color = (this.state && this.state.drawColor) || '#2B1E22';
+    const color = (this.state && this.state.drawColor) || '#BE4668';
+    const size = (this.state && this.state.drawSize) || 'M';
     if (brush === 'razitko') {
-      const strokes = ((this.state && this.state.strokes) || []).concat([{ type: 'stamp', x, y, color }]);
-      this.setState({ strokes, redoStack: [] });
-      this._drawing = false;
+      const strokes = ((this.state && this.state.strokes) || []).concat([{ type: 'stamp', x: pos.x, y: pos.y, color, size }]);
+      this.setState(Object.assign({ strokes, redoStack: [], drawSent: false }, vbNext ? { kvb: vbNext } : {}));
       return;
     }
-    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
     this._drawing = true;
-    this._curPts = [{ x, y }];
-    this.setState({ curBrush: brush, curColor: color, curPts: this._curPts.slice() });
+    this._drawPid = e.pointerId;
+    this._drawEl = el;
+    this._drawType = pt;
+    this._curPts = [pos];
+    this.setState(Object.assign({ curBrush: brush, curColor: color, curSize: size, curPts: this._curPts.slice(), penMode: !!this._penSeen }, vbNext ? { kvb: vbNext } : {}));
   };
 
   drawMove = (e) => {
-    if (!this._drawing) return;
-    const { x, y } = this._drawLocal(e);
-    const last = this._curPts[this._curPts.length - 1];
-    const dx = x - last.x, dy = y - last.y;
-    if (dx * dx + dy * dy < 4) return;
-    this._curPts.push({ x, y });
-    this.setState({ curPts: this._curPts.slice() });
+    if (!this._drawing || e.pointerId !== this._drawPid) return;
+    const ne = e.nativeEvent || e;
+    let evs = [];
+    try { evs = ne.getCoalescedEvents ? ne.getCoalescedEvents() : []; } catch (err) { evs = []; }
+    if (!evs || !evs.length) evs = [e];
+    let added = false;
+    for (const ev of evs) {
+      const pos = this._drawPoint(ev, this._drawEl, this._drawType);
+      const last = this._curPts[this._curPts.length - 1];
+      const dx = pos.x - last.x, dy = pos.y - last.y;
+      if (dx * dx + dy * dy < 2.25) { last.p = Math.max(last.p, pos.p); continue; }
+      this._curPts.push(pos); added = true;
+    }
+    if (added && !this._moveRaf) {
+      const raf = (typeof requestAnimationFrame === 'function') ? requestAnimationFrame : (f) => setTimeout(f, 16);
+      this._moveRaf = raf(() => { this._moveRaf = 0; if (this._curPts) this.setState({ curPts: this._curPts.slice() }); });
+    }
   };
 
-  drawUp = () => {
-    if (!this._drawing) return;
+  drawUp = (e) => {
+    if (!this._drawing || (e && e.pointerId !== undefined && e.pointerId !== this._drawPid)) return;
     this._drawing = false;
+    this._drawPid = null;
     const pts = this._curPts;
     this._curPts = null;
-    if (pts && pts.length > 1) {
+    if (pts && pts.length) {
       const strokes = ((this.state && this.state.strokes) || []).concat([{
-        type: 'stroke', brush: this.state.curBrush, color: this.state.curColor, pts
+        type: 'stroke', brush: this.state.curBrush, color: this.state.curColor, size: this.state.curSize || 'M', pts
       }]);
-      this.setState({ strokes, curPts: null, redoStack: [] });
+      this.setState({ strokes, curPts: null, redoStack: [], drawSent: false });
     } else {
       this.setState({ curPts: null });
     }
+  };
+
+  replayDraw = () => {
+    const strokes = (this.state && this.state.strokes) || [];
+    if (this._replayT) { clearInterval(this._replayT); this._replayT = null; this.setState({ replayN: null }); return; }
+    const total = strokes.reduce((a, s) => a + (s.type === 'stamp' ? 1 : s.pts.length), 0);
+    if (!total) return;
+    const step = Math.max(1, Math.ceil(total / 150));
+    let n = 0;
+    this.setState({ replayN: 0 });
+    this._replayT = setInterval(() => {
+      n += step;
+      if (n >= total) { clearInterval(this._replayT); this._replayT = null; this.setState({ replayN: null }); return; }
+      this.setState({ replayN: n });
+    }, 16);
+  };
+
+  sendDraw = () => {
+    const strokes = (this.state && this.state.strokes) || [];
+    if (!strokes.length) { this._toast('Nejdřív něco nakresli'); return; }
+    const d = new Date();
+    this.setState({ drawSent: true, drawSentAt: d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0') });
+    this._toast('Posláno Mikimu ♥');
+  };
+
+  _toast = (t) => {
+    clearTimeout(this._toastT);
+    this.setState({ kresloToast: t });
+    this._toastT = setTimeout(() => this.setState({ kresloToast: null }), 2200);
   };
 
   undoStroke = () => {
@@ -1077,7 +1206,7 @@ class Component extends DCLogic {
     if (!strokes.length) return;
     const last = strokes[strokes.length - 1];
     const redo = ((this.state && this.state.redoStack) || []).concat([last]);
-    this.setState({ strokes: strokes.slice(0, -1), redoStack: redo });
+    this.setState({ strokes: strokes.slice(0, -1), redoStack: redo, drawSent: false });
   };
 
   redoStroke = () => {
@@ -1088,7 +1217,7 @@ class Component extends DCLogic {
     this.setState({ strokes, redoStack: redo.slice(0, -1) });
   };
 
-  resetDraw = () => this.setState({ strokes: [], redoStack: [], curPts: null });
+  resetDraw = () => { if (this._replayT) { clearInterval(this._replayT); this._replayT = null; } this.setState({ strokes: [], redoStack: [], curPts: null, replayN: null, drawSent: false, kvb: null }); };
 
   // ---- Nákupní seznam: víc seznamů, odškrtávání, sdílené mezi vámi oběma ----
   _defaultNakupLists = [
@@ -1360,44 +1489,77 @@ class Component extends DCLogic {
 
     // ---- Kreslení ----
     const brushDefs = [
-      { id: 'tuzka', icon: '✏️' },
-      { id: 'fix', icon: '🖊️' },
-      { id: 'akvarel', icon: '🖌️' },
-      { id: 'neon', icon: '✨' },
-      { id: 'razitko', icon: '💮' }
+      { id: 'tuzka', icon: '✏️', label: 'Tužka' },
+      { id: 'pero', icon: '🖋️', label: 'Pero' },
+      { id: 'fix', icon: '🖊️', label: 'Fix' },
+      { id: 'zvyraz', icon: '🖍️', label: 'Zvýrazňovač' },
+      { id: 'akvarel', icon: '🖌️', label: 'Akvarel' },
+      { id: 'kreda', icon: '〰️', label: 'Křída' },
+      { id: 'neon', icon: '✨', label: 'Neon' },
+      { id: 'razitko', icon: '💗', label: 'Srdíčko' },
+      { id: 'guma', icon: '🧽', label: 'Guma' }
     ];
-    const brushSel = (this.state && this.state.brush) || 'tuzka';
+    const kst = this.state || {};
+    const brushSel = kst.brush || 'tuzka';
     const kresloBrushes = brushDefs.map((b) => {
       const on = b.id === brushSel;
       return {
-        icon: b.icon,
-        label: b.id,
-        btn: 'width:38px;height:38px;border-radius:12px;border:none;font-size:16px;display:flex;align-items:center;justify-content:center;background:' + (on ? '#2B1E22' : '#FFFFFF'),
+        icon: b.icon, label: b.label, pressed: on ? 'true' : 'false',
+        btn: 'flex-shrink:0;display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 12px;box-sizing:border-box;border-radius:13px;font-family:inherit;font-size:13px;font-weight:600;white-space:nowrap;border:1px solid ' + (on ? '#2B1E22' : '#E6D6D0') + ';background:' + (on ? '#2B1E22' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#2B1E22'),
         pick: () => this.setState({ brush: b.id })
       };
     });
-    const colorDefs = ['#2B1E22', '#BE4668', '#C8794C', '#4E8A6B', '#7A6AA8'];
-    const colorSel = (this.state && this.state.drawColor) || colorDefs[1];
-    const kresloColors = colorDefs.map((hex) => {
-      const on = hex === colorSel;
+    const colorDefs = [
+      ['#2B1E22', 'černá'], ['#6E595F', 'šedá'], ['#BE4668', 'růžová'], ['#E57399', 'světle růžová'], ['#D63B3B', 'červená'], ['#F0A58C', 'broskvová'],
+      ['#E07B39', 'oranžová'], ['#E8B23A', 'žlutá'], ['#4E8A6B', 'zelená'], ['#8BBF6A', 'světle zelená'], ['#3A8FB7', 'tyrkysová'], ['#3A5BA5', 'modrá'], ['#7A6AA8', 'fialová'], ['#8B5A3C', 'hnědá']
+    ];
+    const colorSel = kst.drawColor || '#BE4668';
+    const isPreset = colorDefs.some((c) => c[0].toLowerCase() === colorSel.toLowerCase());
+    const kresloColors = colorDefs.map(([hex, name]) => {
+      const on = hex.toLowerCase() === colorSel.toLowerCase();
       return {
-        btn: 'width:26px;height:26px;border-radius:13px;border:' + (on ? '2.5px solid #2B1E22' : '2px solid #fff') + ';background:' + hex + ';box-shadow:0 0 0 1px #EFE2DC',
+        label: 'Barva ' + name, pressed: on ? 'true' : 'false',
+        btn: 'flex-shrink:0;width:32px;height:32px;border-radius:16px;padding:0;background:' + hex + ';border:' + (on ? '3px solid #FFFFFF' : '2px solid #FFFFFF') + ';box-shadow:0 0 0 ' + (on ? '2px #2B1E22' : '1px #E6D6D0'),
         pick: () => this.setState({ drawColor: hex })
       };
     });
+    const sizeDefs = [['S', 'Tenká', 6], ['M', 'Střední', 10], ['L', 'Silná', 16]];
+    const sizeSel = kst.drawSize || 'M';
+    const kresloSizes = sizeDefs.map(([id, label, dotPx]) => {
+      const on = id === sizeSel;
+      return {
+        label, pressed: on ? 'true' : 'false',
+        btn: 'width:40px;height:34px;border-radius:10px;border:none;display:flex;align-items:center;justify-content:center;background:' + (on ? '#F2E7E3' : 'transparent'),
+        dot: `width:${dotPx}px;height:${dotPx}px;border-radius:${dotPx}px;background:${colorSel}`,
+        pick: () => this.setState({ drawSize: id })
+      };
+    });
 
-    const allStrokes = (this.state && this.state.strokes) || [];
-    const redoStack = (this.state && this.state.redoStack) || [];
-    const curPts = this.state && this.state.curPts;
-    const stampShapes = allStrokes.filter((s) => s.type === 'stamp').map((s) => ({ x: s.x.toFixed(1), y: s.y.toFixed(1), color: s.color }));
+    const allStrokes = kst.strokes || [];
+    const redoStack = kst.redoStack || [];
+    const curPts = kst.curPts;
+    const replayN = kst.replayN;
     let strokeLayers = [];
-    allStrokes.filter((s) => s.type === 'stroke').forEach((s) => { strokeLayers = strokeLayers.concat(this.layersFor(s)); });
-    if (curPts && curPts.length > 1) {
-      strokeLayers = strokeLayers.concat(this.layersFor({ brush: this.state.curBrush, color: this.state.curColor, pts: curPts }));
+    if (replayN !== null && replayN !== undefined) {
+      let left = replayN;
+      for (const st of allStrokes) {
+        if (left <= 0) break;
+        if (st.type === 'stamp') { strokeLayers = strokeLayers.concat(this.cachedLayers(st)); left -= 1; continue; }
+        if (left >= st.pts.length) { strokeLayers = strokeLayers.concat(this.cachedLayers(st)); left -= st.pts.length; }
+        else { strokeLayers = strokeLayers.concat(this.layersFor(st, st.pts.slice(0, left))); left = 0; }
+      }
+    } else {
+      allStrokes.forEach((st) => { strokeLayers = strokeLayers.concat(this.cachedLayers(st)); });
+      if (curPts && curPts.length) {
+        strokeLayers = strokeLayers.concat(this.layersFor({ type: 'stroke', brush: kst.curBrush, color: kst.curColor, size: kst.curSize || 'M', pts: curPts }));
+      }
     }
+    const kvb = kst.kvb || { w: 346, h: 560 };
     const hasUndo = allStrokes.length > 0;
     const hasRedo = redoStack.length > 0;
-    const btnBase = 'width:34px;height:34px;border-radius:12px;border:none;background:#FFFFFF;display:flex;align-items:center;justify-content:center;';
+    const btnBase = 'width:40px;height:40px;border-radius:12px;border:none;background:#FFFFFF;display:flex;align-items:center;justify-content:center;';
+    const replaying = replayN !== null && replayN !== undefined;
+    const drawSent = !!kst.drawSent;
 
     // ---- Nákupní seznam ----
     const nakupListsState = (this.state && this.state.nakupLists) || this._defaultNakupLists;
@@ -1607,6 +1769,7 @@ class Component extends DCLogic {
     const choreDraft = st1.choreDraft || '';
     const choreAddDraft = () => { const t = choreDraft.trim(); if (!t) return; choreAdd(t.charAt(0).toUpperCase() + t.slice(1)); this.setState({ choreDraft: '' }); };
     chores.filter((c) => c.done).forEach((c) => denToday.push({ t: c.doneAt || 'dnes', kind: 'doma', who: c.doneBy === 'Spolu' ? 'oba' : c.doneBy, text: (c.doneBy === 'Spolu' ? 'Spolu' : c.doneBy) + ': ' + c.name.toLowerCase() + ' hotovo' }));
+    if (st1.drawSent) denToday.push({ t: st1.drawSentAt || 'teď', kind: 'kresba', who: 'Teri', text: 'Teri ti poslala kresbu' });
     const denDayEvents = denOffset === 0 ? denToday : DEN_DAYS[denOffset].events;
     const denEvents = denDayEvents.map((ev) => {
       const k = DEN_KIND[ev.kind] || DEN_KIND.poznamka;
@@ -1680,8 +1843,19 @@ class Component extends DCLogic {
       wheelDown: this.wheelDown, wheelMove: this.wheelMove, wheelUp: this.wheelUp,
       koloShowSpin: !koloResultVal, koloShowResult: !!koloResultVal, koloResult: koloResultVal || '',
       useInMenu,
-      kresloBrushes, kresloColors,
-      strokeLayers, stampShapes, showHint: !allStrokes.length && !(curPts && curPts.length > 1),
+      kresloBrushes, kresloColors, kresloSizes,
+      kresloViewBox: '0 0 ' + kvb.w + ' ' + kvb.h,
+      kresloColorVal: /^#[0-9a-fA-F]{6}$/.test(colorSel) ? colorSel : '#BE4668',
+      kresloColorPick: (e) => this.setState({ drawColor: e.target.value }),
+      kresloCustomStyle: 'position:relative;flex-shrink:0;width:32px;height:32px;border-radius:16px;box-sizing:border-box;background:conic-gradient(#D63B3B,#E8B23A,#4E8A6B,#3A8FB7,#7A6AA8,#BE4668,#D63B3B);border:' + (isPreset ? '2px solid #FFFFFF' : '3px solid #FFFFFF') + ';box-shadow:0 0 0 ' + (isPreset ? '1px #E6D6D0' : '2px #2B1E22') + ';overflow:hidden',
+      kresloPenNote: kst.penMode ? 'Apple Pencil ✓' : '',
+      kresloToast: kst.kresloToast || null,
+      replayDraw: this.replayDraw, sendDraw: this.sendDraw,
+      replayLabel: replaying ? 'Zastavit' : 'Přehrát',
+      replayBtnStyle: 'flex:1;min-height:48px;background:#FFFFFF;border:1px solid #EFE2DC;border-radius:15px;font-family:inherit;font-size:14px;font-weight:500;color:#6E595F;display:flex;align-items:center;justify-content:center;gap:7px;opacity:' + (hasUndo ? '1' : '.5'),
+      sendDrawLabel: drawSent ? 'Posláno Mikimu' : 'Poslat Mikimu',
+      sendDrawBtnStyle: 'flex:1.4;min-height:48px;border:none;border-radius:15px;font-family:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:7px;background:' + (drawSent ? '#EAF3DE' : '#BE4668') + ';color:' + (drawSent ? '#3F7559' : '#FFFFFF'),
+      strokeLayers, showHint: !allStrokes.length && !(curPts && curPts.length) && !replaying,
       undoStroke: this.undoStroke, redoStroke: this.redoStroke, resetDraw: this.resetDraw,
       undoBtnStyle: btnBase + (hasUndo ? 'opacity:1' : 'opacity:.4'),
       redoBtnStyle: btnBase + (hasRedo ? 'opacity:1' : 'opacity:.4'),
