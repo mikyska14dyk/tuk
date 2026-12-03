@@ -92,6 +92,22 @@ button{font-family:inherit;cursor:pointer}
           </div>
         </div>
 
+        <button onClick="{{goDen}}" class="screenBtn" style="display:flex;flex-direction:column;gap:10px;width:100%;background:#FFFFFF;border:1px solid #EFE2DC;border-radius:22px;padding:15px 18px 14px;text-align:left">
+          <span style="display:flex;align-items:center;justify-content:space-between;width:100%">
+            <span style="font-family:Fraunces,Georgia,serif;font-size:17px;font-weight:600;color:#2B1E22">Náš den</span>
+            <span style="display:flex;align-items:center;gap:2px;font-size:12px;font-weight:500;color:#8F2F4C">celý den
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8F2F4C" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+            </span>
+          </span>
+          <sc-for list="{{denPreview}}" as="ev" hint-placeholder-count="3">
+            <span style="display:flex;align-items:center;gap:10px;width:100%">
+              <span style="width:40px;flex-shrink:0;font-size:12px;color:#857076">{{ev.t}}</span>
+              <span style="{{ev.dot}}"></span>
+              <span style="flex-grow:1;min-width:0;font-size:13px;color:#2B1E22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ev.short}}</span>
+            </span>
+          </sc-for>
+        </button>
+
         <button onClick="{{goKreslo}}" class="screenBtn" style="display:flex;align-items:center;gap:13px;background:#F7E4E9;border-radius:22px;padding:15px 18px;width:100%;text-align:left">
           <span style="width:38px;height:38px;border-radius:19px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#BE4668" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.12 2.12 0 00-3-3L5 17v3z"></path></svg>
@@ -553,6 +569,62 @@ button{font-family:inherit;cursor:pointer}
     <div style="{{nalada.overlay}}"></div>
   </div>
 
+  <!-- ===== NÁŠ DEN (časová osa) ===== -->
+  <div style="{{den.wrap}}">
+    <div style="width:100%;height:100%;box-sizing:border-box;background:#FBF5F0;display:flex;flex-direction:column;color:#2B1E22;overflow:hidden">
+
+      <div style="padding:22px 22px 6px;display:flex;align-items:center;gap:12px;flex-shrink:0">
+        <button onClick="{{pop}}" aria-label="Zpět" class="screenBtn" style="width:44px;height:44px;border-radius:22px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+        </button>
+        <div style="flex-grow:1;min-width:0">
+          <div style="font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;color:#2B1E22">Náš den</div>
+          <div style="font-size:12px;color:#6E595F;margin-top:1px">{{denTitle}}</div>
+        </div>
+        <button onClick="{{denPrev}}" aria-label="Předchozí den" class="screenBtn" style="width:44px;height:44px;border-radius:22px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+        </button>
+        <button onClick="{{denNext}}" aria-label="Další den" class="screenBtn" style="{{denNextStyle}}">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+        </button>
+      </div>
+
+      <div style="flex-grow:1;min-height:0;overflow-y:auto;padding:14px 22px 16px;position:relative">
+        <div style="position:absolute;left:79px;top:22px;bottom:24px;width:2px;background:#EFE2DC"></div>
+        <div style="display:flex;flex-direction:column;gap:14px;position:relative">
+          <sc-for list="{{denEvents}}" as="ev" hint-placeholder-count="5">
+            <div style="display:flex;align-items:flex-start;gap:12px">
+              <div style="width:44px;flex-shrink:0;font-size:12px;color:#857076;padding-top:3px">{{ev.t}}</div>
+              <div style="{{ev.dotBig}}"></div>
+              <div style="{{ev.box}}">
+                <div style="{{ev.labelStyle}}">{{ev.label}}</div>
+                <div style="{{ev.textStyle}}">{{ev.text}}</div>
+              </div>
+            </div>
+          </sc-for>
+          <sc-if value="{{denIsToday}}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;align-items:flex-start;gap:12px">
+              <div style="width:44px;flex-shrink:0;font-size:12px;color:#857076;padding-top:14px">večer</div>
+              <div style="width:12px;height:12px;border-radius:6px;border:2px solid #2B1E22;background:#FBF5F0;box-sizing:border-box;margin-top:16px;flex-shrink:0"></div>
+              <button onClick="{{goMenu}}" class="screenBtn" style="flex-grow:1;min-width:0;min-height:52px;border:1.5px dashed #D9C6C9;border-radius:16px;background:transparent;padding:12px 14px;text-align:left;font-family:inherit;font-size:14px;color:#6E595F">{{denEvening}}</button>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+
+      <sc-if value="{{denIsToday}}" hint-placeholder-val="{{ true }}">
+        <div style="padding:8px 22px 24px;flex-shrink:0">
+          <div style="display:flex;align-items:center;gap:6px;background:#FFFFFF;border:1px solid #EFE2DC;border-radius:18px;padding:4px 4px 4px 14px">
+            <input value="{{denDraft}}" onChange="{{denDraftChange}}" onKeyDown="{{denDraftKey}}" placeholder="Přidej něco do dne…" aria-label="Přidat do dne" maxlength="80" style="flex-grow:1;min-width:0;height:44px;border:none;outline:none;background:transparent;font-family:inherit;font-size:14px;color:#2B1E22">
+            <button onClick="{{denAdd}}" style="{{denAddBtn}}">+ přidat</button>
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+    <div style="{{den.overlay}}"></div>
+  </div>
+
   <!-- ===== NÁLADA: panel zespodu ===== -->
   <sc-if value="{{moodSheet}}" hint-placeholder-val="{{ false }}">
     <div style="position:absolute;left:0;top:0;width:100%;height:100%;z-index:20">
@@ -655,10 +727,16 @@ button{font-family:inherit;cursor:pointer}
     const out = []; tpl.childNodes.forEach(c => build(c, scope, out));
     const next = document.createElement('div'); next.id = 'app'; out.forEach(o => next.appendChild(o));
     morphdom(root, next, { onBeforeElUpdated(from, to){
-      if ((from.tagName === 'INPUT' || from.tagName === 'TEXTAREA') && from === document.activeElement) {
-        for (const a of Array.from(from.attributes)) if (!to.hasAttribute(a.name) && a.name !== 'value') from.removeAttribute(a.name);
-        for (const a of to.attributes) if (a.name !== 'value') from.setAttribute(a.name, a.value);
-        return false;
+      if (from.tagName === 'INPUT' || from.tagName === 'TEXTAREA') {
+        const nv = to.getAttribute('value') || '';
+        if (from === document.activeElement) {
+          for (const a of Array.from(from.attributes)) if (!to.hasAttribute(a.name) && a.name !== 'value') from.removeAttribute(a.name);
+          for (const a of to.attributes) if (a.name !== 'value') from.setAttribute(a.name, a.value);
+          if (nv !== from.__lastAttr && nv !== from.value) from.value = nv;
+          from.__lastAttr = nv;
+          return false;
+        }
+        from.__lastAttr = nv;
       }
       return true; } });
   }
@@ -1041,12 +1119,14 @@ class Component extends DCLogic {
     const kreslo = paramsFor('kreslo');
     const nakup = paramsFor('nakup');
     const nalada = paramsFor('nalada');
+    const den = paramsFor('den');
 
     const goDnes = () => this.setState({ stack: ['dnes'], dragDx: 0 });
     const goMenu = () => this.push('menu');
     const goKolo = () => this.push('kolo');
     const goKreslo = () => this.push('kreslo');
     const goNakup = () => this.push('nakup');
+    const goDen = () => { this.setState({ denOffset: 0 }); this.push('den'); };
     const goNalada = () => { this.setState({ moodSheet: false }); this.push('nalada'); };
     const pop = () => this.doPop();
 
@@ -1369,7 +1449,78 @@ class Component extends DCLogic {
       him: wordFor(wd.him[0]) + ' · ' + energyFor(wd.him[1])
     };
 
+
+    const DEN_DAYS = [
+      { title: 'Dnes · čtvrtek 3. prosince', events: [
+        { t: '7:00', kind: 'vzkaz', who: 'Miki', text: '„Dneska to bude dlouhý den, ale večer jsem celý tvůj. Drž se, zlato.“' },
+        { t: '9:12', kind: 'tuk', who: 'Teri', text: 'Teri ťukla Mikimu ♥' },
+        { t: '13:40', kind: 'kresba', who: 'Miki', text: 'Miki ti něco nakreslil' },
+        { t: '16:05', kind: 'nakup', who: 'Miki', text: 'Miki přidal na nákup: víno, svíčky' }
+      ] },
+      { title: 'Včera · středa 2. prosince', events: [
+        { t: '7:10', kind: 'vzkaz', who: 'Miki', text: '„Dobré ráno, kafe je v konvici.“' },
+        { t: '12:30', kind: 'nalada', who: 'Teri', text: 'Teri: Dobře · v klidu' },
+        { t: '18:02', kind: 'tuk', who: 'Teri', text: 'Teri ťukla Mikimu ♥' },
+        { t: '20:15', kind: 'vecer', who: 'oba', text: 'Večer: Film · Romantika, doma s vínem' }
+      ] },
+      { title: 'Úterý 1. prosince', events: [
+        { t: '7:05', kind: 'vzkaz', who: 'Miki', text: '„Dneska ti držím palce u zkoušky.“' },
+        { t: '10:20', kind: 'nalada', who: 'Teri', text: 'Teri: Jde to, ale dře to · na dně' },
+        { t: '15:48', kind: 'tuk', who: 'Miki', text: 'Miki ťukl Teri ♥' },
+        { t: '19:30', kind: 'vecer', who: 'oba', text: 'Večer: Uvař mi něco' }
+      ] }
+    ];
+    const DEN_KIND = {
+      vzkaz:   { label: 'Ranní vzkaz', dot: '#2B1E22', bg: '#FFFFFF', quote: true },
+      tuk:     { label: 'Ťuk', dot: '#BE4668', bg: 'transparent' },
+      nalada:  { label: 'Nálada', dot: '#C98A2E', bg: '#FBEEDC' },
+      kresba:  { label: 'Kresba', dot: '#BE4668', bg: '#F7E4E9' },
+      nakup:   { label: 'Nákup', dot: '#4E8A6B', bg: 'transparent' },
+      vecer:   { label: 'Večer', dot: '#6B5AA8', bg: '#EEEAF8' },
+      poznamka:{ label: 'Poznámka', dot: '#857076', bg: '#FFFFFF' }
+    };
+    const st1 = this.state || {};
+    const denOffset = Math.max(0, Math.min(DEN_DAYS.length - 1, st1.denOffset || 0));
+    const denToday = DEN_DAYS[0].events.slice();
+    if (st1.moodSaved) {
+      const mvx = st1.moodV ?? 50, evx = st1.energyV ?? 50;
+      const ww = mvx < 17 ? 'Velký špatný' : mvx < 34 ? 'Jde to, ale dře to' : mvx < 50 ? 'Tak nějak' : mvx < 67 ? 'Dobře' : mvx < 84 ? 'Skvěle' : 'Bombasticky';
+      const ee = evx < 34 ? 'na dně' : evx < 67 ? 'v klidu' : 'nabitá';
+      denToday.push({ t: 'teď', kind: 'nalada', who: 'Teri', text: 'Teri: ' + ww + ' · ' + ee });
+    }
+    (st1.denNotes || []).forEach((n) => denToday.push({ t: n.t, kind: 'poznamka', who: 'Teri', text: n.text }));
+    const denDayEvents = denOffset === 0 ? denToday : DEN_DAYS[denOffset].events;
+    const denEvents = denDayEvents.map((ev) => {
+      const k = DEN_KIND[ev.kind] || DEN_KIND.poznamka;
+      const boxed = k.bg !== 'transparent';
+      return {
+        t: ev.t, label: k.label + (ev.who && ev.who !== 'oba' ? ' · ' + ev.who : ''), text: ev.text,
+        dotBig: `width:12px;height:12px;border-radius:6px;background:${k.dot};margin-top:${boxed ? 14 : 5}px;flex-shrink:0;box-shadow:0 0 0 4px #FBF5F0`,
+        box: boxed ? `flex-grow:1;min-width:0;background:${k.bg};border-radius:16px;padding:11px 14px;${k.bg === '#FFFFFF' ? 'border:1px solid #EFE2DC;' : ''}` : 'flex-grow:1;min-width:0;padding-top:1px',
+        labelStyle: `font-size:11px;font-weight:500;color:${boxed ? '#857076' : k.dot};margin-bottom:2px`,
+        textStyle: k.quote ? 'font-family:Fraunces,Georgia,serif;font-style:italic;font-size:16px;line-height:1.3;color:#2B1E22' : 'font-size:14px;line-height:1.35;color:#2B1E22'
+      };
+    });
+    const denPreview = denToday.slice(-3).map((ev) => {
+      const k = DEN_KIND[ev.kind] || DEN_KIND.poznamka;
+      return { t: ev.t, short: ev.text.replace(/[„“]/g, ''), dot: `width:8px;height:8px;border-radius:4px;background:${k.dot};flex-shrink:0` };
+    });
+    const denDraft = st1.denDraft || '';
+    const denAdd = () => {
+      const t = denDraft.trim(); if (!t) return;
+      const d = new Date(); const hh = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+      this.setState({ denNotes: (st1.denNotes || []).concat([{ t: hh, text: t }]), denDraft: '' });
+    };
     return {
+      den, goDen, denEvents, denPreview, denDraft, denAdd,
+      denTitle: DEN_DAYS[denOffset].title, denIsToday: denOffset === 0,
+      denEvening: st1.menuSent ? 'Večer: ' + (st1.menuSel || 'máte plán') + ' · Miki potvrdil' : 'Večer: ještě nemáte plán. Vybrat?',
+      denPrev: () => this.setState({ denOffset: Math.min(DEN_DAYS.length - 1, denOffset + 1) }),
+      denNext: () => this.setState({ denOffset: Math.max(0, denOffset - 1) }),
+      denNextStyle: 'width:44px;height:44px;border-radius:22px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0;opacity:' + (denOffset === 0 ? '0.35' : '1'),
+      denDraftChange: (e) => this.setState({ denDraft: e.target.value }),
+      denDraftKey: (e) => { if (e.key === 'Enter') denAdd(); },
+      denAddBtn: 'flex-shrink:0;min-height:44px;padding:0 14px;border:none;border-radius:14px;font-family:inherit;font-size:13px;font-weight:600;background:' + (denDraft.trim() ? '#BE4668' : '#F2E7E3') + ';color:' + (denDraft.trim() ? '#FFFFFF' : '#6E595F'),
       nalada, goNalada, weekDays, weekSel,
       moodWeekLink: stack[stack.length - 1] !== 'nalada',
       mf, moodTags, moodV, energyV, moodWord, energyWord,

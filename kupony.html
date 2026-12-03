@@ -91,10 +91,16 @@ button{font-family:inherit;cursor:pointer}
     const out = []; tpl.childNodes.forEach(c => build(c, scope, out));
     const next = document.createElement('div'); next.id = 'app'; out.forEach(o => next.appendChild(o));
     morphdom(root, next, { onBeforeElUpdated(from, to){
-      if ((from.tagName === 'INPUT' || from.tagName === 'TEXTAREA') && from === document.activeElement) {
-        for (const a of Array.from(from.attributes)) if (!to.hasAttribute(a.name) && a.name !== 'value') from.removeAttribute(a.name);
-        for (const a of to.attributes) if (a.name !== 'value') from.setAttribute(a.name, a.value);
-        return false;
+      if (from.tagName === 'INPUT' || from.tagName === 'TEXTAREA') {
+        const nv = to.getAttribute('value') || '';
+        if (from === document.activeElement) {
+          for (const a of Array.from(from.attributes)) if (!to.hasAttribute(a.name) && a.name !== 'value') from.removeAttribute(a.name);
+          for (const a of to.attributes) if (a.name !== 'value') from.setAttribute(a.name, a.value);
+          if (nv !== from.__lastAttr && nv !== from.value) from.value = nv;
+          from.__lastAttr = nv;
+          return false;
+        }
+        from.__lastAttr = nv;
       }
       return true; } });
   }
