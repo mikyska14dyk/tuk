@@ -70,6 +70,67 @@
 
   var sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'tuk-auth' } });
 
+  var NOTIFY = { tuk: 1, vzkaz: 1, ps: 1, menu: 1, kupon: 1, kresba: 1, ok: 1 };
+  S.drawPut = function (id, data) { return sb.rpc('tuk_draw_put', { p_id: id, p_data: data }).then(function (r) { if (r.error) throw r.error; }); };
+  S.drawGet = function (id) { return sb.rpc('tuk_draw_get', { p_id: id }).then(function (r) { if (r.error || !r.data) throw (r.error || new Error('none')); return r.data; }); };
+
+  /* ---------- upozornění ---------- */
+  var PUSH_OK = ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+  var swP = null;
+  function swReg() {
+    if (!('serviceWorker' in navigator)) return Promise.reject(new Error('nosw'));
+    if (!swP) swP = navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; });
+    return swP;
+  }
+  function b64u(str) {
+    var pad = '='.repeat((4 - str.length % 4) % 4), raw = atob((str + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    var out = new Uint8Array(raw.length); for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i); return out;
+  }
+  function subscribe() {
+    return swReg().then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (sub) {
+        if (sub) return sub;
+        return sb.functions.invoke('tuk-push', { body: { action: 'key' } }).then(function (r) {
+          if (r.error || !r.data || !r.data.key) throw (r.error || new Error('nokey'));
+          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(r.data.key) });
+        });
+      });
+    }).then(function (sub) {
+      var j = sub.toJSON();
+      return sb.rpc('tuk_push_sub', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth }).then(function (r) { if (r.error) throw r.error; S._pushOn = true; });
+    });
+  }
+  S.pushState = function () { return !PUSH_OK ? 'unsupported' : Notification.permission; };
+  S.pushEnable = function () {
+    if (!PUSH_OK) return Promise.reject(new Error('unsupported'));
+    var p; try { p = Notification.requestPermission(); } catch (e) { return Promise.reject(e); }
+    return Promise.resolve(p).then(function (res) { if (res !== 'granted') throw new Error('denied'); return subscribe(); });
+  };
+  function pushOff() {
+    if (!PUSH_OK) return Promise.resolve();
+    return swReg().then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
+      if (!sub) return; var ep = sub.endpoint;
+      return sb.rpc('tuk_push_gone', { p_endpoint: ep }).then(function () { return sub.unsubscribe(); });
+    }).catch(function () {});
+  }
+  function pushBanner() {
+    var old = document.getElementById('tuk-push'); if (old) old.remove();
+    if (!PUSH_OK || S.mode !== 'on' || !S.role) return;
+    if (Notification.permission === 'granted') { subscribe().catch(function () {}); return; }
+    var later = 0; try { later = +localStorage.getItem('tuk:push:later') || 0; } catch (e) {}
+    if (Notification.permission !== 'default' || Date.now() - later < 3 * 86400000) return;
+    var b = el('div', 'position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:890;margin:0 auto;max-width:440px;box-sizing:border-box;background:#2B1E22;color:#FFFFFF;border-radius:18px;padding:14px;box-shadow:0 14px 34px -14px rgba(43,30,34,.7);font-family:' + FONT);
+    b.id = 'tuk-push';
+    b.appendChild(el('div', 'font:600 15px ' + FONT, 'Zapnout upozornění?'));
+    b.appendChild(el('div', 'font:400 13px/1.4 ' + FONT + ';color:#D9C6C9;margin-top:3px', 'Ať ti ťuk nebo vzkaz pípne, i když je Ťuk zavřený.'));
+    var row = el('div', 'display:flex;gap:8px;margin-top:11px');
+    var y = el('button', 'flex:1.4;height:46px;border:none;border-radius:14px;background:#BE4668;color:#FFFFFF;font:600 15px ' + FONT, 'Zapnout');
+    var n = el('button', 'flex:1;height:46px;border:none;border-radius:14px;background:rgba(255,255,255,.12);color:#FFFFFF;font:500 14px ' + FONT, 'Teď ne');
+    y.onclick = function () { y.disabled = true; y.textContent = 'Zapínám…'; S.pushEnable().then(function () { b.remove(); toast('Upozornění jsou zapnutá ♥'); }).catch(function () { b.remove(); toast(Notification.permission === 'denied' ? 'Upozornění jsou zakázaná v Nastavení telefonu.' : 'Upozornění se nepodařilo zapnout.'); }); };
+    n.onclick = function () { try { localStorage.setItem('tuk:push:later', String(Date.now())); } catch (e) {} b.remove(); };
+    row.appendChild(y); row.appendChild(n); b.appendChild(row); document.body.appendChild(b);
+  }
+
   function isDenied(e) { return e && (e.code === '42501' || /not_member/.test(e.message || '')); }
   function flush() {
     if (S._busy || !S._out.length || S.mode !== 'on') return;
@@ -78,6 +139,8 @@
     sb.rpc('tuk_apply', { ops: batch }).then(function (r) {
       if (r.error) throw r.error;
       S._out.splice(0, batch.length); saveOut(); S._fails = 0; S._busy = false;
+      var ids = batch.filter(function (op) { return op.t === 'event' && NOTIFY[op.kind]; }).map(function (op) { return op.id; });
+      if (ids.length) { try { sb.functions.invoke('tuk-push', { body: { action: 'notify', ids: ids } }).catch(function () {}); } catch (e2) {} }
       if (S._out.length) flush(); else pull();
     }).catch(function (e) {
       S._busy = false; S._fails++;
@@ -103,6 +166,7 @@
       if (!S.loaded) { S.loaded = true; changed = true; }
       S._fails = 0;
       if (changed) { saveCache(); route(); overlays(); emit(); }
+      if (!S._pushAsked && S.role) { S._pushAsked = true; setTimeout(pushBanner, 1200); }
     }).catch(function (e) {
       S._fails++;
       if (isDenied(e)) notMember();
@@ -123,6 +187,8 @@
     else if (e.kind === 'ps') t = n + ' ti ' + (fem ? 'připsala' : 'připsal') + ' P. S.: „' + e.txt + '“';
     else if (e.kind === 'menu') t = n + ' ' + (fem ? 'vybrala' : 'vybral') + ' večer: ' + e.txt;
     else if (e.kind === 'kupon') t = n + ' ' + (fem ? 'uplatnila' : 'uplatnil') + ' kupón: ' + e.txt;
+    else if (e.kind === 'kresba') t = n + ' ti něco ' + (fem ? 'nakreslila' : 'nakreslil') + ' ✏️';
+    else if (e.kind === 'ok') t = n + (e.data && e.data.of === 'kupon' ? ' splní kupón: ' : (fem ? ' potvrdila večer: ' : ' potvrdil večer: ')) + (e.txt || '');
     if (t) toast(t);
   }
   var toastT = 0;
@@ -145,7 +211,7 @@
     var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
     var h = location.hash.replace('#', '');
     if (S.role === 'miki') {
-      if (page === 'tuk.html' || page === 'kupony.html' || (page === 'index.html' && ['nakup', 'doma', 'den', 'nalada'].indexOf(h) < 0)) location.replace('tvuj.html');
+      if (page === 'tuk.html' || page === 'kupony.html' || (page === 'index.html' && ['nakup', 'doma', 'den', 'nalada', 'kreslo'].indexOf(h) < 0 && h.indexOf('kresba-') !== 0)) location.replace('tvuj.html');
     } else if (page === 'tvuj.html') location.replace('./');
   }
 
@@ -233,10 +299,18 @@
     var sh = el('div', 'width:100%;max-width:520px;box-sizing:border-box;background:#FBF5F0;border-radius:26px 26px 0 0;padding:20px 22px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px');
     sh.appendChild(el('div', 'font-family:Fraunces,Georgia,serif;font-size:20px;font-weight:600;color:#2B1E22', 'Jsi přihlášen' + (S.role === 'teri' ? 'á' : '') + ' jako ' + S.me()));
     sh.appendChild(el('div', 'font-size:13px;color:#6E595F;margin-bottom:6px', S._out.length ? 'Čeká na odeslání: ' + S._out.length : 'Všechno je uložené a sdílené.'));
+    var ps = S.pushState();
+    var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    sh.appendChild(el('div', 'font-size:13px;color:#6E595F;margin-bottom:6px', 'Upozornění: ' + (ps === 'granted' ? 'zapnutá' : ps === 'denied' ? 'zakázaná v Nastavení telefonu' : ps === 'default' ? 'vypnutá' : (isStandalone ? 'tohle zařízení je neumí' : 'fungují jen z ikony na ploše'))));
+    if (ps === 'default') {
+      var bp = el('button', 'height:50px;border:none;border-radius:16px;background:#BE4668;color:#FFFFFF;font:600 15px ' + FONT, 'Zapnout upozornění');
+      bp.onclick = function () { bg.remove(); S.pushEnable().then(function () { toast('Upozornění jsou zapnutá ♥'); var x = document.getElementById('tuk-push'); if (x) x.remove(); }).catch(function () { toast('Upozornění se nepodařilo zapnout.'); }); };
+      sh.appendChild(bp);
+    }
     var b1 = el('button', 'height:50px;border:none;border-radius:16px;background:#2B1E22;color:#FFFFFF;font:600 15px ' + FONT, 'Zavřít');
     var b2 = el('button', 'height:50px;border:1px solid #E6D6D0;border-radius:16px;background:#FFFFFF;color:#B03A3A;font:600 15px ' + FONT, 'Odhlásit se');
     b1.onclick = function () { bg.remove(); };
-    b2.onclick = function () { bg.remove(); sb.auth.signOut().catch(function () {}); };
+    b2.onclick = function () { bg.remove(); pushOff().then(function () { return sb.auth.signOut(); }).catch(function () {}); };
     bg.onclick = function (e) { if (e.target === bg) bg.remove(); };
     sh.appendChild(b1); sh.appendChild(b2); bg.appendChild(sh); document.body.appendChild(bg);
   };
@@ -250,7 +324,7 @@
     } catch (e) {}
   }
   function signedOut(msg) {
-    S.mode = 'out'; S.role = null; S.v = 0; S.loaded = false; S._out = [];
+    S.mode = 'out'; S.role = null; S.v = 0; S.loaded = false; S._out = []; S._pushAsked = false; var pb = document.getElementById('tuk-push'); if (pb) pb.remove();
     S.data = { events: [], lists: [], items: [], moods: [] };
     try { localStorage.removeItem(LSC); localStorage.removeItem(LSO); } catch (e) {}
     try { sb.removeAllChannels(); } catch (e) {}

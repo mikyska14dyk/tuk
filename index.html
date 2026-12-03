@@ -111,7 +111,7 @@ button{font-family:inherit;cursor:pointer}
           </sc-for>
         </button>
 
-        <button onClick="{{goKreslo}}" class="screenBtn" style="display:flex;align-items:center;gap:13px;background:#F7E4E9;border-radius:22px;padding:15px 18px;width:100%;text-align:left">
+        <button onClick="{{drawCardGo}}" class="screenBtn" style="display:flex;align-items:center;gap:13px;background:#F7E4E9;border-radius:22px;padding:15px 18px;width:100%;text-align:left">
           <span style="width:38px;height:38px;border-radius:19px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#BE4668" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.12 2.12 0 00-3-3L5 17v3z"></path></svg>
           </span>
@@ -351,6 +351,7 @@ button{font-family:inherit;cursor:pointer}
         <span style="font-size:12px;color:#857076">{{kresloPenNote}}</span>
       </div>
 
+      <sc-if value="{{kresloEdit}}" hint-placeholder-val="{{ true }}">
       <div style="display:flex;gap:6px;overflow-x:auto;padding:4px 22px 6px;flex-shrink:0">
         <sc-for list="{{kresloBrushes}}" as="b" hint-placeholder-count="9">
           <button onClick="{{b.pick}}" aria-label="{{b.label}}" aria-pressed="{{b.pressed}}" style="{{b.btn}}"><span aria-hidden="true" style="font-size:15px">{{b.icon}}</span><span>{{b.label}}</span></button>
@@ -388,6 +389,14 @@ button{font-family:inherit;cursor:pointer}
           <span class="narrowHide">Smazat</span>
         </button>
       </div>
+
+      </sc-if>
+      <sc-if value="{{kresloViewing}}" hint-placeholder-val="{{ false }}">
+        <div style="margin:4px 22px 10px;background:#FFFFFF;border-radius:16px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0">
+          <span style="flex-grow:1;min-width:0;font-size:14px;font-weight:500">{{kresloViewTitle}}</span>
+          <button onClick="{{kresloViewClose}}" style="min-height:40px;padding:0 14px;border:none;border-radius:12px;background:#F2E7E3;font-family:inherit;font-size:13px;font-weight:600;color:#2B1E22">Zavřít</button>
+        </div>
+      </sc-if>
 
       <div style="flex-grow:1;min-height:0;margin:0 22px;border-radius:24px;background:#FFFFFF;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:crosshair" onPointerDown="{{drawDown}}" onPointerMove="{{drawMove}}" onPointerUp="{{drawUp}}" onPointerCancel="{{drawUp}}">
         <sc-for list="{{stickerImgs}}" as="si" hint-placeholder-count="0">
@@ -926,7 +935,7 @@ button{font-family:inherit;cursor:pointer}
   }; }
   window.__dcStart = function(templateEl, Comp, props, key){
     tpl = templateEl; root = document.getElementById('app'); comp = new Comp(props);
-    const SK = 'tuk:' + key, SKIP = /^(stack|pendingPush|popping|dragging|dragDx|kolo|moodSheet|moodOpen|curPts|nakupDraft|nakupRenam|menuSent|menuDraft|choreDraft|denDraft|replayN|kresloToast|curBrush|curColor|curSize|stickerMenu|stickerSel|syncTick|tick|moodEditing|toast|tukAnim)/;
+    const SK = 'tuk:' + key, SKIP = /^(stack|pendingPush|popping|dragging|dragDx|kolo|moodSheet|moodOpen|curPts|nakupDraft|nakupRenam|menuSent|menuDraft|choreDraft|denDraft|replayN|kresloToast|curBrush|curColor|curSize|stickerMenu|stickerSel|syncTick|tick|moodEditing|toast|tukAnim|viewDraw)/;
     try { const saved = JSON.parse(localStorage.getItem(SK) || 'null'); if (saved) comp.state = Object.assign({}, comp.state, saved); } catch (e) {}
     let saveT = 0; window.__dcSave = function(){ clearTimeout(saveT); saveT = setTimeout(function(){ try { const o = {}; for (const k in comp.state) if (!SKIP.test(k)) o[k] = comp.state[k]; localStorage.setItem(SK, JSON.stringify(o)); } catch (e) {} }, 300); };
     ['click','input','keydown','pointerdown','pointermove','pointerup','pointercancel'].forEach(t => document.addEventListener(t, dispatch(t), t.startsWith('pointer') ? { passive: true } : false));
@@ -937,8 +946,8 @@ button{font-family:inherit;cursor:pointer}
 })();
 </script>
 <script>window.TUK_CFG={"url": "https://slsgiccunxolbmwnefgq.supabase.co", "key": "sb_publishable_ZdcIsiq8LBrPZuq8JhDURQ_Gm8McSCO"};</script>
-<script src="vendor.js?v=1796303510"></script>
-<script src="sync.js?v=1796303510"></script>
+<script src="vendor.js?v=1796305213"></script>
+<script src="sync.js?v=1796305213"></script>
 <script>
 
 class Component extends DCLogic {
@@ -1221,7 +1230,7 @@ class Component extends DCLogic {
   };
 
   drawDown = (e) => {
-    if (this._replayT) return;
+    if (this._replayT || (this.state && this.state.viewDraw)) return;
     if (e.target && e.target.closest && e.target.closest('[data-nodraw]')) return;
     const el = e.currentTarget;
     const selIdx = this.state && this.state.stickerSel;
@@ -1367,8 +1376,23 @@ class Component extends DCLogic {
     });
   };
 
+  openDraw = (id) => {
+    const sy = this._S(); if (!sy || !id) return;
+    this.setState({ viewDraw: { id, loading: true, strokes: [], kvb: { w: 346, h: 560 } }, stickerSel: null, stickerMenu: false, replayN: null });
+    sy.drawGet(id).then((d) => {
+      const data = d.data || {};
+      this.setState({ viewDraw: { id, who: d.who, at: d.at, strokes: data.strokes || [], kvb: data.kvb || { w: 346, h: 560 } } });
+      setTimeout(() => { if (this.state.viewDraw && this.state.viewDraw.id === id && !this._replayT) this.replayDraw(); }, 350);
+    }).catch(() => { this.setState({ viewDraw: null }); this._toast('Kresbu se nepodařilo načíst'); });
+  };
+
+  closeView = () => {
+    if (this._replayT) { clearInterval(this._replayT); this._replayT = null; }
+    this.setState({ viewDraw: null, replayN: null });
+  };
+
   replayDraw = () => {
-    const strokes = (this.state && this.state.strokes) || [];
+    const strokes = (this.state && this.state.viewDraw) ? this.state.viewDraw.strokes : ((this.state && this.state.strokes) || []);
     if (this._replayT) { clearInterval(this._replayT); this._replayT = null; this.setState({ replayN: null }); return; }
     const total = strokes.reduce((a, s) => a + ((s.type === 'stamp' || s.type === 'sticker') ? 1 : s.pts.length), 0);
     if (!total) return;
@@ -1383,9 +1407,26 @@ class Component extends DCLogic {
   };
 
   sendDraw = () => {
+    if (this.state && this.state.viewDraw) { this.closeView(); return; }
     const strokes = (this.state && this.state.strokes) || [];
     if (!strokes.length) { this._toast('Nejdřív něco nakresli'); return; }
-    if (this._S()) { this._toast('Kresba je uložená u tebe. Posílání Mikimu přidáme v dalším kroku.'); return; }
+    const sy = this._S();
+    if (sy) {
+      if (this._sending) return;
+      const r1 = (v) => Math.round(v * 10) / 10;
+      const out = strokes.map((st) => st.type === 'stroke' ? { type: 'stroke', brush: st.brush, color: st.color, size: st.size, pts: st.pts.map((q) => ({ x: r1(q.x), y: r1(q.y), p: Math.round(q.p * 100) / 100 })) }
+        : st.type === 'sticker' ? { type: 'sticker', src: st.src, x: r1(st.x), y: r1(st.y), w: r1(st.w), h: r1(st.h) } : { type: 'stamp', x: r1(st.x), y: r1(st.y), color: st.color, size: st.size });
+      const payload = { kvb: this.state.kvb || { w: 346, h: 560 }, strokes: out };
+      const to = sy.role === 'miki' ? 'Teri' : 'Mikimu';
+      if (JSON.stringify(payload).length > 1800000) { this._toast('Kresba je moc velká. Zkus ubrat samolepky.'); return; }
+      const id = sy.uuid();
+      this._sending = true; this._toast('Posílám…');
+      sy.drawPut(id, payload).then(() => {
+        this._sending = false; sy.ev('kresba', null, null, id);
+        this.setState({ drawSent: true }); this._toast('Posláno ' + to + ' ♥');
+      }).catch(() => { this._sending = false; this._toast('Nepodařilo se odeslat. Zkus to znovu.'); });
+      return;
+    }
     const d = new Date();
     this.setState({ drawSent: true, drawSentAt: d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0') });
     this._toast('Posláno Mikimu ♥');
@@ -1499,8 +1540,11 @@ class Component extends DCLogic {
     if (!this._hashInit && typeof location !== 'undefined') {
       this._hashInit = true;
       const _h = (location.hash || '').replace('#', '');
-      const _map = { nakup: 'nakup', doma: 'domaScr', den: 'den', nalada: 'nalada' };
+      const _map = { nakup: 'nakup', doma: 'domaScr', den: 'den', nalada: 'nalada', kreslo: 'kreslo' };
       if (_map[_h]) { this._deep = true; this.state = Object.assign({}, this.state, { stack: [_map[_h]] }); }
+      else if (_h.indexOf('kresba-') === 0) { this._deep = true; this._viewId = _h.slice(7); this.state = Object.assign({}, this.state, { stack: ['kreslo'] }); }
+    }
+    if (this._viewId && SY) { const _vid = this._viewId; this._viewId = null; setTimeout(() => this.openDraw(_vid), 0);
     }
     const stack = (this.state && this.state.stack) || ['dnes'];
     const dragging = !!(this.state && this.state.dragging);
@@ -1793,7 +1837,8 @@ class Component extends DCLogic {
       };
     });
 
-    const allStrokes = kst.strokes || [];
+    const viewing = kst.viewDraw || null;
+    const allStrokes = viewing ? viewing.strokes : (kst.strokes || []);
     const redoStack = kst.redoStack || [];
     const curPts = kst.curPts;
     const replayN = kst.replayN;
@@ -1812,7 +1857,7 @@ class Component extends DCLogic {
         strokeLayers = strokeLayers.concat(this.layersFor({ type: 'stroke', brush: kst.curBrush, color: kst.curColor, size: kst.curSize || 'M', pts: curPts }));
       }
     }
-    const kvb = kst.kvb || { w: 346, h: 560 };
+    const kvb = viewing ? viewing.kvb : (kst.kvb || { w: 346, h: 560 });
     const hasUndo = allStrokes.length > 0;
     const hasRedo = redoStack.length > 0;
     const btnBase = 'width:40px;height:40px;border-radius:12px;border:none;background:#FFFFFF;display:flex;align-items:center;justify-content:center;';
@@ -1820,7 +1865,7 @@ class Component extends DCLogic {
     this._bindPaste();
     let _visCount = Infinity;
     if (replaying) { _visCount = 0; let left = replayN; for (const st of allStrokes) { const c = (st.type === 'stamp' || st.type === 'sticker') ? 1 : st.pts.length; if (left <= 0) break; left -= c; _visCount++; } }
-    const stickerSel = (kst.stickerSel !== null && kst.stickerSel !== undefined && allStrokes[kst.stickerSel] && allStrokes[kst.stickerSel].type === 'sticker') ? kst.stickerSel : null;
+    const stickerSel = (!viewing && kst.stickerSel !== null && kst.stickerSel !== undefined && allStrokes[kst.stickerSel] && allStrokes[kst.stickerSel].type === 'sticker') ? kst.stickerSel : null;
     const stickerImgs = [];
     allStrokes.forEach((st, i) => {
       if (st.type !== 'sticker' || i >= _visCount) return;
@@ -1998,6 +2043,8 @@ class Component extends DCLogic {
         else if (e.kind === 'doma') { kind = 'doma'; const by = (e.data && e.data.by) || who; w = by === 'Spolu' ? 'oba' : by; text = by + ': ' + (e.txt || '').toLowerCase() + ' hotovo'; }
         else if (e.kind === 'menu') { kind = 'vecer'; text = 'Večer: ' + (e.txt || ''); }
         else if (e.kind === 'kupon') { kind = 'kresba'; text = who + (fem ? ' uplatnila' : ' uplatnil') + ' kupón: ' + (e.txt || ''); }
+        else if (e.kind === 'kresba') { kind = 'kresba'; text = who + (fem ? ' nakreslila ' : ' nakreslil ') + (e.who === 'miki' ? 'Teri' : 'Mikimu') + ' obrázek'; }
+        else if (e.kind === 'ok') { kind = 'doma'; text = who + ((e.data && e.data.of === 'kupon') ? ' splní kupón: ' : (fem ? ' potvrdila večer: ' : ' potvrdil večer: ')) + (e.txt || ''); }
         rows.push({ ts, t, kind, who: w, text });
       });
       SY.data.moods.filter((m) => m.day === key).forEach((m) => {
@@ -2120,6 +2167,7 @@ class Component extends DCLogic {
     const psTextV = SY ? myPs.map((e) => e.txt).join(' ') : (st1.psText || '');
     const psTimeV = SY ? (myPs.length ? SY.hm(myPs[myPs.length - 1].at) : '') : (st1.psTime || '');
     const todayMenu = SY ? (SY.data.events.filter((e) => e.kind === 'menu' && SY.dayOf(e.at) === _tday).slice(-1)[0] || null) : null;
+    const lastDraw = SY ? (SY.data.events.filter((e) => e.kind === 'kresba' && e.who !== SY.role && (Date.now() - new Date(e.at)) < 3 * 86400000).slice(-1)[0] || null) : null;
     const psSendFn = () => {
       const t = psDraft.trim(); if (!t) return;
       if (SY) { SY.ev('ps', t, vz ? { to: vz.id } : null); this.setState({ psDraft: '', psEditing: false }); return; }
@@ -2136,11 +2184,12 @@ class Component extends DCLogic {
       vzkazText: SY ? (vz ? vz.txt : 'Dnes ti Miki ještě nenapsal.') : 'Dneska to bude dlouhý den, ale večer jsem celý tvůj. Drž se, zlato.',
       vzkazMeta: SY ? (vz ? 'doručeno v ' + SY.hm(vz.at) : 'až napíše, objeví se to tady') : 'doručeno v 7:00',
       vzkazHead: SY ? (vz ? 'Od Mikiho · ' + SY.hm(vz.at) : 'Od Mikiho') : 'Od Mikiho · 7:00',
-      planLabel: SY ? 'Dnešní večer' : 'Miki potvrdil',
+      planLabel: SY ? ((todayMenu && SY.data.events.some((e) => e.kind === 'ok' && e.data && e.data.to === todayMenu.id)) ? 'Miki potvrdil ✓' : 'Dnešní večer') : 'Miki potvrdil',
       planTitle: SY ? (todayMenu ? todayMenu.txt : 'Ještě nemáte plán') : 'Film: Romantika',
       planSub: SY ? (todayMenu ? (todayMenu.who === 'teri' ? 'vybrala Teri v ' : 'vybral Miki v ') + SY.hm(todayMenu.at) : 'vyber v Menu nebo zatoč kolem') : 'dnes večer · doma, s vínem',
-      drawCardTitle: SY ? 'Nakresli Mikimu něco' : 'Nakreslil ti něco',
-      drawCardSub: SY ? 'prstem nebo tužkou' : 'před 20 minutami · nepřehráno',
+      drawCardTitle: SY ? (lastDraw ? 'Miki ti něco nakreslil' : 'Nakresli Mikimu něco') : 'Nakreslil ti něco',
+      drawCardSub: SY ? (lastDraw ? (SY.dayOf(lastDraw.at) === _tday ? 'dnes v ' + SY.hm(lastDraw.at) : 'nedávno') + ' · ťukni a přehraj' : 'prstem nebo tužkou') : 'před 20 minutami · nepřehráno',
+      drawCardGo: () => { this.push('kreslo'); if (SY && lastDraw) this.openDraw(lastDraw.id); },
       psDraft, psDraftChange: (e) => this.setState({ psDraft: e.target.value }),
       psQuick: ['Díky, lásko ♥', 'Ty taky, zlato', 'Večer se těším', 'Pusu'].map((label) => ({ label, use: () => this.setState({ psDraft: psDraft ? psDraft + ' ' + label : label }) })),
       psSend: psSendFn, psEdit: () => this.setState({ psEditing: true }),
@@ -2221,9 +2270,11 @@ class Component extends DCLogic {
       replayDraw: this.replayDraw, sendDraw: this.sendDraw,
       replayLabel: replaying ? 'Zastavit' : 'Přehrát',
       replayBtnStyle: 'flex:1;min-height:48px;background:#FFFFFF;border:1px solid #EFE2DC;border-radius:15px;font-family:inherit;font-size:14px;font-weight:500;color:#6E595F;display:flex;align-items:center;justify-content:center;gap:7px;opacity:' + (hasUndo ? '1' : '.5'),
-      sendDrawLabel: drawSent ? 'Posláno Mikimu' : 'Poslat Mikimu',
+      sendDrawLabel: viewing ? 'Nakreslit odpověď' : (drawSent ? 'Posláno ' + NM.otherDat : 'Poslat ' + NM.otherDat),
+      kresloEdit: !viewing, kresloViewing: !!viewing, kresloViewClose: this.closeView,
+      kresloViewTitle: viewing ? (viewing.loading ? 'Načítám kresbu…' : 'Kresba od ' + (viewing.who === 'miki' ? 'Mikiho' : 'Teri') + (viewing.at && SY ? ' · ' + SY.hm(viewing.at) : '')) : '',
       sendDrawBtnStyle: 'flex:1.4;min-height:48px;border:none;border-radius:15px;font-family:inherit;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:7px;background:' + (drawSent ? '#EAF3DE' : '#BE4668') + ';color:' + (drawSent ? '#3F7559' : '#FFFFFF'),
-      strokeLayers, showHint: !allStrokes.length && !(curPts && curPts.length) && !replaying,
+      strokeLayers, showHint: !viewing && !allStrokes.length && !(curPts && curPts.length) && !replaying,
       undoStroke: this.undoStroke, redoStroke: this.redoStroke, resetDraw: this.resetDraw,
       undoBtnStyle: btnBase + (hasUndo ? 'opacity:1' : 'opacity:.4'),
       redoBtnStyle: btnBase + (hasRedo ? 'opacity:1' : 'opacity:.4'),

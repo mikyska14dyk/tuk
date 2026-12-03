@@ -81,7 +81,18 @@ body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:anti
                 <span style="display:block;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:15px;margin-top:2px">„{{f.quote}}“</span>
               </sc-if>
             </span>
-            <span style="font-size:12px;color:#6B7080;flex-shrink:0">{{f.time}}</span>
+            <span style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0">
+              <span style="font-size:12px;color:#6B7080">{{f.time}}</span>
+              <sc-if value="{{f.act}}" hint-placeholder-val="{{ false }}">
+                <button onClick="{{f.act}}" style="min-height:38px;padding:0 13px;border:none;border-radius:12px;background:#4E8A6B;color:#FFFFFF;font-family:inherit;font-size:13px;font-weight:600">{{f.actLabel}}</button>
+              </sc-if>
+              <sc-if value="{{f.href}}" hint-placeholder-val="{{ false }}">
+                <a href="{{f.href}}" style="min-height:38px;padding:0 13px;border-radius:12px;background:#3D4A6B;color:#FFFFFF;font-size:13px;font-weight:600;text-decoration:none;display:flex;align-items:center">Přehrát</a>
+              </sc-if>
+              <sc-if value="{{f.done}}" hint-placeholder-val="{{ false }}">
+                <span style="font-size:12px;font-weight:600;color:#3F7559">{{f.done}}</span>
+              </sc-if>
+            </span>
           </div>
         </sc-for>
         <sc-if value="{{feedEmpty}}" hint-placeholder-val="{{ false }}">
@@ -178,7 +189,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:anti
   }; }
   window.__dcStart = function(templateEl, Comp, props, key){
     tpl = templateEl; root = document.getElementById('app'); comp = new Comp(props);
-    const SK = 'tuk:' + key, SKIP = /^(stack|pendingPush|popping|dragging|dragDx|kolo|moodSheet|moodOpen|curPts|nakupDraft|nakupRenam|menuSent|menuDraft|choreDraft|denDraft|replayN|kresloToast|curBrush|curColor|curSize|stickerMenu|stickerSel|syncTick|tick|moodEditing|toast|tukAnim)/;
+    const SK = 'tuk:' + key, SKIP = /^(stack|pendingPush|popping|dragging|dragDx|kolo|moodSheet|moodOpen|curPts|nakupDraft|nakupRenam|menuSent|menuDraft|choreDraft|denDraft|replayN|kresloToast|curBrush|curColor|curSize|stickerMenu|stickerSel|syncTick|tick|moodEditing|toast|tukAnim|viewDraw)/;
     try { const saved = JSON.parse(localStorage.getItem(SK) || 'null'); if (saved) comp.state = Object.assign({}, comp.state, saved); } catch (e) {}
     let saveT = 0; window.__dcSave = function(){ clearTimeout(saveT); saveT = setTimeout(function(){ try { const o = {}; for (const k in comp.state) if (!SKIP.test(k)) o[k] = comp.state[k]; localStorage.setItem(SK, JSON.stringify(o)); } catch (e) {} }, 300); };
     ['click','input','keydown','pointerdown','pointermove','pointerup','pointercancel'].forEach(t => document.addEventListener(t, dispatch(t), t.startsWith('pointer') ? { passive: true } : false));
@@ -189,8 +200,8 @@ body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:anti
 })();
 </script>
 <script>window.TUK_CFG={"url": "https://slsgiccunxolbmwnefgq.supabase.co", "key": "sb_publishable_ZdcIsiq8LBrPZuq8JhDURQ_Gm8McSCO"};</script>
-<script src="vendor.js?v=1796303510"></script>
-<script src="sync.js?v=1796303510"></script>
+<script src="vendor.js?v=1796305213"></script>
+<script src="sync.js?v=1796305213"></script>
 <script>
 
 class Component extends DCLogic {
@@ -233,15 +244,20 @@ class Component extends DCLogic {
     const dotFill = !hm ? '#E4DDD6' : hm.mood < 34 ? '#B9C6DD' : hm.mood < 67 ? '#F2D9C8' : '#F5B7A3';
 
     // co poslala
-    const ICON = { tuk: '❤️', ps: '💌', menu: '🍽️', kupon: '🎟️', note: '📝', doma: '🧺' };
+    const ICON = { tuk: '❤️', ps: '💌', menu: '🍽️', kupon: '🎟️', note: '📝', doma: '🧺', kresba: '🎨' };
+    const okFor = (id) => evs.some((x) => x.kind === 'ok' && x.data && x.data.to === id);
     const feed = SY
       ? evs.filter((e) => e.who === 'teri' && ICON[e.kind]).slice(-8).reverse().map((e) => ({
           icon: ICON[e.kind], time: when(e.at),
-          title: e.kind === 'tuk' ? 'Myslí na tebe' : e.kind === 'ps' ? 'P. S. k tvému vzkazu' : e.kind === 'menu' ? 'Vybrala večer: ' + (e.txt || '') : e.kind === 'kupon' ? 'Uplatnila kupón: ' + (e.txt || '') : e.kind === 'doma' ? 'Hotovo doma: ' + (e.txt || '') : 'Poznámka do dne',
+          act: ((e.kind === 'menu' || e.kind === 'kupon') && !okFor(e.id)) ? (() => { SY.ev('ok', e.txt || '', { to: e.id, of: e.kind }); say(e.kind === 'kupon' ? 'Teri ví, že kupón splníš ♥' : 'Potvrzeno, Teri to vidí ♥'); }) : null,
+          actLabel: e.kind === 'kupon' ? 'Splním' : 'Potvrdit',
+          done: ((e.kind === 'menu' || e.kind === 'kupon') && okFor(e.id)) ? 'potvrzeno ✓' : '',
+          href: e.kind === 'kresba' ? 'index.html#kresba-' + e.id : '',
+          title: e.kind === 'kresba' ? 'Nakreslila ti něco' : e.kind === 'tuk' ? 'Myslí na tebe' : e.kind === 'ps' ? 'P. S. k tvému vzkazu' : e.kind === 'menu' ? 'Vybrala večer: ' + (e.txt || '') : e.kind === 'kupon' ? 'Uplatnila kupón: ' + (e.txt || '') : e.kind === 'doma' ? 'Hotovo doma: ' + (e.txt || '') : 'Poznámka do dne',
           quote: (e.kind === 'tuk' || e.kind === 'ps' || e.kind === 'note') ? (e.txt || '') : ''
         }))
       : [
-          { icon: '❤️', title: 'Myslí na tebe', quote: 'těším se domů', time: '13:20' },
+          { icon: '❤️', title: 'Myslí na tebe', quote: 'těším se domů', time: '13:20', act: null, href: '', done: '' },
           { icon: '💌', title: 'P. S. k tvému vzkazu', quote: 'Díky, lásko ♥ Večer se těším.', time: '7:42' },
           { icon: '🍽️', title: 'Vybrala večer: Romantika + Baliwok', quote: '', time: 'včera 18:05' },
           { icon: '🎟️', title: 'Uplatnila kupón: Masáž', quote: '', time: 'včera 9:10' }
@@ -254,6 +270,7 @@ class Component extends DCLogic {
       { href: 'index.html#nakup', icon: '🛒', title: 'Nákup', sub: openShop ? openShop + ' ' + pl(openShop, 'věc', 'věci', 'věcí') + ' ke koupi' : 'nic nechybí' },
       { href: 'index.html#doma', icon: '🧺', title: 'Doma je potřeba', sub: openHome ? openHome + ' ' + pl(openHome, 'věc', 'věci', 'věcí') : 'všechno hotovo' },
       { href: 'index.html#den', icon: '🗓️', title: 'Náš den', sub: 'co se dnes dělo' },
+      { href: 'index.html#kreslo', icon: '✏️', title: 'Nakreslit Teri', sub: 'prstem nebo tužkou' },
       { href: 'index.html#nalada', icon: '🙂', title: 'Nálady', sub: myMood ? 'tvoje: ' + word(myMood.mood) : 'nastav i tu svoji' }
     ];
     return {

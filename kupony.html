@@ -120,7 +120,7 @@ button{font-family:inherit;cursor:pointer}
   }; }
   window.__dcStart = function(templateEl, Comp, props, key){
     tpl = templateEl; root = document.getElementById('app'); comp = new Comp(props);
-    const SK = 'tuk:' + key, SKIP = /^(stack|pendingPush|popping|dragging|dragDx|kolo|moodSheet|moodOpen|curPts|nakupDraft|nakupRenam|menuSent|menuDraft|choreDraft|denDraft|replayN|kresloToast|curBrush|curColor|curSize|stickerMenu|stickerSel|syncTick|tick|moodEditing|toast|tukAnim)/;
+    const SK = 'tuk:' + key, SKIP = /^(stack|pendingPush|popping|dragging|dragDx|kolo|moodSheet|moodOpen|curPts|nakupDraft|nakupRenam|menuSent|menuDraft|choreDraft|denDraft|replayN|kresloToast|curBrush|curColor|curSize|stickerMenu|stickerSel|syncTick|tick|moodEditing|toast|tukAnim|viewDraw)/;
     try { const saved = JSON.parse(localStorage.getItem(SK) || 'null'); if (saved) comp.state = Object.assign({}, comp.state, saved); } catch (e) {}
     let saveT = 0; window.__dcSave = function(){ clearTimeout(saveT); saveT = setTimeout(function(){ try { const o = {}; for (const k in comp.state) if (!SKIP.test(k)) o[k] = comp.state[k]; localStorage.setItem(SK, JSON.stringify(o)); } catch (e) {} }, 300); };
     ['click','input','keydown','pointerdown','pointermove','pointerup','pointercancel'].forEach(t => document.addEventListener(t, dispatch(t), t.startsWith('pointer') ? { passive: true } : false));
@@ -131,12 +131,13 @@ button{font-family:inherit;cursor:pointer}
 })();
 </script>
 <script>window.TUK_CFG={"url": "https://slsgiccunxolbmwnefgq.supabase.co", "key": "sb_publishable_ZdcIsiq8LBrPZuq8JhDURQ_Gm8McSCO"};</script>
-<script src="vendor.js?v=1796303510"></script>
-<script src="sync.js?v=1796303510"></script>
+<script src="vendor.js?v=1796305213"></script>
+<script src="sync.js?v=1796305213"></script>
 <script>
 
 class Component extends DCLogic {
   renderVals() {
+    const SYk = (() => { const s = (typeof window !== 'undefined') ? window.TukSync : null; if (!s) return null; if (!this._subd) { this._subd = true; s.on(() => this.setState({ tick: (((this.state && this.state.tick) || 0) + 1) % 1000000 })); } return (s.mode === 'on' && s.role) ? s : null; })();
     const base = [
       { id: 'masaz', emoji: '💆', title: 'Masáž', sub: 'kdykoli si řekneš' },
       { id: 'mackani', emoji: '🤗', title: 'Mačkání', sub: 'dlouhé a pořádné' },
@@ -149,13 +150,15 @@ class Component extends DCLogic {
     const used = (this.state && this.state.used) || {};
     const toastText = this.state && this.state.toastText;
     const coupons = base.map((c) => {
-      const isUsed = !!used[c.id];
+      const kev = SYk ? SYk.data.events.filter((e) => e.kind === 'kupon' && e.txt === c.title).slice(-1)[0] : null;
+      const isUsed = SYk ? !!kev : !!used[c.id];
+      const isOk = !!(kev && SYk.data.events.some((e) => e.kind === 'ok' && e.data && e.data.to === kev.id));
       return {
         emoji: c.emoji,
         title: c.title,
-        sub: isUsed ? 'uplatněno · čeká na Mikiho' : c.sub,
+        sub: isOk ? 'Miki potvrdil, splní ✓' : (isUsed ? 'uplatněno · čeká na Mikiho' : c.sub),
         wrap: 'display:flex;align-items:center;gap:13px;background:#FFFFFF;border-radius:20px;padding:12px 14px 12px 12px;opacity:' + (isUsed ? '.55' : '1'),
-        btnLabel: isUsed ? 'Hotovo' : 'Uplatnit',
+        btnLabel: isOk ? 'Potvrzeno' : (isUsed ? 'Čeká' : 'Uplatnit'),
         btn: 'flex-shrink:0;border:none;border-radius:12px;padding:9px 14px;font-size:12px;font-weight:500;background:' + (isUsed ? '#F0E4DF' : '#BE4668') + ';color:' + (isUsed ? '#A79498' : '#FFFFFF'),
         use: () => {
           if (isUsed) return;
