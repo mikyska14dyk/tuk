@@ -120,7 +120,7 @@ button{font-family:inherit;cursor:pointer}
   }; }
   window.__dcStart = function(templateEl, Comp, props, key){
     tpl = templateEl; root = document.getElementById('app'); comp = new Comp(props);
-    const SK = 'tuk:' + key, SKIP = /^(stack|pendingPush|popping|dragging|dragDx|kolo|moodSheet|moodOpen|curPts|nakupDraft|nakupRenam|menuSent|menuDraft|choreDraft|denDraft|replayN|kresloToast|curBrush|curColor|curSize|stickerMenu|stickerSel)/;
+    const SK = 'tuk:' + key, SKIP = /^(stack|pendingPush|popping|dragging|dragDx|kolo|moodSheet|moodOpen|curPts|nakupDraft|nakupRenam|menuSent|menuDraft|choreDraft|denDraft|replayN|kresloToast|curBrush|curColor|curSize|stickerMenu|stickerSel|syncTick|tick|moodEditing|toast|tukAnim)/;
     try { const saved = JSON.parse(localStorage.getItem(SK) || 'null'); if (saved) comp.state = Object.assign({}, comp.state, saved); } catch (e) {}
     let saveT = 0; window.__dcSave = function(){ clearTimeout(saveT); saveT = setTimeout(function(){ try { const o = {}; for (const k in comp.state) if (!SKIP.test(k)) o[k] = comp.state[k]; localStorage.setItem(SK, JSON.stringify(o)); } catch (e) {} }, 300); };
     ['click','input','keydown','pointerdown','pointermove','pointerup','pointercancel'].forEach(t => document.addEventListener(t, dispatch(t), t.startsWith('pointer') ? { passive: true } : false));
@@ -130,6 +130,9 @@ button{font-family:inherit;cursor:pointer}
   };
 })();
 </script>
+<script>window.TUK_CFG={"url": "https://slsgiccunxolbmwnefgq.supabase.co", "key": "sb_publishable_ZdcIsiq8LBrPZuq8JhDURQ_Gm8McSCO"};</script>
+<script src="vendor.js?v=1796303051"></script>
+<script src="sync.js?v=1796303051"></script>
 <script>
 
 class Component extends DCLogic {
@@ -156,7 +159,9 @@ class Component extends DCLogic {
         btn: 'flex-shrink:0;border:none;border-radius:12px;padding:9px 14px;font-size:12px;font-weight:500;background:' + (isUsed ? '#F0E4DF' : '#BE4668') + ';color:' + (isUsed ? '#A79498' : '#FFFFFF'),
         use: () => {
           if (isUsed) return;
-          this.setState({ used: { ...used, [c.id]: true }, toastText: 'Uplatnila: ' + c.title + ' · Mikimu přišla notifikace' });
+          const SY = (typeof window !== 'undefined' && window.TukSync && window.TukSync.mode === 'on' && window.TukSync.role) ? window.TukSync : null;
+          if (SY) SY.ev('kupon', c.title);
+          this.setState({ used: { ...used, [c.id]: true }, toastText: SY ? 'Uplatněno: ' + c.title + ' · Miki to uvidí' : 'Uplatnila: ' + c.title + ' · Mikimu přišla notifikace' });
           setTimeout(() => this.setState({ toastText: null }), 2600);
         }
       };

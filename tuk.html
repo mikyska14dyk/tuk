@@ -62,6 +62,9 @@ button{font-family:inherit;cursor:pointer}
             <span style="font-size:12px;color:#A79498;flex-shrink:0">{{l.time}}</span>
           </div>
         </sc-for>
+        <sc-if value="{{logEmpty}}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:13px;color:#857076;padding:6px 2px">Zatím žádné ťuky. První je na tobě.</div>
+        </sc-if>
       </div>
     </div>
   </div>
@@ -136,7 +139,7 @@ button{font-family:inherit;cursor:pointer}
   }; }
   window.__dcStart = function(templateEl, Comp, props, key){
     tpl = templateEl; root = document.getElementById('app'); comp = new Comp(props);
-    const SK = 'tuk:' + key, SKIP = /^(stack|pendingPush|popping|dragging|dragDx|kolo|moodSheet|moodOpen|curPts|nakupDraft|nakupRenam|menuSent|menuDraft|choreDraft|denDraft|replayN|kresloToast|curBrush|curColor|curSize|stickerMenu|stickerSel)/;
+    const SK = 'tuk:' + key, SKIP = /^(stack|pendingPush|popping|dragging|dragDx|kolo|moodSheet|moodOpen|curPts|nakupDraft|nakupRenam|menuSent|menuDraft|choreDraft|denDraft|replayN|kresloToast|curBrush|curColor|curSize|stickerMenu|stickerSel|syncTick|tick|moodEditing|toast|tukAnim)/;
     try { const saved = JSON.parse(localStorage.getItem(SK) || 'null'); if (saved) comp.state = Object.assign({}, comp.state, saved); } catch (e) {}
     let saveT = 0; window.__dcSave = function(){ clearTimeout(saveT); saveT = setTimeout(function(){ try { const o = {}; for (const k in comp.state) if (!SKIP.test(k)) o[k] = comp.state[k]; localStorage.setItem(SK, JSON.stringify(o)); } catch (e) {} }, 300); };
     ['click','input','keydown','pointerdown','pointermove','pointerup','pointercancel'].forEach(t => document.addEventListener(t, dispatch(t), t.startsWith('pointer') ? { passive: true } : false));
@@ -146,11 +149,15 @@ button{font-family:inherit;cursor:pointer}
   };
 })();
 </script>
+<script>window.TUK_CFG={"url": "https://slsgiccunxolbmwnefgq.supabase.co", "key": "sb_publishable_ZdcIsiq8LBrPZuq8JhDURQ_Gm8McSCO"};</script>
+<script src="vendor.js?v=1796303051"></script>
+<script src="sync.js?v=1796303051"></script>
 <script>
 
 class Component extends DCLogic {
   renderVals() {
     const st = this.state || {};
+    const SY = (() => { const s = (typeof window !== 'undefined') ? window.TukSync : null; if (!s) return null; if (!this._subd) { this._subd = true; s.on(() => this.setState({ tick: (((this.state && this.state.tick) || 0) + 1) % 1000000 })); } return (s.mode === 'on' && s.role) ? s : null; })();
     const anim = !!st.anim;
     const draft = st.draft || '';
     const mine = st.myTuks || [];
@@ -158,7 +165,8 @@ class Component extends DCLogic {
       const d = new Date();
       const t = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
       const msg = draft.trim();
-      this.setState({ myTuks: [{ time: t, msg }].concat(mine).slice(0, 30), draft: '', anim: true, toast: msg ? 'Ťuk i se vzkazem doletěl k Mikimu ♥' : 'Ťuk doletěl k Mikimu ♥' });
+      if (SY) SY.ev('tuk', msg);
+      this.setState({ myTuks: SY ? mine : [{ time: t, msg }].concat(mine).slice(0, 30), draft: '', anim: true, toast: msg ? 'Ťuk i se vzkazem doletěl k Mikimu ♥' : 'Ťuk doletěl k Mikimu ♥' });
       clearTimeout(this._t1); clearTimeout(this._t2);
       this._t1 = setTimeout(() => this.setState({ anim: false }), 500);
       this._t2 = setTimeout(() => this.setState({ toast: null }), 2600);
@@ -176,11 +184,16 @@ class Component extends DCLogic {
       { who: 'Miki ti ťukl', time: 'dnes 9:40', msg: 'drž se na přednášce', emoji: '💗', fromHim: true },
       { who: 'Miki ti ťukl', time: 'včera 22:14', msg: '', emoji: '💗', fromHim: true }
     ];
-    const log = mine.map((m) => ({ who: 'Ťukla jsi Mikimu', time: 'dnes ' + m.time, msg: m.msg, emoji: '💌', fromHim: false })).concat(sample).map((l) => ({
+    const _when = (iso) => { const d = new Date(iso), n = new Date(); const d0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()); const hm = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); const diff = Math.floor((d0 - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000); return diff <= 0 ? 'dnes ' + hm : diff === 1 ? 'včera ' + hm : d.getDate() + '. ' + (d.getMonth() + 1) + '. ' + hm; };
+    const raw = SY
+      ? SY.data.events.filter((e) => e.kind === 'tuk').slice(-20).reverse().map((e) => ({ who: e.who === SY.role ? 'Ťukla jsi Mikimu' : 'Miki ti ťukl', time: _when(e.at), msg: e.txt || '', emoji: e.who === SY.role ? '💌' : '💗', fromHim: e.who !== SY.role }))
+      : mine.map((m) => ({ who: 'Ťukla jsi Mikimu', time: 'dnes ' + m.time, msg: m.msg, emoji: '💌', fromHim: false })).concat(sample);
+    const log = raw.map((l) => ({
       who: l.who, time: l.time, msg: l.msg || '', emoji: l.emoji,
       box: 'display:flex;align-items:flex-start;gap:10px;border-radius:15px;padding:11px 14px;background:' + (l.fromHim ? '#FFFFFF' : '#F7E4E9'),
       dot: 'width:28px;height:28px;border-radius:14px;background:' + (l.fromHim ? '#F7E4E9' : '#FFFFFF') + ';display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0'
     }));
+    const logEmpty = !log.length;
     return {
       hint: 'Ťukni, když na Mikiho myslíš. Přijde mu upozornění.',
       toast: st.toast || null,
@@ -189,7 +202,7 @@ class Component extends DCLogic {
       send, quick, draft,
       draftChange: (e) => this.setState({ draft: e.target.value }),
       draftKey: (e) => { if (e.key === 'Enter') send(); },
-      log
+      log, logEmpty
     };
   }
 }

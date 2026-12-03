@@ -42,7 +42,7 @@ button{font-family:inherit;cursor:pointer}
           <div style="font-family:Fraunces,Georgia,serif;font-size:27px;font-weight:600;color:#BE4668;line-height:1">Ťuk</div>
           <div style="font-size:13px;color:#857076;margin-top:5px">{{todayLabel}}</div>
         </div>
-        <div style="width:40px;height:40px;border-radius:20px;background:#F7E4E9;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#8F2F4C">T</div>
+        <button onClick="{{accountMenu}}" aria-label="Účet" style="width:44px;height:44px;border-radius:22px;border:none;background:#F7E4E9;display:flex;align-items:center;justify-content:center;font-family:inherit;font-size:14px;font-weight:600;color:#8F2F4C">{{avatarLetter}}</button>
       </div>
 
       <div style="flex-grow:1;overflow:hidden;padding:0 22px;display:flex;flex-direction:column;gap:14px">
@@ -50,10 +50,10 @@ button{font-family:inherit;cursor:pointer}
         <button onClick="{{goVzkaz}}" class="screenBtn" style="display:block;width:100%;text-align:left;border:none;background:#FFFFFF;border-radius:22px;padding:20px;font-family:inherit;color:#2B1E22">
           <div style="display:flex;align-items:center;gap:7px;margin-bottom:11px">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C8794C" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"></path></svg>
-            <span style="font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#C8794C">Ráno od Mikiho</span>
+            <span style="font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#C8794C">{{vzkazLabel}}</span>
           </div>
-          <p style="font-family:Fraunces,Georgia,serif;font-size:20px;line-height:1.45;margin:0;color:#2B1E22">Dneska to bude dlouhý den, ale večer jsem celý tvůj. Drž se, zlato.</p>
-          <div style="font-size:12px;color:#A79498;margin-top:13px">doručeno v 7:00</div>
+          <p style="font-family:Fraunces,Georgia,serif;font-size:20px;line-height:1.45;margin:0;color:#2B1E22">{{vzkazText}}</p>
+          <div style="font-size:12px;color:#A79498;margin-top:13px">{{vzkazMeta}}</div>
         </button>
 
         <button onClick="{{moodOpen}}" class="screenBtn" style="display:flex;align-items:center;gap:14px;width:100%;background:#FFFFFF;border-radius:22px;padding:13px 16px 13px 13px;border:1px solid #EFE2DC">
@@ -76,9 +76,9 @@ button{font-family:inherit;cursor:pointer}
         <button onClick="{{goMenu}}" class="screenBtn" style="display:block;width:100%;text-align:left;background:#FFFFFF;border-radius:22px;padding:17px 18px;border:1px solid #EFE2DC">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
             <div style="min-width:0">
-              <div style="font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#4E8A6B;margin-bottom:6px">Miki potvrdil</div>
-              <div style="font-size:15px;font-weight:500;color:#2B1E22">Film: Romantika</div>
-              <div style="font-size:13px;color:#857076;margin-top:3px">dnes večer · doma, s vínem</div>
+              <div style="font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#4E8A6B;margin-bottom:6px">{{planLabel}}</div>
+              <div style="font-size:15px;font-weight:500;color:#2B1E22">{{planTitle}}</div>
+              <div style="font-size:13px;color:#857076;margin-top:3px">{{planSub}}</div>
             </div>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9B3B8" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
           </div>
@@ -116,8 +116,8 @@ button{font-family:inherit;cursor:pointer}
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#BE4668" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19.5 8.5a2.12 2.12 0 00-3-3L5 17v3z"></path></svg>
           </span>
           <span style="min-width:0">
-            <span style="display:block;font-size:14px;font-weight:500;color:#2B1E22">Nakreslil ti něco</span>
-            <span style="display:block;font-size:12px;color:#8A6B73;margin-top:2px">před 20 minutami · nepřehráno</span>
+            <span style="display:block;font-size:14px;font-weight:500;color:#2B1E22">{{drawCardTitle}}</span>
+            <span style="display:block;font-size:12px;color:#8A6B73;margin-top:2px">{{drawCardSub}}</span>
           </span>
         </button>
 
@@ -541,8 +541,8 @@ button{font-family:inherit;cursor:pointer}
       </div>
       <div style="flex-grow:1;min-height:0;overflow-y:auto;padding:14px 22px 16px;display:flex;flex-direction:column;gap:14px">
         <div style="background:#FFFFFF;border-radius:22px;padding:22px">
-          <div style="font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#C8794C">Od Mikiho · 7:00</div>
-          <p style="font-family:Fraunces,Georgia,serif;font-size:23px;line-height:1.4;margin:12px 0 0">Dneska to bude dlouhý den, ale večer jsem celý tvůj. Drž se, zlato.</p>
+          <div style="font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#C8794C">{{vzkazHead}}</div>
+          <p style="font-family:Fraunces,Georgia,serif;font-size:23px;line-height:1.4;margin:12px 0 0">{{vzkazText}}</p>
         </div>
         <sc-if value="{{psSent}}" hint-placeholder-val="{{ false }}">
           <div style="background:#F7E4E9;border-radius:22px;padding:18px 20px">
@@ -667,7 +667,7 @@ button{font-family:inherit;cursor:pointer}
             <div style="width:58px;flex-shrink:0;display:flex;flex-direction:column;font-size:12px;font-weight:500;color:#6E595F">
               <span style="height:28px"></span>
               <span style="height:46px;display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:4px;background:#BE4668"></span>Ty</span>
-              <span style="height:46px;display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:4px;background:#2B1E22"></span>Miki</span>
+              <span style="height:46px;display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:4px;background:#2B1E22"></span>{{weekOther}}</span>
             </div>
             <div style="flex-grow:1;display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));gap:2px">
               <sc-for list="{{weekDays}}" as="d" hint-placeholder-count="7">
@@ -689,7 +689,8 @@ button{font-family:inherit;cursor:pointer}
                     </sc-if>
                   </span>
                   <span style="height:46px;display:flex;align-items:center;justify-content:center">
-                    <svg width="30" height="30" viewBox="0 0 160 160" aria-hidden="true">
+                    <sc-if value="{{d.hasHim}}" hint-placeholder-val="{{ true }}">
+                      <svg width="30" height="30" viewBox="0 0 160 160" aria-hidden="true">
                   <circle cx="80" cy="80" r="74" fill="{{d.him.fill}}"></circle>
                   <circle cx="44" cy="96" r="11" fill="#F0A58C" opacity="{{d.him.cheek}}"></circle>
                   <circle cx="116" cy="96" r="11" fill="#F0A58C" opacity="{{d.him.cheek}}"></circle>
@@ -697,6 +698,10 @@ button{font-family:inherit;cursor:pointer}
                   <ellipse cx="102" cy="68" rx="7" ry="{{d.him.eyeRy}}" fill="#2B1E22"></ellipse>
                   <path d="{{d.him.mouth}}" fill="none" stroke="#2B1E22" stroke-width="7" stroke-linecap="round"></path>
                     </svg>
+                    </sc-if>
+                    <sc-if value="{{d.noHim}}" hint-placeholder-val="{{ false }}">
+                      <span style="width:26px;height:26px;border-radius:14px;border:1.5px dashed #C9B3B8;box-sizing:border-box"></span>
+                    </sc-if>
                   </span>
                 </button>
               </sc-for>
@@ -708,7 +713,7 @@ button{font-family:inherit;cursor:pointer}
           <div style="font-family:Fraunces,Georgia,serif;font-size:20px;color:#FFFFFF;margin-bottom:14px">{{weekSel.title}}</div>
           <div style="display:flex;flex-direction:column;gap:12px">
             <div style="display:flex;align-items:center;gap:11px">
-              <span style="width:30px;height:30px;border-radius:15px;background:#F7E4E9;color:#8F2F4C;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0">T</span>
+              <span style="width:30px;height:30px;border-radius:15px;background:#F7E4E9;color:#8F2F4C;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0">{{weekMeLetter}}</span>
               <span style="min-width:0">
                 <span style="display:block;font-size:12px;color:#D9C6C9">Ty</span>
                 <span style="display:block;font-size:15px;font-weight:500;color:#FFFFFF;margin-top:1px">{{weekSel.me}}</span>
@@ -716,9 +721,9 @@ button{font-family:inherit;cursor:pointer}
             </div>
             <div style="height:1px;background:#4A3A3F"></div>
             <div style="display:flex;align-items:center;gap:11px">
-              <span style="width:30px;height:30px;border-radius:15px;background:#F0A58C;color:#2B1E22;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0">M</span>
+              <span style="width:30px;height:30px;border-radius:15px;background:#F0A58C;color:#2B1E22;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0">{{weekOtherLetter}}</span>
               <span style="min-width:0">
-                <span style="display:block;font-size:12px;color:#D9C6C9">Miki</span>
+                <span style="display:block;font-size:12px;color:#D9C6C9">{{weekOther}}</span>
                 <span style="display:block;font-size:15px;font-weight:500;color:#FFFFFF;margin-top:1px">{{weekSel.him}}</span>
               </span>
             </div>
@@ -763,7 +768,10 @@ button{font-family:inherit;cursor:pointer}
               </div>
             </div>
           </sc-for>
-          <sc-if value="{{denIsToday}}" hint-placeholder-val="{{ true }}">
+          <sc-if value="{{denEmpty}}" hint-placeholder-val="{{ false }}">
+            <div style="padding:8px 0 8px 68px;font-size:13px;color:#857076">Tenhle den je zatím prázdný.</div>
+          </sc-if>
+          <sc-if value="{{denShowEvening}}" hint-placeholder-val="{{ true }}">
             <div style="display:flex;align-items:flex-start;gap:12px">
               <div style="width:44px;flex-shrink:0;font-size:12px;color:#857076;padding-top:14px">večer</div>
               <div style="width:12px;height:12px;border-radius:6px;border:2px solid #2B1E22;background:#FBF5F0;box-sizing:border-box;margin-top:16px;flex-shrink:0"></div>
@@ -793,7 +801,7 @@ button{font-family:inherit;cursor:pointer}
       <div class="sheetUp sheetWide" style="position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;background:#FBF5F0;border-radius:30px 30px 0 0;padding:10px 22px 24px;color:#2B1E22;box-shadow:0 -18px 40px -18px rgba(43,30,34,.5)">
         <div style="width:40px;height:4px;border-radius:2px;background:#D9C6C9;margin:0 auto 12px"></div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-          <div style="font-family:Fraunces,Georgia,serif;font-size:23px;font-weight:600;line-height:1.15">Teri, jak ti dnes je?</div>
+          <div style="font-family:Fraunces,Georgia,serif;font-size:23px;font-weight:600;line-height:1.15">{{moodSheetTitle}}</div>
           <button onClick="{{moodClose}}" aria-label="Zavřít" class="screenBtn" style="width:44px;height:44px;border-radius:22px;background:#FFFFFF;border:1px solid #EFE2DC;display:flex;align-items:center;justify-content:center;flex-shrink:0">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
           </button>
@@ -834,7 +842,7 @@ button{font-family:inherit;cursor:pointer}
         </div>
         <label for="m-note" style="display:block;font-size:14px;font-weight:600;margin:16px 0 8px">Chceš k tomu něco napsat? <span style="font-weight:400;color:#857076">(nepovinné)</span></label>
         <textarea id="m-note" value="{{moodNote}}" onChange="{{moodNoteChange}}" placeholder="třeba: bolí mě hlava, večer klid" maxlength="200" rows="2" style="width:100%;box-sizing:border-box;border:1.5px solid #E6D6D0;border-radius:16px;background:#FFFFFF;padding:12px 14px;font-family:inherit;font-size:16px;line-height:1.35;color:#2B1E22;resize:none;outline:none"></textarea>
-        <button onClick="{{moodSave}}" style="width:100%;min-height:52px;margin-top:18px;border:none;border-radius:18px;background:#2B1E22;color:#FFFFFF;font-size:15px;font-weight:600">Uložit a poslat Mikimu</button>
+        <button onClick="{{moodSave}}" style="width:100%;min-height:52px;margin-top:18px;border:none;border-radius:18px;background:#2B1E22;color:#FFFFFF;font-size:15px;font-weight:600">{{moodSaveLabel}}</button>
         <sc-if value="{{moodWeekLink}}" hint-placeholder-val="{{ true }}">
           <button onClick="{{goNalada}}" style="width:100%;min-height:46px;margin-top:6px;border:none;border-radius:16px;background:transparent;color:#8F2F4C;font-family:inherit;font-size:14px;font-weight:600">Zobrazit náš týden</button>
         </sc-if>
@@ -918,7 +926,7 @@ button{font-family:inherit;cursor:pointer}
   }; }
   window.__dcStart = function(templateEl, Comp, props, key){
     tpl = templateEl; root = document.getElementById('app'); comp = new Comp(props);
-    const SK = 'tuk:' + key, SKIP = /^(stack|pendingPush|popping|dragging|dragDx|kolo|moodSheet|moodOpen|curPts|nakupDraft|nakupRenam|menuSent|menuDraft|choreDraft|denDraft|replayN|kresloToast|curBrush|curColor|curSize|stickerMenu|stickerSel)/;
+    const SK = 'tuk:' + key, SKIP = /^(stack|pendingPush|popping|dragging|dragDx|kolo|moodSheet|moodOpen|curPts|nakupDraft|nakupRenam|menuSent|menuDraft|choreDraft|denDraft|replayN|kresloToast|curBrush|curColor|curSize|stickerMenu|stickerSel|syncTick|tick|moodEditing|toast|tukAnim)/;
     try { const saved = JSON.parse(localStorage.getItem(SK) || 'null'); if (saved) comp.state = Object.assign({}, comp.state, saved); } catch (e) {}
     let saveT = 0; window.__dcSave = function(){ clearTimeout(saveT); saveT = setTimeout(function(){ try { const o = {}; for (const k in comp.state) if (!SKIP.test(k)) o[k] = comp.state[k]; localStorage.setItem(SK, JSON.stringify(o)); } catch (e) {} }, 300); };
     ['click','input','keydown','pointerdown','pointermove','pointerup','pointercancel'].forEach(t => document.addEventListener(t, dispatch(t), t.startsWith('pointer') ? { passive: true } : false));
@@ -928,9 +936,19 @@ button{font-family:inherit;cursor:pointer}
   };
 })();
 </script>
+<script>window.TUK_CFG={"url": "https://slsgiccunxolbmwnefgq.supabase.co", "key": "sb_publishable_ZdcIsiq8LBrPZuq8JhDURQ_Gm8McSCO"};</script>
+<script src="vendor.js?v=1796303051"></script>
+<script src="sync.js?v=1796303051"></script>
 <script>
 
 class Component extends DCLogic {
+
+  _S() {
+    const s = (typeof window !== 'undefined') ? window.TukSync : null;
+    if (!s) return null;
+    if (!this._subd) { this._subd = true; s.on(() => this.setState({ syncTick: (((this.state && this.state.syncTick) || 0) + 1) % 1000000 })); }
+    return (s.mode === 'on' && s.role) ? s : null;
+  }
 
   push(id) {
     const stack = (this.state && this.state.stack) || ['dnes'];
@@ -940,7 +958,10 @@ class Component extends DCLogic {
 
   doPop() {
     const stack = (this.state && this.state.stack) || ['dnes'];
-    if (stack.length < 2) return;
+    if (stack.length < 2) {
+      if (this._deep && typeof location !== 'undefined') { const sy = this._S(); location.href = (sy && sy.role === 'miki') ? 'tvuj.html' : './'; }
+      return;
+    }
     this.setState({ popping: true, dragging: false });
     setTimeout(() => {
       const s = (this.state && this.state.stack) || ['dnes'];
@@ -1364,6 +1385,7 @@ class Component extends DCLogic {
   sendDraw = () => {
     const strokes = (this.state && this.state.strokes) || [];
     if (!strokes.length) { this._toast('Nejdřív něco nakresli'); return; }
+    if (this._S()) { this._toast('Kresba je uložená u tebe. Posílání Mikimu přidáme v dalším kroku.'); return; }
     const d = new Date();
     this.setState({ drawSent: true, drawSentAt: d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0') });
     this._toast('Posláno Mikimu ♥');
@@ -1405,6 +1427,8 @@ class Component extends DCLogic {
   _quickAddCatalog = ['Mléko', 'Chleba', 'Vejce', 'Máslo', 'Sýr', 'Ovoce', 'Zelenina', 'Káva', 'Toaletní papír', 'Pivo', 'Víno', 'Granule pro Missi', 'Pamlsky pro Missi', 'Jogurty', 'Těstoviny', 'Rajčata', 'Banány', 'Čokoláda'];
 
   nakupToggle = (listId, itemId) => {
+    const SY = this._S();
+    if (SY) { const it = SY.data.items.find((x) => x.id === itemId); if (it) SY.item({ id: itemId, done: !it.done }); return; }
     const lists = (this.state && this.state.nakupLists) || this._defaultNakupLists;
     const next = lists.map((l) => l.id !== listId ? l : { ...l, items: l.items.map((it) => it.id === itemId ? { ...it, done: !it.done } : it) });
     this.setState({ nakupLists: next });
@@ -1413,22 +1437,36 @@ class Component extends DCLogic {
   nakupAddItem = (listId, text) => {
     const t = (text || '').trim();
     if (!t) return;
+    const SY = this._S();
+    if (SY) { SY.item({ list: listId, txt: t }); SY.ev('nakup', t); return; }
     const lists = (this.state && this.state.nakupLists) || this._defaultNakupLists;
     const next = lists.map((l) => l.id !== listId ? l : { ...l, items: l.items.concat([{ id: 'i' + Date.now() + Math.random().toString(36).slice(2, 6), text: t, done: false }]) });
     this.setState({ nakupLists: next });
   };
 
   nakupRemoveItem = (listId, itemId) => {
+    const SY = this._S();
+    if (SY) { SY.itemDel(itemId); return; }
     const lists = (this.state && this.state.nakupLists) || this._defaultNakupLists;
     this.setState({ nakupLists: lists.map((l) => l.id !== listId ? l : { ...l, items: l.items.filter((it) => it.id !== itemId) }) });
   };
 
   nakupClearDone = (listId) => {
+    const SY = this._S();
+    if (SY) { SY.data.items.filter((x) => x.list === listId && x.done).forEach((x) => SY.itemDel(x.id)); return; }
     const lists = (this.state && this.state.nakupLists) || this._defaultNakupLists;
     this.setState({ nakupLists: lists.map((l) => l.id !== listId ? l : { ...l, items: l.items.filter((it) => !it.done) }) });
   };
 
   nakupAddList = () => {
+    const SY = this._S();
+    if (SY) {
+      const id = 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const nm = 'Seznam ' + (Math.max(1, SY.data.lists.length) + 1);
+      SY.list(id, nm);
+      this.setState({ nakupActive: id, nakupRenamingId: id, nakupRenameDraft: nm });
+      return;
+    }
     const lists = (this.state && this.state.nakupLists) || this._defaultNakupLists;
     const n = lists.length + 1;
     const id = 'l' + Date.now();
@@ -1446,6 +1484,8 @@ class Component extends DCLogic {
 
   nakupCommitRename = (listId) => {
     const draft = ((this.state && this.state.nakupRenameDraft) || '').trim();
+    const SY = this._S();
+    if (SY) { if (draft) SY.list(listId, draft); this.setState({ nakupRenamingId: null, nakupRenameDraft: '' }); return; }
     const lists = (this.state && this.state.nakupLists) || this._defaultNakupLists;
     const next = draft
       ? lists.map((l) => l.id !== listId ? l : { ...l, name: draft })
@@ -1455,8 +1495,18 @@ class Component extends DCLogic {
 
   renderVals() {
     const a = this.props.accent ?? '#BE4668';
+    const SY = this._S();
+    if (!this._hashInit && typeof location !== 'undefined') {
+      this._hashInit = true;
+      const _h = (location.hash || '').replace('#', '');
+      const _map = { nakup: 'nakup', doma: 'domaScr', den: 'den', nalada: 'nalada' };
+      if (_map[_h]) { this._deep = true; this.state = Object.assign({}, this.state, { stack: [_map[_h]] }); }
+    }
     const stack = (this.state && this.state.stack) || ['dnes'];
     const dragging = !!(this.state && this.state.dragging);
+    const NM = (SY && SY.role === 'miki')
+      ? { me: 'Miki', other: 'Teri', otherDat: 'Teri', otherGen: 'Teri', fem: false }
+      : { me: 'Teri', other: 'Miki', otherDat: 'Mikimu', otherGen: 'Mikiho', fem: true };
     const popping = !!(this.state && this.state.popping);
     const pendingPush = !!(this.state && this.state.pendingPush);
     const dragDx = (this.state && this.state.dragDx) || 0;
@@ -1781,7 +1831,9 @@ class Component extends DCLogic {
     const drawSent = !!kst.drawSent;
 
     // ---- Nákupní seznam ----
-    const nakupListsState = (this.state && this.state.nakupLists) || this._defaultNakupLists;
+    const nakupListsState = SY
+      ? (SY.data.lists.length ? SY.data.lists : [{ id: 'main', name: 'Nákup' }]).map((l) => ({ id: l.id, name: l.name, items: SY.data.items.filter((x) => x.list === l.id).map((x) => ({ id: x.id, text: x.txt, done: !!x.done })) }))
+      : ((this.state && this.state.nakupLists) || this._defaultNakupLists);
     const nakupActiveId = (this.state && this.state.nakupActive) || nakupListsState[0].id;
     const activeList = nakupListsState.find((l) => l.id === nakupActiveId) || nakupListsState[0];
     const nakupRenamingId = this.state && this.state.nakupRenamingId;
@@ -1831,10 +1883,14 @@ class Component extends DCLogic {
     };
 
     const st0 = this.state || {};
-    const moodV = st0.moodV === undefined ? 50 : st0.moodV;
-    const energyV = st0.energyV === undefined ? 50 : st0.energyV;
-    const moodPicked = st0.moodTags || [];
-    const moodSaved = !!st0.moodSaved;
+    const myMood = SY ? (SY.data.moods.find((m) => m.who === SY.role && m.day === SY.today()) || null) : null;
+    const _mUse = !!(SY && myMood && !st0.moodEditing);
+    const moodV = _mUse ? myMood.mood : (st0.moodV === undefined ? 50 : st0.moodV);
+    const energyV = _mUse ? myMood.energy : (st0.energyV === undefined ? 50 : st0.energyV);
+    const moodPicked = _mUse ? (myMood.tags || []) : (st0.moodTags || []);
+    const moodNoteV = _mUse ? (myMood.note || '') : (st0.moodNote || '');
+    const moodSaved = SY ? !!myMood : !!st0.moodSaved;
+    const moodBuf = { moodV, energyV, moodTags: moodPicked, moodNote: moodNoteV, moodEditing: true };
     const mm = moodV / 100;
     const me = energyV / 100;
     const mHex = (c) => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
@@ -1856,7 +1912,7 @@ class Component extends DCLogic {
       return {
         label, pressed: on ? 'true' : 'false',
         btn: 'min-height:44px;padding:0 15px;border-radius:15px;font-family:inherit;font-size:14px;font-weight:500;border:1px solid ' + (on ? '#2B1E22' : '#EFE2DC') + ';background:' + (on ? '#2B1E22' : '#FFFFFF') + ';color:' + (on ? '#FFFFFF' : '#2B1E22'),
-        toggle: () => this.setState({ moodTags: on ? moodPicked.filter((x) => x !== label) : moodPicked.concat([label]) })
+        toggle: () => this.setState(Object.assign({}, moodBuf, { moodTags: on ? moodPicked.filter((x) => x !== label) : moodPicked.concat([label]) }))
       };
     });
 
@@ -1871,7 +1927,19 @@ class Component extends DCLogic {
     };
     const wordFor = (mv) => mv < 17 ? 'Velký špatný' : mv < 34 ? 'Jde to, ale dře to' : mv < 50 ? 'Tak nějak' : mv < 67 ? 'Dobře' : mv < 84 ? 'Skvěle' : 'Bombasticky';
     const energyFor = (ev) => ev < 33 ? 'skoro bez energie' : ev < 66 ? 'v klidu' : 'plná energie';
-    const WEEK = [
+    const WEEK = SY ? [6, 5, 4, 3, 2, 1, 0].map((back) => {
+      const n0 = new Date(); const d = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate() - back); const key = SY.today(d);
+      const mine = SY.data.moods.find((m) => m.who === SY.role && m.day === key);
+      const his = SY.data.moods.find((m) => m.who !== SY.role && m.day === key);
+      const dn = ['Neděle', 'Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota'][d.getDay()] + ' ' + d.getDate() + '. ' + ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'][d.getMonth()];
+      return {
+        short: ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So'][d.getDay()],
+        title: back === 0 ? 'Dnes, ' + dn.charAt(0).toLowerCase() + dn.slice(1) : dn,
+        me: back === 0 ? (moodSaved ? [moodV, energyV] : null) : (mine ? [mine.mood, mine.energy] : null),
+        him: his ? [his.mood, his.energy] : null,
+        myNote: back === 0 ? moodNoteV : (mine && mine.note) || '', hisNote: (his && his.note) || ''
+      };
+    }) : [
       { short: 'Čt', title: 'Čtvrtek 26. listopadu', me: [62, 55], him: [70, 60] },
       { short: 'Pá', title: 'Pátek 27. listopadu', me: [72, 70], him: [88, 80] },
       { short: 'So', title: 'Sobota 28. listopadu', me: [92, 85], him: [90, 75] },
@@ -1886,9 +1954,9 @@ class Component extends DCLogic {
       const isToday = i === 6;
       return {
         short: d.short, aria: d.title,
-        hasMe: !!d.me, noMe: !d.me,
+        hasMe: !!d.me, noMe: !d.me, hasHim: !!d.him, noHim: !d.him,
         me: d.me ? faceFor(d.me[0], d.me[1]) : faceFor(50, 50),
-        him: faceFor(d.him[0], d.him[1]),
+        him: d.him ? faceFor(d.him[0], d.him[1]) : { fill: '#F2E7E3', cheek: 0, eyeRy: 2, mouth: 'M64 104 L96 104' },
         pressed: on ? 'true' : 'false',
         col: 'padding:0;border:none;font-family:inherit;display:flex;flex-direction:column;align-items:stretch;border-radius:14px;background:' + (on ? '#FBF5F0' : 'transparent') + ';box-shadow:' + (on ? 'inset 0 0 0 1.5px #2B1E22' : 'none'),
         head: 'height:28px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:' + (isToday ? '600' : '500') + ';color:' + (isToday ? '#8F2F4C' : '#6E595F'),
@@ -1898,8 +1966,8 @@ class Component extends DCLogic {
     const wd = WEEK[weekIdx];
     const weekSel = {
       title: wd.title,
-      me: wd.me ? wordFor(wd.me[0]) + ' · ' + energyFor(wd.me[1]) : 'Ještě jsi nenastavila',
-      him: wordFor(wd.him[0]) + ' · ' + energyFor(wd.him[1])
+      me: wd.me ? wordFor(wd.me[0]) + ' · ' + energyFor(wd.me[1]) + (wd.myNote ? ' — „' + wd.myNote + '“' : '') : (NM.fem ? 'Ještě jsi nenastavila' : 'Ještě jsi nenastavil'),
+      him: wd.him ? wordFor(wd.him[0]) + ' · ' + energyFor(wd.him[1]) + (wd.hisNote ? ' — „' + wd.hisNote + '“' : '') : (NM.fem ? 'Ještě nenastavil' : 'Ještě nenastavila')
     };
 
 
@@ -1911,7 +1979,34 @@ class Component extends DCLogic {
     let _anni = new Date(_now.getFullYear(), 5, 26);
     if (_anni < _t0) _anni = new Date(_now.getFullYear() + 1, 5, 26);
     const anniDays = Math.round((_anni - _t0) / 86400000);
-    const DEN_DAYS = [
+    const DEN_DAYS = SY ? [0, 1, 2, 3, 4, 5, 6].map((back) => {
+      const d = new Date(_now.getFullYear(), _now.getMonth(), _now.getDate() - back); const key = SY.today(d);
+      const label = _dn[d.getDay()] + ' ' + d.getDate() + '. ' + _mn[d.getMonth()];
+      const rows = []; let lastN = null;
+      SY.data.events.filter((e) => SY.dayOf(e.at) === key).sort((x, y) => new Date(x.at) - new Date(y.at)).forEach((e) => {
+        const who = e.who === 'miki' ? 'Miki' : 'Teri', fem = e.who === 'teri', oth = e.who === 'miki' ? 'Teri' : 'Mikimu';
+        const ts = +new Date(e.at), t = SY.hm(e.at);
+        if (e.kind === 'nakup') {
+          if (lastN && lastN.who === who && ts - lastN.ts < 600000) { lastN.items.push(e.txt); lastN.ts = ts; lastN.row.text = who + (fem ? ' přidala' : ' přidal') + ' na nákup: ' + lastN.items.join(', '); return; }
+          const row = { ts, t, kind: 'nakup', who, text: who + (fem ? ' přidala' : ' přidal') + ' na nákup: ' + e.txt };
+          lastN = { who, ts, items: [e.txt], row }; rows.push(row); return;
+        }
+        let kind = 'poznamka', text = e.txt || '', w = who;
+        if (e.kind === 'tuk') { kind = 'tuk'; text = who + (fem ? ' ťukla ' : ' ťukl ') + oth + ' ♥' + (e.txt ? ' — „' + e.txt + '“' : ''); }
+        else if (e.kind === 'vzkaz') { kind = 'vzkaz'; text = '„' + (e.txt || '') + '“'; }
+        else if (e.kind === 'ps') { kind = 'vzkaz'; text = 'P. S.: „' + (e.txt || '') + '“'; }
+        else if (e.kind === 'doma') { kind = 'doma'; const by = (e.data && e.data.by) || who; w = by === 'Spolu' ? 'oba' : by; text = by + ': ' + (e.txt || '').toLowerCase() + ' hotovo'; }
+        else if (e.kind === 'menu') { kind = 'vecer'; text = 'Večer: ' + (e.txt || ''); }
+        else if (e.kind === 'kupon') { kind = 'kresba'; text = who + (fem ? ' uplatnila' : ' uplatnil') + ' kupón: ' + (e.txt || ''); }
+        rows.push({ ts, t, kind, who: w, text });
+      });
+      SY.data.moods.filter((m) => m.day === key).forEach((m) => {
+        const who = m.who === 'miki' ? 'Miki' : 'Teri';
+        rows.push({ ts: +new Date(m.at), t: SY.hm(m.at), kind: 'nalada', who, text: who + ': ' + wordFor(m.mood) + ' · ' + energyFor(m.energy) + (m.note ? ' — „' + m.note + '“' : '') });
+      });
+      rows.sort((x, y) => x.ts - y.ts);
+      return { title: back === 0 ? 'Dnes · ' + label : back === 1 ? 'Včera · ' + label : label.charAt(0).toUpperCase() + label.slice(1), events: rows };
+    }) : [
       { title: 'Dnes · ' + todayLabel, events: [
         { t: '7:00', kind: 'vzkaz', who: 'Miki', text: '„Dneska to bude dlouhý den, ale večer jsem celý tvůj. Drž se, zlato.“' },
         { t: '9:12', kind: 'tuk', who: 'Teri', text: 'Teri ťukla Mikimu ♥' },
@@ -1932,7 +2027,7 @@ class Component extends DCLogic {
       ] }
     ];
     const DEN_KIND = {
-      vzkaz:   { label: 'Ranní vzkaz', dot: '#2B1E22', bg: '#FFFFFF', quote: true },
+      vzkaz:   { label: SY ? 'Vzkaz' : 'Ranní vzkaz', dot: '#2B1E22', bg: '#FFFFFF', quote: true },
       tuk:     { label: 'Ťuk', dot: '#BE4668', bg: 'transparent' },
       nalada:  { label: 'Nálada', dot: '#C98A2E', bg: '#FBEEDC' },
       kresba:  { label: 'Kresba', dot: '#BE4668', bg: '#F7E4E9' },
@@ -1944,13 +2039,14 @@ class Component extends DCLogic {
     const st1 = this.state || {};
     const denOffset = Math.max(0, Math.min(DEN_DAYS.length - 1, st1.denOffset || 0));
     const denToday = DEN_DAYS[0].events.slice();
+    const denPush = (x) => { if (!SY) denToday.push(x); };
     if (st1.moodSaved) {
       const mvx = st1.moodV ?? 50, evx = st1.energyV ?? 50;
       const ww = mvx < 17 ? 'Velký špatný' : mvx < 34 ? 'Jde to, ale dře to' : mvx < 50 ? 'Tak nějak' : mvx < 67 ? 'Dobře' : mvx < 84 ? 'Skvěle' : 'Bombasticky';
       const ee = evx < 34 ? 'na dně' : evx < 67 ? 'v klidu' : 'nabitá';
-      denToday.push({ t: 'teď', kind: 'nalada', who: 'Teri', text: 'Teri: ' + ww + ' · ' + ee + (st1.moodNote && st1.moodNote.trim() ? ' — „' + st1.moodNote.trim() + '“' : '') });
+      denPush({ t: 'teď', kind: 'nalada', who: 'Teri', text: 'Teri: ' + ww + ' · ' + ee + (st1.moodNote && st1.moodNote.trim() ? ' — „' + st1.moodNote.trim() + '“' : '') });
     }
-    (st1.denNotes || []).forEach((n) => denToday.push({ t: n.t, kind: 'poznamka', who: 'Teri', text: n.text }));
+    (st1.denNotes || []).forEach((n) => denPush({ t: n.t, kind: 'poznamka', who: 'Teri', text: n.text }));
 
     const CHORE_LIST = [
       { name: 'Vysát', icon: '🌀' }, { name: 'Vytřít', icon: '🪣' }, { name: 'Uklidit', icon: '🧹' },
@@ -1958,23 +2054,27 @@ class Component extends DCLogic {
       { name: 'Prach', icon: '🪶' }, { name: 'Nádobí', icon: '🍽️' }, { name: 'Nákup', icon: '🛒' }
     ];
     const choreIcon = (n) => (CHORE_LIST.find((c) => c.name === n) || { icon: '✨' }).icon;
-    const chores = st1.chores || [{ id: 'c1', name: 'Nádobí', who: 'Miki', done: false }, { id: 'c2', name: 'Prádlo', who: 'Kdokoli', done: false }];
+    const _lbl = (r) => r === 'miki' ? 'Miki' : r === 'teri' ? 'Teri' : (r || '');
+    const chores = SY
+      ? SY.data.items.filter((x) => x.list === 'chores' && (!x.done || (x.done_at && SY.dayOf(x.done_at) === SY.today()))).map((x) => ({ id: x.id, name: x.txt, who: x.who || 'Kdokoli', done: !!x.done, doneAt: x.done_at ? SY.hm(x.done_at) : '', doneBy: _lbl(x.done_by) }))
+      : (st1.chores || [{ id: 'c1', name: 'Nádobí', who: 'Miki', done: false }, { id: 'c2', name: 'Prádlo', who: 'Kdokoli', done: false }]);
     const setChores = (next) => this.setState({ chores: next });
     const WHO = ['Kdokoli', 'Miki', 'Teri', 'Spolu'];
     const _hhmm = () => { const d = new Date(); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
     const choresOpen = chores.filter((c) => !c.done).map((c) => ({
       name: c.name, icon: choreIcon(c.name), who: c.who,
       whoStyle: 'flex-shrink:0;min-height:36px;padding:0 11px;border-radius:12px;border:none;font-family:inherit;font-size:12px;font-weight:600;background:' + ({ Miki: '#2B1E22', Teri: '#BE4668', Spolu: '#6B5AA8' }[c.who] || '#F2E7E3') + ';color:' + (c.who === 'Kdokoli' ? '#6E595F' : '#FFFFFF'),
-      cycle: () => setChores(chores.map((x) => x.id !== c.id ? x : { ...x, who: WHO[(WHO.indexOf(x.who) + 1) % WHO.length] })),
-      done: () => setChores(chores.map((x) => x.id !== c.id ? x : { ...x, done: true, doneAt: _hhmm(), doneBy: x.who === 'Kdokoli' ? 'Teri' : x.who }))
+      cycle: () => { const nw = WHO[(WHO.indexOf(c.who) + 1) % WHO.length]; if (SY) SY.item({ id: c.id, who: nw }); else setChores(chores.map((x) => x.id !== c.id ? x : { ...x, who: nw })); },
+      done: () => { const by = c.who === 'Kdokoli' ? NM.me : c.who; if (SY) { SY.item({ id: c.id, done: true, done_by: by }); SY.ev('doma', c.name, { by }, c.id); } else setChores(chores.map((x) => x.id !== c.id ? x : { ...x, done: true, doneAt: _hhmm(), doneBy: by })); }
     }));
     const choresDone = chores.filter((c) => c.done).map((c) => ({
       name: c.name, icon: choreIcon(c.name), by: c.doneBy === 'Spolu' ? 'spolu' : c.doneBy,
-      undo: () => setChores(chores.map((x) => x.id !== c.id ? x : { ...x, done: false }))
+      undo: () => { if (SY) { SY.item({ id: c.id, done: false }); SY.evDel(c.id); } else setChores(chores.map((x) => x.id !== c.id ? x : { ...x, done: false })); }
     }));
     const openNames = chores.filter((c) => !c.done).map((c) => c.name);
     const choreAdd = (name) => {
       if (openNames.indexOf(name) !== -1) return;
+      if (SY) { chores.filter((c) => c.done && c.name === name).forEach((c) => SY.itemDel(c.id)); SY.item({ list: 'chores', txt: name, who: 'Kdokoli' }); return; }
       setChores(chores.filter((c) => !(c.done && c.name === name)).concat([{ id: 'c' + Date.now(), name, who: 'Kdokoli', done: false }]));
     };
     const choreChips = CHORE_LIST.map((c) => {
@@ -1987,9 +2087,9 @@ class Component extends DCLogic {
     });
     const choreDraft = st1.choreDraft || '';
     const choreAddDraft = () => { const t = choreDraft.trim(); if (!t) return; choreAdd(t.charAt(0).toUpperCase() + t.slice(1)); this.setState({ choreDraft: '' }); };
-    chores.filter((c) => c.done).forEach((c) => denToday.push({ t: c.doneAt || 'dnes', kind: 'doma', who: c.doneBy === 'Spolu' ? 'oba' : c.doneBy, text: (c.doneBy === 'Spolu' ? 'Spolu' : c.doneBy) + ': ' + c.name.toLowerCase() + ' hotovo' }));
-    if (st1.psText) denToday.push({ t: st1.psTime || 'teď', kind: 'vzkaz', who: 'Teri', text: 'P. S.: „' + st1.psText + '“' });
-    if (st1.drawSent) denToday.push({ t: st1.drawSentAt || 'teď', kind: 'kresba', who: 'Teri', text: 'Teri ti poslala kresbu' });
+    chores.filter((c) => c.done).forEach((c) => denPush({ t: c.doneAt || 'dnes', kind: 'doma', who: c.doneBy === 'Spolu' ? 'oba' : c.doneBy, text: (c.doneBy === 'Spolu' ? 'Spolu' : c.doneBy) + ': ' + c.name.toLowerCase() + ' hotovo' }));
+    if (st1.psText) denPush({ t: st1.psTime || 'teď', kind: 'vzkaz', who: 'Teri', text: 'P. S.: „' + st1.psText + '“' });
+    if (st1.drawSent) denPush({ t: st1.drawSentAt || 'teď', kind: 'kresba', who: 'Teri', text: 'Teri ti poslala kresbu' });
     const denDayEvents = denOffset === 0 ? denToday : DEN_DAYS[denOffset].events;
     const denEvents = denDayEvents.map((ev) => {
       const k = DEN_KIND[ev.kind] || DEN_KIND.poznamka;
@@ -2010,24 +2110,42 @@ class Component extends DCLogic {
     const denAdd = () => {
       const t = denDraft.trim(); if (!t) return;
       const d = new Date(); const hh = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+      if (SY) { SY.ev('note', t); this.setState({ denDraft: '' }); return; }
       this.setState({ denNotes: (st1.denNotes || []).concat([{ t: hh, text: t }]), denDraft: '' });
     };
     const psDraft = st1.psDraft || '';
+    const _tday = SY ? SY.today() : '';
+    const vz = SY ? (SY.data.events.filter((e) => e.kind === 'vzkaz' && e.who !== SY.role && SY.dayOf(e.at) === _tday).slice(-1)[0] || null) : null;
+    const myPs = SY ? SY.data.events.filter((e) => e.kind === 'ps' && e.who === SY.role && SY.dayOf(e.at) === _tday) : [];
+    const psTextV = SY ? myPs.map((e) => e.txt).join(' ') : (st1.psText || '');
+    const psTimeV = SY ? (myPs.length ? SY.hm(myPs[myPs.length - 1].at) : '') : (st1.psTime || '');
+    const todayMenu = SY ? (SY.data.events.filter((e) => e.kind === 'menu' && SY.dayOf(e.at) === _tday).slice(-1)[0] || null) : null;
     const psSendFn = () => {
       const t = psDraft.trim(); if (!t) return;
+      if (SY) { SY.ev('ps', t, vz ? { to: vz.id } : null); this.setState({ psDraft: '', psEditing: false }); return; }
       const d = new Date();
       this.setState({ psText: st1.psText && st1.psEditing ? st1.psText + ' ' + t : t, psTime: d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'), psDraft: '', psEditing: false });
     };
     return {
       vzkazScr, goVzkaz,
-      psSent: !!st1.psText, psText: st1.psText || '', psTime: st1.psTime || '',
-      psEditing: !st1.psText || !!st1.psEditing,
-      psPrompt: st1.psText ? 'Připiš ještě něco' : 'Připiš P. S.',
+      psSent: !!psTextV, psText: psTextV, psTime: psTimeV,
+      psEditing: !psTextV || !!st1.psEditing,
+      psPrompt: psTextV ? 'Připiš ještě něco' : (SY && !vz ? 'Napiš Mikimu pár slov' : 'Připiš P. S.'),
+      accountMenu: () => { if (SY) SY.menu(); }, avatarLetter: NM.me.charAt(0),
+      vzkazLabel: SY ? 'Vzkaz od Mikiho' : 'Ráno od Mikiho',
+      vzkazText: SY ? (vz ? vz.txt : 'Dnes ti Miki ještě nenapsal.') : 'Dneska to bude dlouhý den, ale večer jsem celý tvůj. Drž se, zlato.',
+      vzkazMeta: SY ? (vz ? 'doručeno v ' + SY.hm(vz.at) : 'až napíše, objeví se to tady') : 'doručeno v 7:00',
+      vzkazHead: SY ? (vz ? 'Od Mikiho · ' + SY.hm(vz.at) : 'Od Mikiho') : 'Od Mikiho · 7:00',
+      planLabel: SY ? 'Dnešní večer' : 'Miki potvrdil',
+      planTitle: SY ? (todayMenu ? todayMenu.txt : 'Ještě nemáte plán') : 'Film: Romantika',
+      planSub: SY ? (todayMenu ? (todayMenu.who === 'teri' ? 'vybrala Teri v ' : 'vybral Miki v ') + SY.hm(todayMenu.at) : 'vyber v Menu nebo zatoč kolem') : 'dnes večer · doma, s vínem',
+      drawCardTitle: SY ? 'Nakresli Mikimu něco' : 'Nakreslil ti něco',
+      drawCardSub: SY ? 'prstem nebo tužkou' : 'před 20 minutami · nepřehráno',
       psDraft, psDraftChange: (e) => this.setState({ psDraft: e.target.value }),
       psQuick: ['Díky, lásko ♥', 'Ty taky, zlato', 'Večer se těším', 'Pusu'].map((label) => ({ label, use: () => this.setState({ psDraft: psDraft ? psDraft + ' ' + label : label }) })),
       psSend: psSendFn, psEdit: () => this.setState({ psEditing: true }),
       psSendBtn: 'width:100%;min-height:52px;border:none;border-radius:16px;font-family:inherit;font-size:15px;font-weight:600;background:' + (psDraft.trim() ? '#BE4668' : '#F2E7E3') + ';color:' + (psDraft.trim() ? '#FFFFFF' : '#8A777C'),
-      moodNote: st1.moodNote || '', moodNoteChange: (e) => this.setState({ moodNote: e.target.value }),
+      moodNote: moodNoteV, moodNoteChange: (e) => this.setState(Object.assign({}, moodBuf, { moodNote: e.target.value })),
       rootNoScroll: (e) => { const el = e.currentTarget; if (el && (el.scrollLeft || el.scrollTop)) { el.scrollLeft = 0; el.scrollTop = 0; } },
       domaScr, goDoma, choresOpen, choresDone, choreChips, choreDraft, choreAddDraft,
       choresNone: !choresOpen.length, choresHasDone: !!choresDone.length,
@@ -2038,6 +2156,8 @@ class Component extends DCLogic {
       todayLabel, anniDays: anniDays === 0 ? 'Dnes!' : anniDays,
       den, goDen, denEvents, denPreview, denDraft, denAdd,
       denTitle: DEN_DAYS[denOffset].title, denIsToday: denOffset === 0,
+      denEmpty: !denEvents.length && denOffset !== 0,
+      denShowEvening: denOffset === 0 && !(SY && denToday.some((r) => r.kind === 'vecer')),
       denEvening: st1.menuSent && _pickKeys.length ? 'Večer: ' + _pickKeys.map((k) => menuPicks[k]).join(' + ') + ' · Miki potvrdil' : 'Večer: ještě nemáte plán. Vybrat?',
       denPrev: () => this.setState({ denOffset: Math.min(DEN_DAYS.length - 1, denOffset + 1) }),
       denNext: () => this.setState({ denOffset: Math.max(0, denOffset - 1) }),
@@ -2051,12 +2171,13 @@ class Component extends DCLogic {
       moodFaceLabel: 'Tvář: ' + moodWord + ', ' + energyWord,
       moodSheet: !!st0.moodSheet,
       moodTitle: moodSaved ? moodWord : 'Ťukni a nastav',
-      moodSub: moodSaved ? energyWord + ' · Miki to vidí' : 'náladu a energii posuvníkem',
+      moodSub: moodSaved ? energyWord + ' · ' + NM.other + ' to vidí' : 'náladu a energii posuvníkem',
+      moodSheetTitle: NM.me + ', jak ti dnes je?', moodSaveLabel: 'Uložit a poslat ' + NM.otherDat, weekOther: NM.other, weekMeLetter: NM.me.charAt(0), weekOtherLetter: NM.other.charAt(0),
       moodOpen: () => this.setState({ moodSheet: true }),
-      moodClose: () => this.setState({ moodSheet: false }),
-      moodSave: () => this.setState({ moodSaved: true, moodSheet: false }),
-      onMoodV: (ev) => this.setState({ moodV: Number(ev.target.value) }),
-      onEnergyV: (ev) => this.setState({ energyV: Number(ev.target.value) }),
+      moodClose: () => this.setState({ moodSheet: false, moodEditing: false }),
+      moodSave: () => { if (SY) SY.mood({ mood: moodV, energy: energyV, tags: moodPicked, note: moodNoteV }); this.setState({ moodV, energyV, moodTags: moodPicked, moodNote: moodNoteV, moodSaved: true, moodSheet: false, moodEditing: false }); },
+      onMoodV: (ev) => this.setState(Object.assign({}, moodBuf, { moodV: Number(ev.target.value) })),
+      onEnergyV: (ev) => this.setState(Object.assign({}, moodBuf, { energyV: Number(ev.target.value) })),
       dnes, menu, kolo, kreslo, nakup,
       goDnes, goMenu, goKolo, goKreslo, goNakup, pop,
       showGrip: stack.length > 1,
@@ -2067,7 +2188,7 @@ class Component extends DCLogic {
       menuDraft, menuAddCustom, menuDraftHint: menuHints[menuCat],
       menuSendLabel: menuSent ? 'Odesláno, Miki to vidí' : (_pickKeys.length > 1 ? 'Poslat celý večer' : (_pickKeys.length ? 'Poslat objednávku' : 'Vyber, na co máš chuť')),
       menuSendBtn: 'width:100%;min-height:52px;border:none;border-radius:16px;font-family:inherit;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;background:' + (menuSent ? '#EAF3DE' : (_pickKeys.length ? '#BE4668' : '#F2E7E3')) + ';color:' + (menuSent ? '#3F7559' : (_pickKeys.length ? '#FFFFFF' : '#8A777C')),
-      menuSend: () => { if (_pickKeys.length && !menuSent) this.setState({ menuSent: true }); },
+      menuSend: () => { if (_pickKeys.length && !menuSent) { if (SY) SY.ev('menu', _pickKeys.map((k) => menuPicks[k]).join(' + ')); this.setState({ menuSent: true }); } },
       menuDraftChange: (ev) => this.setState({ menuDraft: ev.target.value }),
       menuDraftKey: (ev) => { if (ev.key === 'Enter') menuAddCustom(); },
       menuAddBtn: 'flex-shrink:0;min-height:44px;padding:0 15px;border:none;border-radius:13px;font-family:inherit;font-size:13px;font-weight:600;background:' + (menuDraft.trim() ? '#2B1E22' : '#F2E7E3') + ';color:' + (menuDraft.trim() ? '#FFFFFF' : '#6E595F'),
