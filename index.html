@@ -350,6 +350,7 @@ button{font-family:inherit;cursor:pointer}
         </button>
         <div style="font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;color:#2B1E22;flex-grow:1">Kreslení</div>
         <span style="font-size:12px;color:#857076">{{kresloPenNote}}</span>
+        <button onClick="{{goGalerie}}" class="screenBtn" style="min-height:44px;padding:0 15px;border-radius:22px;background:#FFFFFF;font-size:13px;font-weight:600;color:#8F2F4C;display:flex;align-items:center;flex-shrink:0">Galerie</button>
       </div>
 
       <sc-if value="{{kresloEdit}}" hint-placeholder-val="{{ true }}">
@@ -369,10 +370,9 @@ button{font-family:inherit;cursor:pointer}
       </div>
 
       <div style="padding:4px 22px 10px;display:flex;gap:6px;align-items:center;flex-shrink:0">
-        <div style="display:flex;background:#FFFFFF;border-radius:13px;padding:3px;gap:2px" role="group" aria-label="Tloušťka">
-          <sc-for list="{{kresloSizes}}" as="z" hint-placeholder-count="3">
-            <button onClick="{{z.pick}}" aria-label="{{z.label}}" aria-pressed="{{z.pressed}}" style="{{z.btn}}"><span style="{{z.dot}}"></span></button>
-          </sc-for>
+        <div data-nodraw="1" style="flex:4 1 120px;min-width:96px;max-width:300px;height:40px;box-sizing:border-box;display:flex;align-items:center;gap:8px;background:#FFFFFF;border-radius:13px;padding:0 12px 0 8px">
+          <span style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="{{kresloSizeDot}}"></span></span>
+          <input type="range" min="0" max="100" step="1" value="{{kresloSizeV}}" onChange="{{kresloSizeSet}}" onInput="{{kresloSizeSet}}" aria-label="Tloušťka čáry" style="flex-grow:1;min-width:0;accent-color:#BE4668">
         </div>
         <button onClick="{{stickerMenuToggle}}" aria-label="Přidat samolepku" style="{{stickerBtnStyle}}">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 3H6a3 3 0 00-3 3v12a3 3 0 003 3h9.5L21 15.5V6a3 3 0 00-3-3z"></path><path d="M15 21v-3a3 3 0 013-3h3"></path><path d="M8.5 10h.01M14.5 10h.01M9 14.5s1.2 1.5 3 1.5 3-1.5 3-1.5"></path></svg>
@@ -407,6 +407,8 @@ button{font-family:inherit;cursor:pointer}
           <defs>
             <filter id="blurSoft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"></feGaussianBlur></filter>
             <filter id="blurGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3"></feGaussianBlur></filter>
+            <filter id="blurSpray" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.6"></feGaussianBlur></filter>
+            <linearGradient id="duhaGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="260" y2="180" spreadMethod="repeat"><stop offset="0" stop-color="#E5484D"></stop><stop offset="0.17" stop-color="#F5A623"></stop><stop offset="0.34" stop-color="#F2D53C"></stop><stop offset="0.5" stop-color="#4CAF6E"></stop><stop offset="0.67" stop-color="#3A8FB7"></stop><stop offset="0.84" stop-color="#7A6AA8"></stop><stop offset="1" stop-color="#E5484D"></stop></linearGradient>
           </defs>
           <sc-for list="{{strokeLayers}}" as="l" hint-placeholder-count="0">
             <path d="{{l.d}}" fill="{{l.fill}}" stroke="{{l.color}}" stroke-width="{{l.width}}" stroke-opacity="{{l.opacity}}" fill-opacity="{{l.fillOpacity}}" stroke-dasharray="{{l.dash}}" stroke-linecap="round" stroke-linejoin="round" style="{{l.style}}" filter="{{l.filter}}"></path>
@@ -457,6 +459,38 @@ button{font-family:inherit;cursor:pointer}
 
     </div>
     <div style="{{kreslo.overlay}}"></div>
+  </div>
+
+  <!-- ===== GALERIE KRESEB ===== -->
+  <div style="{{galerie.wrap}}">
+    <div class="scr" style="width:100%;height:100%;box-sizing:border-box;background:#FBF5F0;display:flex;flex-direction:column;color:#2B1E22;overflow:hidden">
+      <div style="padding:22px 22px 6px;display:flex;align-items:center;gap:12px;flex-shrink:0">
+        <button onClick="{{pop}}" aria-label="Zpět" class="screenBtn" style="width:44px;height:44px;border-radius:22px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6E595F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+        </button>
+        <div style="flex-grow:1;min-width:0">
+          <div style="font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;color:#2B1E22">Naše kresby</div>
+          <div style="font-size:12px;color:#6E595F;margin-top:1px">{{galSub}}</div>
+        </div>
+      </div>
+      <div style="flex-grow:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 22px 24px">
+        <sc-if value="{{galEmpty}}" hint-placeholder-val="{{ false }}">
+          <div style="padding:40px 10px;text-align:center;color:#857076;font-size:14px;line-height:1.5">{{galEmptyText}}</div>
+        </sc-if>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px">
+          <sc-for list="{{galItems}}" as="g" hint-placeholder-count="4">
+            <button onClick="{{g.open}}" class="screenBtn" style="display:flex;flex-direction:column;background:#FFFFFF;border:1px solid #EFE2DC;border-radius:18px;overflow:hidden;text-align:left">
+              <span style="{{g.thumbStyle}}"></span>
+              <span style="display:block;padding:9px 12px 11px">
+                <span style="display:block;font-size:13px;font-weight:600;color:#2B1E22">{{g.who}}</span>
+                <span style="display:block;font-size:11px;color:#857076;margin-top:2px">{{g.when}}</span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+    <div style="{{galerie.overlay}}"></div>
   </div>
 
   <!-- ===== NÁKUPNÍ SEZNAM ===== -->
@@ -589,19 +623,22 @@ button{font-family:inherit;cursor:pointer}
         </button>
         <div>
           <div style="font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:600;color:#2B1E22">Doma je potřeba</div>
-          <div style="font-size:12px;color:#6E595F;margin-top:1px">ťukni, co je potřeba, a kdo to vezme</div>
+          <div style="font-size:12px;color:#6E595F;margin-top:1px">ťukni, kdo to vezme · přejetím doleva smažeš</div>
         </div>
       </div>
 
       <div style="flex-grow:1;min-height:0;overflow-y:auto;padding:12px 22px 12px;display:flex;flex-direction:column;gap:8px">
         <sc-for list="{{choresOpen}}" as="c" hint-placeholder-count="3">
-          <div style="display:flex;align-items:center;gap:10px;background:#FFFFFF;border:1px solid #EFE2DC;border-radius:18px;padding:8px 8px 8px 14px;flex-shrink:0">
+          <div style="position:relative;flex-shrink:0;border-radius:18px;touch-action:pan-y;user-select:none;-webkit-user-select:none" onPointerDown="{{c.swDown}}" onPointerMove="{{c.swMove}}" onPointerUp="{{c.swUp}}" onPointerCancel="{{c.swUp}}">
+          <div aria-hidden="true" style="{{c.delStyle}}">Smazat</div>
+          <div style="{{c.rowStyle}}">
             <span aria-hidden="true" style="font-size:20px;width:26px;text-align:center;flex-shrink:0">{{c.icon}}</span>
             <span style="flex-grow:1;min-width:0;font-size:15px;font-weight:500">{{c.name}}</span>
             <button onClick="{{c.cycle}}" aria-label="Kdo to udělá" style="{{c.whoStyle}}">{{c.who}}</button>
             <button onClick="{{c.done}}" aria-label="Hotovo" style="width:44px;height:44px;border-radius:14px;border:1.5px solid #D9C6C9;background:#F2E7E3;display:flex;align-items:center;justify-content:center;flex-shrink:0">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4E8A6B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
             </button>
+          </div>
           </div>
         </sc-for>
         <sc-if value="{{choresNone}}" hint-placeholder-val="{{ false }}">
@@ -936,19 +973,25 @@ button{font-family:inherit;cursor:pointer}
   }; }
   window.__dcStart = function(templateEl, Comp, props, key){
     tpl = templateEl; root = document.getElementById('app'); comp = new Comp(props);
-    const SK = 'tuk:' + key, SKIP = /^(stack|pendingPush|popping|dragging|dragDx|kolo|moodSheet|moodOpen|curPts|nakupDraft|nakupRenam|menuSent|menuDraft|choreDraft|denDraft|replayN|kresloToast|curBrush|curColor|curSize|stickerMenu|stickerSel|syncTick|tick|moodEditing|toast|tukAnim|viewDraw)/;
+    const SK = 'tuk:' + key, SKIP = /^(stack|pendingPush|popping|dragging|dragDx|kolo|moodSheet|moodOpen|curPts|nakupDraft|nakupRenam|menuSent|menuDraft|choreDraft|denDraft|replayN|kresloToast|curBrush|curColor|curSize|stickerMenu|stickerSel|syncTick|tick|moodEditing|toast|tukAnim|viewDraw|choreSwipe|gal)/;
     try { const saved = JSON.parse(localStorage.getItem(SK) || 'null'); if (saved) comp.state = Object.assign({}, comp.state, saved); } catch (e) {}
     let saveT = 0; window.__dcSave = function(){ clearTimeout(saveT); saveT = setTimeout(function(){ try { const o = {}; for (const k in comp.state) if (!SKIP.test(k)) o[k] = comp.state[k]; localStorage.setItem(SK, JSON.stringify(o)); } catch (e) {} }, 300); };
     ['click','input','keydown','pointerdown','pointermove','pointerup','pointercancel'].forEach(t => document.addEventListener(t, dispatch(t), t.startsWith('pointer') ? { passive: true } : false));
     document.addEventListener('scroll', dispatch('scroll'), true);
+    window.__tukBack = function (url) {
+      let same = false; try { same = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+      if (same && history.length > 1) { const here = location.href; history.back(); const t = setTimeout(function () { if (location.href === here && document.visibilityState === 'visible') location.replace(url); }, 700); window.addEventListener('pagehide', function () { clearTimeout(t); }, { once: true }); }
+      else location.replace(url);
+    };
+    document.addEventListener('click', function (ev) { const a = ev.target && ev.target.closest && ev.target.closest('a[aria-label="Zpět"]'); if (a && a.getAttribute('href')) { ev.preventDefault(); window.__tukBack(a.getAttribute('href')); } });
     const _onIn = dispatch('input'); document.addEventListener('change', (ev) => { if (ev.target && ev.target.type === 'file') _onIn(ev); });
     render();
   };
 })();
 </script>
 <script>window.TUK_CFG={"url": "https://slsgiccunxolbmwnefgq.supabase.co", "key": "sb_publishable_ZdcIsiq8LBrPZuq8JhDURQ_Gm8McSCO"};</script>
-<script src="vendor.js?v=1796306340"></script>
-<script src="sync.js?v=1796306340"></script>
+<script src="vendor.js?v=1796338892"></script>
+<script src="sync.js?v=1796338892"></script>
 <script>
 
 class Component extends DCLogic {
@@ -964,19 +1007,43 @@ class Component extends DCLogic {
     const stack = (this.state && this.state.stack) || ['dnes'];
     this.setState({ stack: [...stack, id], pendingPush: true, dragging: false, dragDx: 0 });
     setTimeout(() => this.setState({ pendingPush: false }), 16);
+    this._histInit();
+    try { history.pushState({ tukScr: stack.length + 1 }, ''); this._hist = (this._hist || 0) + 1; } catch (e) {}
+  }
+
+  // Systémové gesto „zpět" (přejetí od kraje) = o obrazovku zpět, stejně jako šipka.
+  _histInit() {
+    if (this._histOn || typeof window === 'undefined') return;
+    this._histOn = true;
+    window.addEventListener('popstate', () => {
+      if (!(this._hist > 0)) return;
+      this._hist--;
+      if (this._silentPop) { this._silentPop = false; return; }
+      const anim = !!this._uiPop; this._uiPop = false;
+      this._popNow(anim);
+    });
+  }
+
+  _popNow(anim) {
+    const cut = () => { const s = (this.state && this.state.stack) || ['dnes']; if (s.length > 1) this.setState({ stack: s.slice(0, -1), popping: false, dragging: false, dragDx: 0 }); else this.setState({ popping: false, dragDx: 0 }); };
+    const _st = (this.state && this.state.stack) || ['dnes'];
+    if (_st[_st.length - 1] === 'kreslo' && _st.length > 1) {
+      if (this._replayT) { clearInterval(this._replayT); this._replayT = null; }
+      if (this.state && this.state.viewDraw) this.setState({ viewDraw: null, replayN: null });
+    }
+    if (!anim) { cut(); return; }
+    this.setState({ popping: true, dragging: false });
+    setTimeout(cut, 300);
   }
 
   doPop() {
     const stack = (this.state && this.state.stack) || ['dnes'];
     if (stack.length < 2) {
-      if (this._deep && typeof location !== 'undefined') { const sy = this._S(); location.href = (sy && sy.role === 'miki') ? 'tvuj.html' : './'; }
+      if (this._deep && typeof location !== 'undefined') { const sy = this._S(); const home = (sy && sy.role === 'miki') ? 'tvuj.html' : './'; if (window.__tukBack) window.__tukBack(home); else location.href = home; }
       return;
     }
-    this.setState({ popping: true, dragging: false });
-    setTimeout(() => {
-      const s = (this.state && this.state.stack) || ['dnes'];
-      this.setState({ stack: s.slice(0, -1), popping: false, dragDx: 0 });
-    }, 300);
+    if (this._hist > 0) { this._uiPop = true; try { history.back(); return; } catch (e) { this._uiPop = false; } }
+    this._popNow(true);
   }
 
   onDown(e) {
@@ -1004,6 +1071,7 @@ class Component extends DCLogic {
       setTimeout(() => {
         const s = (this.state && this.state.stack) || ['dnes'];
         this.setState({ stack: s.slice(0, -1), popping: false, dragDx: 0 });
+        if (this._hist > 0) { this._silentPop = true; try { history.back(); } catch (e) { this._silentPop = false; } }
       }, 180);
     } else {
       this.setState({ dragging: false, dragDx: 0 });
@@ -1135,8 +1203,9 @@ class Component extends DCLogic {
   };
 
   // šířky štětců v px (velikost M); S = 0.55×, L = 1.9×
-  _brushBase = { tuzka: 2.2, pero: 4.5, fix: 9, zvyraz: 20, akvarel: 26, kreda: 7, neon: 13, guma: 22, razitko: 1 };
+  _brushBase = { tuzka: 2.2, pero: 4.5, fix: 9, zvyraz: 20, akvarel: 26, kreda: 7, neon: 13, guma: 22, razitko: 1, sprej: 17, marker: 13, duha: 10 };
   _sizeMul = { S: 0.55, M: 1, L: 1.9 };
+  _mul(z) { return typeof z === 'number' ? Math.max(0.3, Math.min(8, z)) : (this._sizeMul[z || 'M'] || 1); }
 
   // obrys tahu s proměnlivou šířkou podle přítlaku (Apple Pencil)
   outlineFromPts = (pts, base, minF, maxF) => {
@@ -1180,7 +1249,7 @@ class Component extends DCLogic {
   };
 
   layersFor = (s, ptsOverride) => {
-    const mul = this._sizeMul[s.size || 'M'] || 1;
+    const mul = this._mul(s.size);
     const w = (this._brushBase[s.brush] || 3) * mul;
     const base = { fill: 'none', fillOpacity: 1, dash: 'none', style: '', filter: 'none', opacity: 1, width: w, color: s.color };
     if (s.type === 'sticker') return [];
@@ -1210,6 +1279,13 @@ class Component extends DCLogic {
         Object.assign({}, base, { d, width: Math.max(1.6, w * 0.2), color: '#FFFFFF', opacity: 0.95 })
       ];
       case 'guma': return [Object.assign({}, base, { d, color: '#FFFFFF' })];
+      case 'marker': return [Object.assign({}, base, { d })];
+      case 'duha': return [Object.assign({}, base, { d, color: 'url(#duhaGrad)' })];
+      case 'sprej': return [
+        Object.assign({}, base, { d, width: w * 1.7, opacity: 0.3, dash: `0.1 ${(w * 0.34).toFixed(1)}`, filter: 'url(#blurSpray)' }),
+        Object.assign({}, base, { d, width: w * 1.25, opacity: 0.35, filter: 'url(#blurSoft)' }),
+        Object.assign({}, base, { d, width: w * 0.8, opacity: 0.95, filter: 'url(#blurSpray)' })
+      ];
       default: return [Object.assign({}, base, { d })];
     }
   };
@@ -1377,6 +1453,68 @@ class Component extends DCLogic {
     });
   };
 
+  _thumbOf(strokes, kvb) {
+    const W = (kvb && kvb.w) || 346, H = (kvb && kvb.h) || 560;
+    const OP = { fix: 60, zvyraz: 32, akvarel: 28, kreda: 60, tuzka: 85 };
+    const make = (maxPts) => {
+      const s = [];
+      for (const st of strokes || []) {
+        if (st.type === 'sticker') { s.push(['s', Math.round(st.x), Math.round(st.y), Math.round(st.w), Math.round(st.h)]); continue; }
+        const mul = this._mul(st.size);
+        if (st.type === 'stamp') { s.push(['h', st.color, Math.round(st.x), Math.round(st.y), Math.round(9 * mul)]); continue; }
+        const pts = st.pts || []; if (!pts.length) continue;
+        const step = Math.max(1, Math.ceil(pts.length / maxPts)); const o = [];
+        for (let i = 0; i < pts.length; i += step) o.push(Math.round(pts[i].x) + ',' + Math.round(pts[i].y));
+        const l = pts[pts.length - 1]; o.push(Math.round(l.x) + ',' + Math.round(l.y));
+        s.push(['p', st.brush === 'guma' ? '#FFFFFF' : st.brush === 'duha' ? '#F5A623' : st.color, Math.max(1, Math.round((this._brushBase[st.brush] || 3) * mul)), OP[st.brush] || 100, o.join(' ')]);
+      }
+      return { w: Math.round(W), h: Math.round(H), s };
+    };
+    let th = make(28);
+    for (const n of [14, 7, 4]) { if (JSON.stringify(th).length <= 16000) break; th = make(n); }
+    if (JSON.stringify(th).length > 16000) th.s = th.s.slice(-250);
+    return th;
+  }
+
+  _thumbUrl(th) {
+    if (!th || !th.s) return '';
+    const ok = (c) => /^#[0-9a-fA-F]{3,8}$/.test(c) ? c : '#2B1E22';
+    let b = '';
+    for (const a of th.s) {
+      if (a[0] === 'p') b += '<polyline points="' + String(a[4]).replace(/[^0-9 ,.-]/g, '') + '" fill="none" stroke="' + ok(a[1]) + '" stroke-width="' + (+a[2] || 2) + '" stroke-opacity="' + ((+a[3] || 100) / 100) + '" stroke-linecap="round" stroke-linejoin="round"/>';
+      else if (a[0] === 'h') b += '<circle cx="' + (+a[2] || 0) + '" cy="' + (+a[3] || 0) + '" r="' + (+a[4] || 9) + '" fill="' + ok(a[1]) + '"/>';
+      else if (a[0] === 's') b += '<rect x="' + (+a[1] || 0) + '" y="' + (+a[2] || 0) + '" width="' + (+a[3] || 0) + '" height="' + (+a[4] || 0) + '" rx="8" fill="#F7E4E9"/>';
+    }
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (+th.w || 346) + ' ' + (+th.h || 560) + '">' + b + '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  loadGal = () => {
+    const sy = this._S(); if (!sy || !sy.drawList) { this.setState({ gal: { items: [], loaded: true } }); return; }
+    const prev = (this.state && this.state.gal) || {};
+    this.setState({ gal: { items: prev.items || [], loaded: !!prev.loaded, loading: true } });
+    sy.drawList().then((items) => {
+      this.setState({ gal: { items: items || [], loaded: true } });
+      const miss = (items || []).filter((x) => !x.th).slice(0, 12);
+      const next = () => {
+        const it = miss.shift(); if (!it) return;
+        sy.drawGet(it.id).then((d) => {
+          const data = d.data || {}; const th = this._thumbOf(data.strokes || [], data.kvb);
+          const g = (this.state && this.state.gal) || { items: [] };
+          this.setState({ gal: Object.assign({}, g, { items: (g.items || []).map((x) => x.id === it.id ? Object.assign({}, x, { th }) : x) }) });
+          if (sy.drawThumb) sy.drawThumb(it.id, th).catch(() => {});
+        }).catch(() => {}).then(next);
+      };
+      next();
+    }).catch(() => { this.setState({ gal: { items: prev.items || [], loaded: true, failed: true } }); });
+  };
+
+  openFromGal = (id) => {
+    const stack = (this.state && this.state.stack) || ['dnes'];
+    if (stack.indexOf('kreslo') !== -1) { this.doPop(); setTimeout(() => this.openDraw(id), 380); }
+    else { this.push('kreslo'); this.openDraw(id); }
+  };
+
   openDraw = (id) => {
     const sy = this._S(); if (!sy || !id) return;
     this.setState({ viewDraw: { id, loading: true, strokes: [], kvb: { w: 346, h: 560 } }, stickerSel: null, stickerMenu: false, replayN: null });
@@ -1418,11 +1556,12 @@ class Component extends DCLogic {
       const out = strokes.map((st) => st.type === 'stroke' ? { type: 'stroke', brush: st.brush, color: st.color, size: st.size, pts: st.pts.map((q) => ({ x: r1(q.x), y: r1(q.y), p: Math.round(q.p * 100) / 100 })) }
         : st.type === 'sticker' ? { type: 'sticker', src: st.src, x: r1(st.x), y: r1(st.y), w: r1(st.w), h: r1(st.h) } : { type: 'stamp', x: r1(st.x), y: r1(st.y), color: st.color, size: st.size });
       const payload = { kvb: this.state.kvb || { w: 346, h: 560 }, strokes: out };
+      const _th = this._thumbOf(out, payload.kvb);
       const to = sy.role === 'miki' ? 'Teri' : 'Mikimu';
       if (JSON.stringify(payload).length > 1800000) { this._toast('Kresba je moc velká. Zkus ubrat samolepky.'); return; }
       const id = sy.uuid();
       this._sending = true; this._toast('Posílám…');
-      sy.drawPut(id, payload).then(() => {
+      sy.drawPut(id, Object.assign({}, payload, { th: _th })).then(() => {
         this._sending = false; sy.ev('kresba', null, null, id);
         this.setState({ drawSent: true }); this._toast('Posláno ' + to + ' ♥');
       }).catch(() => { this._sending = false; this._toast('Nepodařilo se odeslat. Zkus to znovu.'); });
@@ -1541,10 +1680,12 @@ class Component extends DCLogic {
     if (!this._hashInit && typeof location !== 'undefined') {
       this._hashInit = true;
       const _h = (location.hash || '').replace('#', '');
-      const _map = { nakup: 'nakup', doma: 'domaScr', den: 'den', nalada: 'nalada', kreslo: 'kreslo' };
+      const _map = { nakup: 'nakup', doma: 'domaScr', den: 'den', nalada: 'nalada', kreslo: 'kreslo', galerie: 'galerie' };
+      if (_h === 'galerie') this._galWant = true;
       if (_map[_h]) { this._deep = true; this.state = Object.assign({}, this.state, { stack: [_map[_h]] }); }
       else if (_h.indexOf('kresba-') === 0) { this._deep = true; this._viewId = _h.slice(7); this.state = Object.assign({}, this.state, { stack: ['kreslo'] }); }
     }
+    if (this._galWant && SY) { this._galWant = false; setTimeout(() => this.loadGal(), 0); }
     if (this._viewId && SY) { const _vid = this._viewId; this._viewId = null; setTimeout(() => this.openDraw(_vid), 0);
     }
     const stack = (this.state && this.state.stack) || ['dnes'];
@@ -1584,6 +1725,7 @@ class Component extends DCLogic {
     const kolo = paramsFor('kolo');
     const kreslo = paramsFor('kreslo');
     const nakup = paramsFor('nakup');
+    const galerie = paramsFor('galerie');
     const nalada = paramsFor('nalada');
     const den = paramsFor('den');
     const domaScr = paramsFor('domaScr');
@@ -1594,6 +1736,18 @@ class Component extends DCLogic {
     const goKolo = () => this.push('kolo');
     const goKreslo = () => this.push('kreslo');
     const goNakup = () => this.push('nakup');
+    const goGalerie = () => { this.push('galerie'); this.loadGal(); };
+    const _gal = (this.state && this.state.gal) || { items: [] };
+    const _gWho = (r) => r === 'miki' ? 'Miki' : r === 'teri' ? 'Teri' : '';
+    const _gWhen = (at) => { const d = new Date(at); return d.getDate() + '. ' + (d.getMonth() + 1) + '. ' + d.getFullYear() + ' · ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+    const galItems = (_gal.items || []).map((x) => {
+      const u = this._thumbUrl(x.th);
+      return { who: _gWho(x.who) + ' nakreslil' + (x.who === 'teri' ? 'a' : ''), when: _gWhen(x.at), open: () => this.openFromGal(x.id),
+        thumbStyle: 'display:block;width:100%;aspect-ratio:1/1;background:#FFFFFF ' + (u ? 'url("' + u + '") center/contain no-repeat' : '') + ';border-bottom:1px solid #F0E4DF' };
+    });
+    const galEmpty = !galItems.length;
+    const galEmptyText = !SY ? 'Kresby, které si pošlete, se budou ukládat sem.' : (_gal.failed ? 'Galerii se nepodařilo načíst. Zkus to znovu.' : (!_gal.loaded ? 'Načítám…' : 'Zatím tu nic není. Nakresli něco a pošli to ♥'));
+    const galSub = galItems.length ? galItems.length + ' ' + (galItems.length === 1 ? 'kresba' : galItems.length < 5 ? 'kresby' : 'kreseb') + ' · ťukni a přehraj' : 'všechno, co si pošlete';
     const goDoma = () => this.push('domaScr');
     const goVzkaz = () => this.push('vzkazScr');
     const goDen = () => { this.setState({ denOffset: 0 }); this.push('den'); };
@@ -1796,7 +1950,10 @@ class Component extends DCLogic {
       { id: 'pero', icon: '🖋️', label: 'Pero' },
       { id: 'fix', icon: '🖊️', label: 'Fix' },
       { id: 'zvyraz', icon: '🖍️', label: 'Zvýrazňovač' },
-      { id: 'akvarel', icon: '🖌️', label: 'Akvarel' },
+      { id: 'marker', icon: '🖌️', label: 'Marker' },
+      { id: 'sprej', icon: '💨', label: 'Sprej' },
+      { id: 'duha', icon: '🌈', label: 'Duha' },
+      { id: 'akvarel', icon: '💧', label: 'Akvarel' },
       { id: 'kreda', icon: '〰️', label: 'Křída' },
       { id: 'neon', icon: '✨', label: 'Neon' },
       { id: 'razitko', icon: '💗', label: 'Srdíčko' },
@@ -1826,6 +1983,10 @@ class Component extends DCLogic {
         pick: () => this.setState({ drawColor: hex })
       };
     });
+    const _szMul = this._mul(kst.drawSize);
+    const kresloSizeV = Math.round(Math.max(0, Math.min(100, 100 * Math.log(_szMul / 0.4) / Math.log(15))));
+    const kresloSizeSet = (e) => { const v = Math.max(0, Math.min(100, +e.target.value || 0)); this.setState({ drawSize: Math.round(0.4 * Math.pow(15, v / 100) * 100) / 100 }); };
+    const _dotPx = Math.max(3, Math.min(28, (this._brushBase[kst.brush || 'tuzka'] || 3) * _szMul * 0.8));
     const sizeDefs = [['S', 'Tenká', 6], ['M', 'Střední', 10], ['L', 'Silná', 16]];
     const sizeSel = kst.drawSize || 'M';
     const kresloSizes = sizeDefs.map(([id, label, dotPx]) => {
@@ -2109,7 +2270,24 @@ class Component extends DCLogic {
     const setChores = (next) => this.setState({ chores: next });
     const WHO = ['Kdokoli', 'Miki', 'Teri', 'Spolu'];
     const _hhmm = () => { const d = new Date(); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+    const _sw = (this.state && this.state.choreSwipe) || null;
+    const choreDel = (c) => { if (SY) SY.itemDel(c.id); else setChores(chores.filter((x) => x.id !== c.id)); };
     const choresOpen = chores.filter((c) => !c.done).map((c) => ({
+      delStyle: 'position:absolute;left:0;right:0;top:0;bottom:0;box-sizing:border-box;border-radius:18px;background:#C0392B;display:flex;align-items:center;justify-content:flex-end;padding-right:16px;font-size:13px;font-weight:600;color:#FFFFFF;opacity:' + ((_sw && _sw.id === c.id) ? 1 : 0),
+      rowStyle: 'position:relative;display:flex;align-items:center;gap:10px;background:#FFFFFF;border:1px solid #EFE2DC;border-radius:18px;padding:8px 8px 8px 14px;transform:translateX(' + ((_sw && _sw.id === c.id) ? _sw.dx : 0) + 'px);transition:' + ((_sw && _sw.id === c.id && _sw.live) ? 'none' : 'transform .18s ease'),
+      swDown: (e) => { if (e.pointerType === 'mouse' && e.button) return; this._swS = { id: c.id, x: e.clientX, y: e.clientY, on: false }; },
+      swMove: (e) => {
+        const w = this._swS; if (!w || w.id !== c.id) return;
+        const dx = e.clientX - w.x, dy = e.clientY - w.y;
+        if (!w.on) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { this._swS = null; return; } if (dx > -10) return; w.on = true; }
+        this.setState({ choreSwipe: { id: c.id, dx: Math.max(-220, Math.min(0, dx)), live: true } });
+      },
+      swUp: () => {
+        const w = this._swS; this._swS = null; if (!w || !w.on) return;
+        const cur = (this.state && this.state.choreSwipe) || null;
+        if (cur && cur.id === c.id && cur.dx <= -110) { this.setState({ choreSwipe: { id: c.id, dx: -600, live: false } }); setTimeout(() => { choreDel(c); this.setState({ choreSwipe: null }); }, 170); }
+        else this.setState({ choreSwipe: null });
+      },
       name: c.name, icon: choreIcon(c.name), who: c.who,
       whoStyle: 'flex-shrink:0;min-height:36px;padding:0 11px;border-radius:12px;border:none;font-family:inherit;font-size:12px;font-weight:600;background:' + ({ Miki: '#2B1E22', Teri: '#BE4668', Spolu: '#6B5AA8' }[c.who] || '#F2E7E3') + ';color:' + (c.who === 'Kdokoli' ? '#6E595F' : '#FFFFFF'),
       cycle: () => { const nw = WHO[(WHO.indexOf(c.who) + 1) % WHO.length]; if (SY) SY.item({ id: c.id, who: nw }); else setChores(chores.map((x) => x.id !== c.id ? x : { ...x, who: nw })); },
@@ -2230,6 +2408,7 @@ class Component extends DCLogic {
       onEnergyV: (ev) => this.setState(Object.assign({}, moodBuf, { energyV: Number(ev.target.value) })),
       dnes, menu, kolo, kreslo, nakup,
       goDnes, goMenu, goKolo, goKreslo, goNakup, pop,
+      galerie, goGalerie, galItems, galEmpty, galEmptyText, galSub,
       showGrip: stack.length > 1,
       moods, picked: !!moodSel,
       menuCats, menuItems, menuHasSel: !!_pickKeys.length, menuNoSel: !_pickKeys.length,
@@ -2253,7 +2432,8 @@ class Component extends DCLogic {
       koloShowSpin: !koloResultVal, koloShowResult: !!koloResultVal, koloResult: koloResultVal || '',
       koloResultSub: (() => { if (koloCat !== 'vecer' || !koloResultVal) return ''; const c = (this._vecerCombos || []).find((x) => x.label === koloResultVal); return c ? 'a pak: ' + c.after.label : ''; })(),
       useInMenu,
-      kresloBrushes, kresloColors, kresloSizes,
+      kresloBrushes, kresloColors, kresloSizes, kresloSizeV, kresloSizeSet,
+      kresloSizeDot: 'display:block;border-radius:50%;width:' + _dotPx.toFixed(1) + 'px;height:' + _dotPx.toFixed(1) + 'px;background:' + ((kst.brush === 'guma') ? '#D9C6C9' : colorSel),
       stickerImgs, stickerMenuOpen: !!kst.stickerMenu && stickerSel === null, stickerEditing: stickerSel !== null && !replaying,
       stickerMenuToggle: () => this.setState({ stickerMenu: !kst.stickerMenu, stickerSel: null }),
       stickerBtnStyle: 'height:40px;min-width:40px;justify-content:center;border-radius:12px;border:none;display:flex;align-items:center;gap:6px;padding:0 11px;font-family:inherit;font-size:12px;font-weight:600;background:' + (kst.stickerMenu ? '#2B1E22' : '#FFFFFF') + ';color:' + (kst.stickerMenu ? '#FFFFFF' : '#2B1E22'),

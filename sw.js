@@ -5,7 +5,6 @@ self.addEventListener('push', function (e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : '' }; }
   var opt = { body: d.body || '', icon: 'icon-180.png', badge: 'icon-180.png', data: { url: d.url || './' } };
-  if (d.tag) opt.tag = d.tag;
   e.waitUntil(self.registration.showNotification(d.title || 'Ťuk', opt));
 });
 self.addEventListener('notificationclick', function (e) {

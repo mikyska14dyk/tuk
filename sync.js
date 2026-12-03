@@ -72,6 +72,8 @@
 
   var NOTIFY = { tuk: 1, vzkaz: 1, ps: 1, menu: 1, kupon: 1, kresba: 1, ok: 1 };
   S.drawPut = function (id, data) { return sb.rpc('tuk_draw_put', { p_id: id, p_data: data }).then(function (r) { if (r.error) throw r.error; }); };
+  S.drawList = function () { return sb.rpc('tuk_draw_list').then(function (r) { if (r.error) throw r.error; return r.data || []; }); };
+  S.drawThumb = function (id, th) { return sb.rpc('tuk_draw_thumb', { p_id: id, p_th: th }).then(function (r) { if (r.error) throw r.error; }); };
   S.drawGet = function (id) { return sb.rpc('tuk_draw_get', { p_id: id }).then(function (r) { if (r.error || !r.data) throw (r.error || new Error('none')); return r.data; }); };
 
   /* ---------- upozornění ---------- */
@@ -131,6 +133,28 @@
     row.appendChild(y); row.appendChild(n); b.appendChild(row); document.body.appendChild(b);
   }
 
+  /* upozornění druhému: fronta přežije zavření appky a zkouší se znovu */
+  S._ntf = []; try { S._ntf = JSON.parse(localStorage.getItem('tuk:ntf') || '[]') || []; } catch (e) {}
+  function saveNtf() { try { localStorage.setItem('tuk:ntf', JSON.stringify(S._ntf.slice(-40))); } catch (e) {} }
+  function notifyFlush() {
+    if (S._ntfBusy || !S._ntf.length || S.mode !== 'on') return;
+    S._ntfBusy = true;
+    var ids = S._ntf.slice(0, 20);
+    var done = function (ok) {
+      S._ntfBusy = false;
+      if (ok) { S._ntf = S._ntf.filter(function (x) { return ids.indexOf(x) < 0; }); saveNtf(); if (S._ntf.length) notifyFlush(); }
+    };
+    try {
+      sb.functions.invoke('tuk-push', { body: { action: 'notify', ids: ids } }).then(function (r) { done(!r.error); }, function () { done(false); });
+    } catch (e) { done(false); }
+  }
+  /* zařízení s povoleným upozorněním se při každém otevření znovu ohlásí (adresa se může změnit) */
+  function pushRefresh() {
+    if (!PUSH_OK || S._pushRef || S.mode !== 'on' || !S.role) return;
+    if (Notification.permission !== 'granted') return;
+    S._pushRef = true;
+    subscribe().catch(function () { S._pushRef = false; });
+  }
   function isDenied(e) { return e && (e.code === '42501' || /not_member/.test(e.message || '')); }
   function flush() {
     if (S._busy || !S._out.length || S.mode !== 'on') return;
@@ -140,7 +164,8 @@
       if (r.error) throw r.error;
       S._out.splice(0, batch.length); saveOut(); S._fails = 0; S._busy = false;
       var ids = batch.filter(function (op) { return op.t === 'event' && NOTIFY[op.kind]; }).map(function (op) { return op.id; });
-      if (ids.length) { try { sb.functions.invoke('tuk-push', { body: { action: 'notify', ids: ids } }).catch(function () {}); } catch (e2) {} }
+      if (ids.length) { S._ntf = S._ntf.concat(ids); saveNtf(); }
+      notifyFlush();
       if (S._out.length) flush(); else pull();
     }).catch(function (e) {
       S._busy = false; S._fails++;
@@ -167,6 +192,7 @@
       S._fails = 0;
       if (changed) { saveCache(); route(); overlays(); emit(); }
       if (!S._pushAsked && S.role) { S._pushAsked = true; setTimeout(pushBanner, 1200); }
+      pushRefresh(); notifyFlush();
     }).catch(function (e) {
       S._fails++;
       if (isDenied(e)) notMember();
@@ -211,7 +237,7 @@
     var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
     var h = location.hash.replace('#', '');
     if (S.role === 'miki') {
-      if (page === 'tuk.html' || page === 'kupony.html' || (page === 'index.html' && ['nakup', 'doma', 'den', 'nalada', 'kreslo'].indexOf(h) < 0 && h.indexOf('kresba-') !== 0)) location.replace('tvuj.html');
+      if (page === 'tuk.html' || page === 'kupony.html' || (page === 'index.html' && ['nakup', 'doma', 'den', 'nalada', 'kreslo', 'galerie'].indexOf(h) < 0 && h.indexOf('kresba-') !== 0)) location.replace('tvuj.html');
     } else if (page === 'tvuj.html') location.replace('./');
   }
 
@@ -324,7 +350,7 @@
     } catch (e) {}
   }
   function signedOut(msg) {
-    S.mode = 'out'; S.role = null; S.v = 0; S.loaded = false; S._out = []; S._pushAsked = false; var pb = document.getElementById('tuk-push'); if (pb) pb.remove();
+    S.mode = 'out'; S.role = null; S.v = 0; S.loaded = false; S._out = []; S._ntf = []; saveNtf(); S._pushRef = false; S._pushAsked = false; var pb = document.getElementById('tuk-push'); if (pb) pb.remove();
     S.data = { events: [], lists: [], items: [], moods: [] };
     try { localStorage.removeItem(LSC); localStorage.removeItem(LSO); } catch (e) {}
     try { sb.removeAllChannels(); } catch (e) {}

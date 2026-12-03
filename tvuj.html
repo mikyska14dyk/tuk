@@ -189,19 +189,25 @@ body{margin:0;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:anti
   }; }
   window.__dcStart = function(templateEl, Comp, props, key){
     tpl = templateEl; root = document.getElementById('app'); comp = new Comp(props);
-    const SK = 'tuk:' + key, SKIP = /^(stack|pendingPush|popping|dragging|dragDx|kolo|moodSheet|moodOpen|curPts|nakupDraft|nakupRenam|menuSent|menuDraft|choreDraft|denDraft|replayN|kresloToast|curBrush|curColor|curSize|stickerMenu|stickerSel|syncTick|tick|moodEditing|toast|tukAnim|viewDraw)/;
+    const SK = 'tuk:' + key, SKIP = /^(stack|pendingPush|popping|dragging|dragDx|kolo|moodSheet|moodOpen|curPts|nakupDraft|nakupRenam|menuSent|menuDraft|choreDraft|denDraft|replayN|kresloToast|curBrush|curColor|curSize|stickerMenu|stickerSel|syncTick|tick|moodEditing|toast|tukAnim|viewDraw|choreSwipe|gal)/;
     try { const saved = JSON.parse(localStorage.getItem(SK) || 'null'); if (saved) comp.state = Object.assign({}, comp.state, saved); } catch (e) {}
     let saveT = 0; window.__dcSave = function(){ clearTimeout(saveT); saveT = setTimeout(function(){ try { const o = {}; for (const k in comp.state) if (!SKIP.test(k)) o[k] = comp.state[k]; localStorage.setItem(SK, JSON.stringify(o)); } catch (e) {} }, 300); };
     ['click','input','keydown','pointerdown','pointermove','pointerup','pointercancel'].forEach(t => document.addEventListener(t, dispatch(t), t.startsWith('pointer') ? { passive: true } : false));
     document.addEventListener('scroll', dispatch('scroll'), true);
+    window.__tukBack = function (url) {
+      let same = false; try { same = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+      if (same && history.length > 1) { const here = location.href; history.back(); const t = setTimeout(function () { if (location.href === here && document.visibilityState === 'visible') location.replace(url); }, 700); window.addEventListener('pagehide', function () { clearTimeout(t); }, { once: true }); }
+      else location.replace(url);
+    };
+    document.addEventListener('click', function (ev) { const a = ev.target && ev.target.closest && ev.target.closest('a[aria-label="Zpět"]'); if (a && a.getAttribute('href')) { ev.preventDefault(); window.__tukBack(a.getAttribute('href')); } });
     const _onIn = dispatch('input'); document.addEventListener('change', (ev) => { if (ev.target && ev.target.type === 'file') _onIn(ev); });
     render();
   };
 })();
 </script>
 <script>window.TUK_CFG={"url": "https://slsgiccunxolbmwnefgq.supabase.co", "key": "sb_publishable_ZdcIsiq8LBrPZuq8JhDURQ_Gm8McSCO"};</script>
-<script src="vendor.js?v=1796306340"></script>
-<script src="sync.js?v=1796306340"></script>
+<script src="vendor.js?v=1796338892"></script>
+<script src="sync.js?v=1796338892"></script>
 <script>
 
 class Component extends DCLogic {
@@ -271,6 +277,7 @@ class Component extends DCLogic {
       { href: 'index.html#doma', icon: '🧺', title: 'Doma je potřeba', sub: openHome ? openHome + ' ' + pl(openHome, 'věc', 'věci', 'věcí') : 'všechno hotovo' },
       { href: 'index.html#den', icon: '🗓️', title: 'Náš den', sub: 'co se dnes dělo' },
       { href: 'index.html#kreslo', icon: '✏️', title: 'Nakreslit Teri', sub: 'prstem nebo tužkou' },
+      { href: 'index.html#galerie', icon: '🖼️', title: 'Naše kresby', sub: 'galerie všeho, co jste si poslali' },
       { href: 'index.html#nalada', icon: '🙂', title: 'Nálady', sub: myMood ? 'tvoje: ' + word(myMood.mood) : 'nastav i tu svoji' }
     ];
     return {
