@@ -88,20 +88,37 @@
     var pad = '='.repeat((4 - str.length % 4) % 4), raw = atob((str + pad).replace(/-/g, '+').replace(/_/g, '/'));
     var out = new Uint8Array(raw.length); for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i); return out;
   }
-  function subscribe() {
-    return swReg().then(function (reg) {
-      return reg.pushManager.getSubscription().then(function (sub) {
-        if (sub) return sub;
-        return sb.functions.invoke('tuk-push', { body: { action: 'key' } }).then(function (r) {
-          if (r.error || !r.data || !r.data.key) throw (r.error || new Error('nokey'));
-          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(r.data.key) });
-        });
-      });
-    }).then(function (sub) {
-      var j = sub.toJSON();
-      return sb.rpc('tuk_push_sub', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth }).then(function (r) { if (r.error) throw r.error; S._pushOn = true; });
+  function newSub(reg) {
+    return sb.functions.invoke('tuk-push', { body: { action: 'key' } }).then(function (r) {
+      if (r.error || !r.data || !r.data.key) throw (r.error || new Error('nokey'));
+      return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(r.data.key) });
     });
   }
+  function regSub(sub) {
+    var j = sub.toJSON();
+    return sb.rpc('tuk_push_sub2', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth }).then(function (r) { if (r.error) throw r.error; return r.data; });
+  }
+  /* Ohlásí zařízení serveru. Když server ví, že Apple starou adresu zrušil, založí se nová. */
+  function subscribe(fresh) {
+    return swReg().then(function (reg) {
+      try { reg.update(); } catch (e) {}
+      return reg.pushManager.getSubscription().then(function (sub) {
+        if (sub && fresh) return sub.unsubscribe().catch(function () {}).then(function () { return newSub(reg); });
+        return sub || newSub(reg);
+      }).then(function (sub) {
+        return regSub(sub).then(function (st) {
+          if (st !== 'dead') return st;
+          return sub.unsubscribe().catch(function () {}).then(function () { return newSub(reg); }).then(regSub);
+        });
+      });
+    }).then(function (st) { S._pushOn = true; S._pushAt = Date.now(); return st; });
+  }
+  S.pushTest = function () {
+    return subscribe().then(function () { return sb.functions.invoke('tuk-push', { body: { action: 'test' } }); }).then(function (r) {
+      if (r.error) throw r.error; return r.data || {};
+    });
+  };
+  S.pushReset = function () { return subscribe(true); };
   S.pushState = function () { return !PUSH_OK ? 'unsupported' : Notification.permission; };
   S.pushEnable = function () {
     if (!PUSH_OK) return Promise.reject(new Error('unsupported'));
@@ -150,10 +167,11 @@
   }
   /* zařízení s povoleným upozorněním se při každém otevření znovu ohlásí (adresa se může změnit) */
   function pushRefresh() {
-    if (!PUSH_OK || S._pushRef || S.mode !== 'on' || !S.role) return;
+    if (!PUSH_OK || S._pushBusy || S.mode !== 'on' || !S.role) return;
     if (Notification.permission !== 'granted') return;
-    S._pushRef = true;
-    subscribe().catch(function () { S._pushRef = false; });
+    if (S._pushAt && Date.now() - S._pushAt < 5 * 60 * 1000) return;
+    S._pushBusy = true;
+    subscribe().then(function () { S._pushBusy = false; }, function () { S._pushBusy = false; });
   }
   function isDenied(e) { return e && (e.code === '42501' || /not_member/.test(e.message || '')); }
   function flush() {
@@ -333,6 +351,28 @@
       bp.onclick = function () { bg.remove(); S.pushEnable().then(function () { toast('Upozornění jsou zapnutá ♥'); var x = document.getElementById('tuk-push'); if (x) x.remove(); }).catch(function () { toast('Upozornění se nepodařilo zapnout.'); }); };
       sh.appendChild(bp);
     }
+    if (ps === 'granted') {
+      var bt = el('button', 'height:50px;border:1px solid #E6D6D0;border-radius:16px;background:#FFFFFF;color:#8F2F4C;font:600 15px ' + FONT, 'Vyzkoušet upozornění');
+      var info = el('div', 'font-size:12px;line-height:1.45;color:#6E595F;display:none');
+      bt.onclick = function () {
+        bt.disabled = true; bt.textContent = 'Posílám zkoušku…'; info.style.display = 'block'; info.textContent = '';
+        S.pushTest().then(function (d) {
+          var bad = (d.results || []).filter(function (x) { return !(x.status >= 200 && x.status < 300); });
+          var gone = bad.some(function (x) { return x.status === 404 || x.status === 410; });
+          if (gone) return S.pushReset().then(function () { return S.pushTest(); });
+          return d;
+        }).then(function (d) {
+          bt.disabled = false; bt.textContent = 'Vyzkoušet upozornění';
+          var bad = (d.results || []).filter(function (x) { return !(x.status >= 200 && x.status < 300); });
+          info.textContent = d.sent ? ('Odesláno na ' + d.sent + (d.sent === 1 ? ' tvoje zařízení' : ' tvoje zařízení') + '. Zamkni telefon – do pár vteřin má přijít „Ťuk · zkouška".' + (bad.length ? ' Neprošlo: ' + bad.map(function (x) { return x.status; }).join(', ') + '.' : ''))
+            : ('Zkouška neprošla (' + (bad.map(function (x) { return x.status + (x.err ? ' ' + String(x.err).slice(0, 60) : ''); }).join('; ') || d.error || 'žádné zařízení') + '). Pošli Mikimu screenshot.');
+        }).catch(function (e) {
+          bt.disabled = false; bt.textContent = 'Vyzkoušet upozornění';
+          info.textContent = 'Zkoušku se nepodařilo odeslat (' + String((e && e.message) || e).slice(0, 80) + ').';
+        });
+      };
+      sh.appendChild(bt); sh.appendChild(info);
+    }
     var b1 = el('button', 'height:50px;border:none;border-radius:16px;background:#2B1E22;color:#FFFFFF;font:600 15px ' + FONT, 'Zavřít');
     var b2 = el('button', 'height:50px;border:1px solid #E6D6D0;border-radius:16px;background:#FFFFFF;color:#B03A3A;font:600 15px ' + FONT, 'Odhlásit se');
     b1.onclick = function () { bg.remove(); };
@@ -350,7 +390,7 @@
     } catch (e) {}
   }
   function signedOut(msg) {
-    S.mode = 'out'; S.role = null; S.v = 0; S.loaded = false; S._out = []; S._ntf = []; saveNtf(); S._pushRef = false; S._pushAsked = false; var pb = document.getElementById('tuk-push'); if (pb) pb.remove();
+    S.mode = 'out'; S.role = null; S.v = 0; S.loaded = false; S._out = []; S._ntf = []; saveNtf(); S._pushAt = 0; S._pushAsked = false; var pb = document.getElementById('tuk-push'); if (pb) pb.remove();
     S.data = { events: [], lists: [], items: [], moods: [] };
     try { localStorage.removeItem(LSC); localStorage.removeItem(LSO); } catch (e) {}
     try { sb.removeAllChannels(); } catch (e) {}
@@ -374,7 +414,7 @@
       }, 0);
     });
     setInterval(function () { if (document.visibilityState === 'visible' && S.mode === 'on') { flush(); pull(); } }, 5000);
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') S.refresh(); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { S.refresh(); pushRefresh(); notifyFlush(); } });
     window.addEventListener('online', S.refresh);
     window.addEventListener('pageshow', S.refresh);
   }
