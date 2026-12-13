@@ -220,7 +220,7 @@
       S._fails = 0;
       if (changed) { saveCache(); route(); overlays(); emit(); }
       if (!S._pushAsked && S.role) { S._pushAsked = true; setTimeout(pushBanner, 1200); }
-      pushRefresh(); notifyFlush();
+      pushRefresh(); notifyFlush(); gameBadge();
     }).catch(function (e) {
       S._fails++;
       if (isDenied(e)) notMember();
@@ -230,6 +230,30 @@
     });
   }
   S.refresh = function () { flush(); pull(); };
+
+  /* ---------- odznak u Her: kolik partií čeká na můj tah ---------- */
+  var gbAt = 0, gbV = -1, gbObs = null;
+  function gbPaint() {
+    var n = S.gameTurns || 0, ls = document.querySelectorAll('a[href="hry.html"]');
+    for (var i = 0; i < ls.length; i++) {
+      var cur = ls[i].getAttribute('data-hry');
+      if (n > 0 && cur !== String(n)) ls[i].setAttribute('data-hry', String(n));
+      else if (!n && cur !== null) ls[i].removeAttribute('data-hry');
+    }
+  }
+  function gameBadge() {
+    if (S.mode !== 'on' || !S.role) return;
+    if (!document.getElementById('tuk-hry-css')) {
+      var st = document.createElement('style'); st.id = 'tuk-hry-css';
+      st.textContent = 'a[href="hry.html"]{position:relative}a[href="hry.html"][data-hry]::after{content:attr(data-hry);position:absolute;top:50%;right:14px;transform:translateY(-50%);min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#BE4668;color:#fff;font:600 12px/20px Inter,system-ui,sans-serif;text-align:center}nav a[href="hry.html"][data-hry]::after{top:2px;right:calc(50% - 24px);transform:none;min-width:17px;height:17px;border-radius:9px;font-size:10.5px;line-height:17px;padding:0 4px}';
+      document.head.appendChild(st);
+    }
+    if (!gbObs && window.MutationObserver) { var app = document.getElementById('app'); if (app) { gbObs = new MutationObserver(gbPaint); gbObs.observe(app, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-hry'] }); } }
+    gbPaint();
+    if (S.v === gbV && Date.now() - gbAt < 60000) return;
+    gbV = S.v; gbAt = Date.now();
+    sb.rpc('tuk_game_turns').then(function (r) { if (!r.error) { S.gameTurns = r.data || 0; gbPaint(); } }, function () {});
+  }
 
   /* ---------- malá hláška o novince od toho druhého ---------- */
   function announce(prev) {

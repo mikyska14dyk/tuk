@@ -218,6 +218,7 @@
     }
     if (mine.length) { w.appendChild(el('div', { class: 'h-sec', text: 'Jsi na tahu' })); var b1 = el('div', { style: 'display:flex;flex-direction:column;gap:10px' }); mine.forEach(function (g) { b1.appendChild(rowOf(g, true)); }); w.appendChild(b1); }
     if (theirs.length) { w.appendChild(el('div', { class: 'h-sec', text: 'Čeká se na ' + (o === 'teri' ? 'Teri' : 'Mikiho') })); var b2 = el('div', { style: 'display:flex;flex-direction:column;gap:10px' }); theirs.forEach(function (g) { b2.appendChild(rowOf(g, false)); }); w.appendChild(b2); }
+    if (!A.data.live.length && !so.n) w.appendChild(el('div', { style: 'margin:16px 4px 0;font-size:14px;line-height:1.5;color:var(--muted)', text: 'Vyber hru a vyzvi ' + (o === 'teri' ? 'Teri' : 'Mikiho') + '. Hraje se na tahy — odehraješ, kdy máš chvilku, a ' + (o === 'teri' ? 'Teri' : 'Mikimu') + ' přijde upozornění. Můžete hrát i o kupón.' }));
     /* nová hra */
     w.appendChild(el('div', { class: 'h-sec', text: 'Nová hra' }));
     var grid = el('div', 'h-grid');
@@ -226,7 +227,13 @@
       grid.appendChild(el('button', { class: 'h-tile', 'data-game': id, onclick: function () { newSheet(m); } }, [
         el('div', { style: 'font-size:30px;line-height:1', text: m.icon }),
         el('div', { style: 'font-size:15px;font-weight:600;margin-top:4px', text: m.name }),
-        el('div', { style: 'font-size:12px;color:var(--muted);line-height:1.35', text: m.blurb || '' })
+        el('div', { style: 'font-size:12px;color:var(--muted);line-height:1.35', text: m.blurb || '' }),
+        (function () {
+          var t = { teri: 0, miki: 0 }; (A.data.score || []).forEach(function (x) { if (x.kind === id && t[x.winner] !== undefined) t[x.winner]++; });
+          if (!t.teri && !t.miki) return null;
+          return el('div', { style: 'margin-top:auto;padding-top:6px;font-size:12px;font-weight:600;display:flex;gap:6px;align-items:center' }, [
+            el('span', { style: 'color:var(--teri)', text: 'Teri ' + t.teri }), el('span', { style: 'color:var(--soft)', text: ':' }), el('span', { style: 'color:var(--miki)', text: t.miki + ' Miki' })]);
+        })()
       ]));
     });
     w.appendChild(grid);
