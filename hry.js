@@ -7,7 +7,7 @@
   var qs = new URLSearchParams(location.search);
   var DEV = qs.has('dev');
   var root = document.getElementById('hry');
-  var mods = {}, order = [];
+  var mods = {}, order = [], solos = {}, soloOrder = [];
 
   /* ---------- drobní pomocníci (k dispozici i hrám přes TukGames.ui) ---------- */
   function el(tag, attrs, kids) {
@@ -76,7 +76,8 @@
       onChange: function (fn) { window.addEventListener('storage', function (e) { if (e.key === KEY) fn(); }); },
       list: function () {
         var a = load(), done = a.filter(function (g) { return g.status === 'done'; }).sort(function (x, y) { return x.updated_at < y.updated_at ? 1 : -1; });
-        return later({ role: devRole, live: a.filter(function (g) { return g.status === 'live'; }).sort(function (x, y) { return x.updated_at < y.updated_at ? 1 : -1; }), done: done.slice(0, 12),
+        var recs = []; try { recs = JSON.parse(localStorage.getItem(KEY + ':rec') || '[]'); } catch (e) {}
+        return later({ role: devRole, records: recs, live: a.filter(function (g) { return g.status === 'live'; }).sort(function (x, y) { return x.updated_at < y.updated_at ? 1 : -1; }), done: done.slice(0, 12),
           score: done.map(function (g) { return { kind: g.kind, winner: g.winner, at: g.updated_at, stake: g.stake, paid: g.paid, id: g.id }; }) });
       },
       create: function (id, kind, name, state, turn, stake) {
@@ -91,6 +92,15 @@
         g.state = state; g.turn = turn; g.rev++; g.updated_at = new Date().toISOString(); g.status = winner ? 'done' : 'live'; g.winner = winner || null;
         if (note && note.trim()) g.note = { who: devRole, txt: note.trim().slice(0, 120), at: g.updated_at };
         g._push = push || null; save(a); return later({ game: g });
+      },
+      record: function (kind, name, score) {
+        var recs = []; try { recs = JSON.parse(localStorage.getItem(KEY + ':rec') || '[]'); } catch (e) {}
+        var mine = recs.filter(function (x) { return x.kind === kind && x.who === devRole; })[0], oth = recs.filter(function (x) { return x.kind === kind && x.who !== devRole; })[0];
+        var prev = mine ? mine.score : null, ob = oth ? oth.score : null;
+        if (!mine) { mine = { kind: kind, who: devRole, score: score, plays: 0, at: new Date().toISOString() }; recs.push(mine); }
+        mine.plays++; var rec = prev === null || score > prev; if (rec) { mine.score = score; mine.at = new Date().toISOString(); }
+        localStorage.setItem(KEY + ':rec', JSON.stringify(recs));
+        return later({ best: mine.score, prev: prev, other: ob, record: rec, beat: rec && ob !== null && score > ob && (prev === null || prev <= ob) });
       },
       react: function (id, e) { var a = load(), g = a.filter(function (x) { return x.id === id; })[0]; if (g) { g.react = { who: devRole, e: e, at: new Date().toISOString() }; save(a); } return later(null); },
       end: function (id, act) {
@@ -109,6 +119,7 @@
       list: function () { return S().rpc('tuk_game_list'); },
       create: function (id, kind, name, state, turn, stake) { return S().rpc('tuk_game_new', { p_id: id, p_kind: kind, p_name: name, p_state: state, p_turn: turn, p_stake: stake || null }); },
       move: function (id, rev, state, turn, winner, push, note) { return S().rpc('tuk_game_move', { p_id: id, p_rev: rev, p_state: state, p_turn: turn, p_winner: winner || null, p_push: push || null, p_note: note || null }); },
+      record: function (kind, name, score) { return S().rpc('tuk_record_put', { p_kind: kind, p_name: name, p_score: score }); },
       react: function (id, e) { return S().rpc('tuk_game_react', { p_id: id, p_emoji: e }); },
       end: function (id, act) { return S().rpc('tuk_game_end', { p_id: id, p_action: act }); }
     };
@@ -133,7 +144,7 @@
     return B.list().then(function (d) {
       refreshing = false; A.failed = false;
       var role = B.role() || d.role;
-      var sig = JSON.stringify([role, d.live.map(function (g) { return [g.id, g.rev, g.react && g.react.at, g.paid]; }), d.done.map(function (g) { return [g.id, g.paid]; }), d.score.length]);
+      var sig = JSON.stringify([role, d.live.map(function (g) { return [g.id, g.rev, g.react && g.react.at, g.paid]; }), d.done.map(function (g) { return [g.id, g.paid]; }), d.score.length, (d.records || []).map(function (x) { return [x.kind, x.who, x.score]; })]);
       if (!force && sig === lastSig && A.data) return;
       /* nepřepisuj tah, který právě odesílám */
       if (A.busy && A.data) return;
@@ -175,6 +186,7 @@
 
   function render() {
     if (A.view === 'game' && A.gid && byId(A.gid)) { renderGame(); return; }
+    if (A.view === 'solo' && A.sid && solos[A.sid]) { renderSolo(); return; }
     A.view = 'lobby'; unmount(); renderLobby();
   }
   function unmount() { if (A.inst && A.inst.destroy) { try { A.inst.destroy(); } catch (e) {} } A.inst = null; A.instId = null; }
@@ -237,6 +249,23 @@
       ]));
     });
     w.appendChild(grid);
+    /* hry na rekord */
+    if (soloOrder.length) {
+      w.appendChild(el('div', { class: 'h-sec', text: 'Na rekord' }));
+      var sg = el('div', 'h-grid');
+      soloOrder.forEach(function (id) {
+        var m = solos[id], b = bestOf(id), lead = b.teri === null && b.miki === null ? null : ((b.teri || 0) === (b.miki || 0) ? 'draw' : ((b.teri || 0) > (b.miki || 0) ? 'teri' : 'miki'));
+        sg.appendChild(el('button', { class: 'h-tile', 'data-solo': id, onclick: function () { openSolo(id); } }, [
+          el('div', { style: 'font-size:30px;line-height:1', text: m.icon }),
+          el('div', { style: 'font-size:15px;font-weight:600;margin-top:4px', text: m.name }),
+          el('div', { style: 'font-size:12px;color:var(--muted);line-height:1.35', text: m.blurb || '' }),
+          el('div', { style: 'margin-top:auto;padding-top:6px;font-size:12px;font-weight:600;display:flex;gap:6px;align-items:center;flex-wrap:wrap' }, lead === null ? [el('span', { style: 'color:var(--soft)', text: 'zatím bez rekordu' })] : [
+            el('span', { style: 'color:var(--teri)', text: (lead === 'teri' ? '👑 ' : '') + 'Teri ' + (b.teri === null ? '–' : b.teri) }), el('span', { style: 'color:var(--soft)', text: '·' }),
+            el('span', { style: 'color:var(--miki)', text: (lead === 'miki' ? '👑 ' : '') + 'Miki ' + (b.miki === null ? '–' : b.miki) })])
+        ]));
+      });
+      w.appendChild(sg);
+    }
     /* dluhy ze sázek */
     var debts = (A.data.score || []).filter(function (x) { return x.stake && !x.paid && (x.winner === 'teri' || x.winner === 'miki'); });
     if (debts.length) {
@@ -305,10 +334,63 @@
     return B.create(uuid(), m.id, m.name, state, turn, stake).then(function (g) { put(g); lastSig = ''; openGame(g.id); });
   }
 
+  /* ---------- hry na rekord (jeden hráč, společná tabulka) ---------- */
+  function bestOf(kind) {
+    var b = { teri: null, miki: null }; ((A.data && A.data.records) || []).forEach(function (x) { if (x.kind === kind && b[x.who] !== undefined) b[x.who] = x.score; });
+    return b;
+  }
+  function soloInfo(id) { var b = bestOf(id); return { me: A.role, other: other(A.role), best: b, myBest: b[A.role], otherBest: b[other(A.role)], names: NAMES }; }
+  function openSolo(id) { A.view = 'solo'; A.sid = id; try { history.pushState({ solo: id }, ''); A.hist = true; } catch (e) { A.hist = false; } render(); }
+  var soloDom = null;
+  function soloStrip() {
+    if (!soloDom) return; var b = bestOf(A.sid), m = solos[A.sid], box = soloDom.strip; box.textContent = '';
+    ['teri', 'miki'].forEach(function (r) {
+      var lead = b[r] !== null && (b[other(r)] === null || b[r] > b[other(r)]);
+      box.appendChild(el('div', { style: 'flex:1 1 0;min-width:0;padding:9px 12px;border-radius:16px;background:' + (r === A.role ? UI.light(r) : 'var(--card)') + ';border:1px solid ' + (r === A.role ? UI.color(r) : 'var(--line)') + ';display:flex;align-items:baseline;gap:8px', 'data-best': r }, [
+        el('span', { style: 'font-size:12px;font-weight:600;color:' + UI.color(r), text: (lead ? '👑 ' : '') + NAMES[r] + (r === A.role ? ' (ty)' : '') }),
+        el('span', { style: 'margin-left:auto;font-family:var(--serif);font-size:20px;font-weight:600', text: b[r] === null ? '–' : String(b[r]) }),
+        el('span', { style: 'font-size:11px;color:var(--muted)', text: b[r] === null ? '' : (m.unit || '') })
+      ]));
+    });
+  }
+  function renderSolo() {
+    var m = solos[A.sid];
+    if (A.instId !== 'solo:' + A.sid) {
+      unmount(); root.textContent = '';
+      var more = el('button', { class: 'h-round', 'aria-label': 'Pravidla', onclick: function () { soloMenu(m); } }, '⋯');
+      var stage = el('div', 'h-stage'), strip = el('div', { style: 'display:flex;gap:8px' });
+      root.appendChild(header(m.name, 'na rekord · kdo dá víc', closeGame, more));
+      root.appendChild(el('div', 'h-game', [stage, el('div', 'h-foot h-wrap', [strip])]));
+      soloDom = { stage: stage, strip: strip }; gameDom = null; A.instId = 'solo:' + A.sid;
+      var api = { toast: toast, haptic: haptic, confetti: confetti, ui: UI, info: function () { return soloInfo(m.id); },
+        submit: function (score) {
+          score = Math.max(0, Math.round(Number(score) || 0));
+          return B.record(m.id, m.name, score).then(function (r) {
+            r = r || {}; A.data.records = (A.data.records || []).filter(function (x) { return !(x.kind === m.id && x.who === A.role); });
+            A.data.records.push({ kind: m.id, who: A.role, score: r.best === undefined ? score : r.best }); lastSig = ''; soloStrip();
+            if (r.record && r.prev !== null) confetti();
+            if (r.beat) toast('Překonal' + (fem(A.role) ? 'a' : '') + ' jsi ' + (other(A.role) === 'teri' ? 'Teri' : 'Mikiho') + '! 👑');
+            return { best: r.best, prev: r.prev, other: r.other, record: !!r.record, beat: !!r.beat };
+          }, function () { toast('Výsledek se neuložil. Zkontroluj připojení.'); return { best: null, record: false, beat: false, failed: true }; });
+        } };
+      try { A.inst = m.mount(stage, api, soloInfo(m.id)) || null; } catch (e) { console.error(e); stage.appendChild(el('div', { style: 'padding:40px 20px;text-align:center;color:var(--warn)', text: 'Hra se nenačetla.' })); }
+      devBar();
+    }
+    soloStrip();
+    if (A.inst && A.inst.update) { try { A.inst.update(soloInfo(m.id)); } catch (e) { console.error(e); } }
+  }
+  function soloMenu(m) {
+    var bg = el('div', { class: 'h-sheet-bg', onclick: function (e) { if (e.target === bg) bg.remove(); } }), sh = el('div', 'h-sheet');
+    sh.appendChild(el('div', { class: 'h-title', text: m.name }));
+    sh.appendChild(el('div', { style: 'font-size:14px;line-height:1.5;color:var(--muted);margin:10px 0 16px;white-space:pre-line', text: (m.rules || m.blurb || '') + '\n\nHraje každý sám. Počítá se nejlepší výsledek — když toho druhého překonáš, přijde mu upozornění.' }));
+    sh.appendChild(el('button', { class: 'h-btn dark', style: 'width:100%', text: 'Zavřít', onclick: function () { bg.remove(); } }));
+    bg.appendChild(sh); document.body.appendChild(bg);
+  }
+
   function openGame(id) { A.view = 'game'; A.gid = id; A.note = ''; try { history.pushState({ hra: id }, ''); A.hist = true; } catch (e) { A.hist = false; } render(); }
   function closeGame() { if (A.hist) { A.hist = false; try { history.back(); return; } catch (e) {} } leaveGame(); }
-  function leaveGame() { A.view = 'lobby'; A.gid = null; unmount(); render(); refresh(true); }
-  window.addEventListener('popstate', function () { if (A.view === 'game') { A.hist = false; leaveGame(); } });
+  function leaveGame() { A.view = 'lobby'; A.gid = null; A.sid = null; unmount(); render(); refresh(true); }
+  window.addEventListener('popstate', function () { if (A.view === 'game' || A.view === 'solo') { A.hist = false; leaveGame(); } });
 
   var gameDom = null;
   function renderGame() {
@@ -412,6 +494,7 @@
   window.TukGames = {
     ui: UI,
     register: function (m) { if (!m || !m.id || mods[m.id]) return; mods[m.id] = m; order.push(m.id); if (A.data && A.view === 'lobby') renderLobby(); },
+    registerSolo: function (m) { if (!m || !m.id || solos[m.id]) return; solos[m.id] = m; soloOrder.push(m.id); if (A.data && A.view === 'lobby') renderLobby(); },
     /* pro testy */
     _debug: function () { return { A: A, mods: mods, B: B, refresh: refresh, openGame: openGame }; }
   };
@@ -419,7 +502,7 @@
   B.ready().then(function () {
     A.role = B.role();
     B.onChange(function () { refresh(); });
-    refresh(true).then(function () { var want = qs.get('g'); if (want && byId(want)) openGame(want); });
+    refresh(true).then(function () { var want = qs.get('g'); if (want && byId(want)) openGame(want); var ws = qs.get('solo'); if (ws && solos[ws]) openSolo(ws); });
     setInterval(function () { if (document.visibilityState === 'visible') refresh(); }, DEV ? 1200 : 4000);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') refresh(true); });
   });
