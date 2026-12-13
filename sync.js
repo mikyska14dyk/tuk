@@ -72,6 +72,7 @@
 
   var NOTIFY = { tuk: 1, vzkaz: 1, ps: 1, menu: 1, kupon: 1, kresba: 1, ok: 1 };
   S.drawPut = function (id, data) { return sb.rpc('tuk_draw_put', { p_id: id, p_data: data }).then(function (r) { if (r.error) throw r.error; }); };
+  S.rpc = function (name, args) { return sb.rpc(name, args || {}).then(function (r) { if (r.error) throw r.error; return r.data; }); };
   S.drawList = function () { return sb.rpc('tuk_draw_list').then(function (r) { if (r.error) throw r.error; return r.data || []; }); };
   S.drawThumb = function (id, th) { return sb.rpc('tuk_draw_thumb', { p_id: id, p_th: th }).then(function (r) { if (r.error) throw r.error; }); };
   S.drawGet = function (id) { return sb.rpc('tuk_draw_get', { p_id: id }).then(function (r) { if (r.error || !r.data) throw (r.error || new Error('none')); return r.data; }); };
@@ -79,6 +80,15 @@
   /* ---------- upozornění ---------- */
   var PUSH_OK = ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
   var swP = null;
+  /* ťuknutí na upozornění: otevřená appka přejde tam, kam upozornění míří (např. do her) */
+  if ('serviceWorker' in navigator) {
+    try { navigator.serviceWorker.addEventListener('message', function (ev) {
+      var d = ev.data || {}; if (!d.tukGo) return;
+      var want = String(d.tukGo).split('/').pop().split('?')[0] || 'index.html', here = (location.pathname.split('/').pop() || 'index.html');
+      if (want === 'index.html' || want === '' || want === '.') return;
+      if (want !== here) location.href = d.tukGo;
+    }); } catch (e) {}
+  }
   function swReg() {
     if (!('serviceWorker' in navigator)) return Promise.reject(new Error('nosw'));
     if (!swP) swP = navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; });
