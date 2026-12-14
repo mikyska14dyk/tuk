@@ -351,9 +351,9 @@
      5) MISSI — kreslená postava (vektorově, skelet + IK, souřadnice u, y nahoru, počátek = tlapy)
      ====================================================================== */
   var MB = {                                   /* základní barvy (před tónováním denní dobou) */
-    merle: '#A8907F', merleL: '#C4B3A5', merleD: '#6E4E40', speck: '#5A3F33', tan: '#C9783A', tanL: '#DE9A58',
+    merle: '#A8907F', merleL: '#C4B3A5', merleD: '#6E4E40', speck: '#5A3F33', tan: '#BF733E', tanL: '#DE9A58',
     white: '#F8F2EA', whiteS: '#E4D8CC', nose: '#5E3B31', noseL: '#8C5E50', iris: '#D6ECF5', irisD: '#5E8BA8', eyeW: '#EFE6DE', irisB: '#B67F3C', irisBD: '#6A4520', crown: '#A9A5A6', eye: '#271C19',
-    earIn: '#E4BFA2', earBack: '#8B6E60', blot: '#332C2C', earL: '#F4E0CC', mask: '#4F4B52', tongue: '#E97A8B', tongueD: '#C45569', mouth: '#5C2730', collar: '#8F2F4C', tick: '#C7AEA8', peach: '#EBC7A6', tag: '#E8B23A',
+    earIn: '#D7AC8F', earBack: '#8B6E60', blot: '#2E2828', earL: '#E9D2BF', mask: '#4F4B52', tongue: '#E97A8B', tongueD: '#C45569', mouth: '#5C2730', collar: '#8F2F4C', tick: '#C7AEA8', peach: '#EBC7A6', tag: '#E8B23A',
     line: '#3E2C26', far: '#8C7A70', farW: '#D6CBBF', farT: '#A8683A'
   };
   function Pose() {
@@ -504,7 +504,7 @@
     var side = Math.sin(lonC + TH) >= 0 ? 1 : -1, face = Math.cos(lonC + TH);
     var wid = 0.34 + 0.2 * Math.abs(face);
     var spread = (0.6 + out) * side * Math.min(1, Math.abs(Math.sin(lonC + TH)) + 0.3) - back;
-    var len = 1.42 - fold * 0.22, tx = bx + Math.sin(spread) * len, ty = by + Math.cos(spread) * len * 0.95;
+    var len = 1.3 - fold * 0.2, tx = bx + Math.sin(spread) * len, ty = by + Math.cos(spread) * len * 0.95;
     /* základna kolmo ke směru ucha; špička zakulacená */
     var dx = tx - bx, dy = ty - by, d = Math.sqrt(dx * dx + dy * dy), nx = -dy / d, ny = dx / d, ux = dx / d, uy = dy / d;
     var ax = bx + nx * wid, ay = by + ny * wid - 0.08, cx = bx - nx * wid, cy = by - ny * wid - 0.08;
@@ -527,11 +527,11 @@
       c.beginPath(); for (var q = -2; q <= 2; q++) { var fx2 = ix + nx * iw * q * 0.32 + dx * 0.05, fy2 = iy + ny * iw * q * 0.32 + dy * 0.05; c.moveTo(fx2 + 0.08, fy2); c.arc(fx2, fy2, 0.08, 0, 6.2832); } c.fillStyle = MC.earL; c.fill();
       /* tmavší okraj */
       c.beginPath(); c.moveTo(ax, ay); c.quadraticCurveTo(ax + dx * 0.6 + nx * 0.06, ay + dy * 0.6 + ny * 0.06, tx + nx * 0.1 - ux * 0.12, ty + ny * 0.1 - uy * 0.12);
-      c.lineWidth = 0.1; c.strokeStyle = MC.tan; c.stroke();
+      c.lineWidth = 0.07; c.strokeStyle = MC.earBack; c.stroke();
     }
   }
-  function blazeW(lat) { return lat > 0.55 ? 0.07 + (lat - 0.55) * 0.22 : lat > 0.1 ? 0.055 : 0.055 + (0.1 - lat) * 0.55; }
-  function neckRuff(c, st) { ell(c, -0.15 * st, -0.85, 0.66 - 0.15 * st, 0.36, 0); tufts(c, -0.15 * st, -0.88, 0.6 - 0.15 * st, 6, 3.5, 5.95); }
+  function blazeW(lat) { return lat > 0.5 ? 0.09 + (lat - 0.5) * 0.12 : lat > 0.05 ? 0.075 : 0.075 + (0.05 - lat) * 0.45; }
+  function neckRuff(c, st) { ell(c, -0.2 * st, -0.95, 0.82 - 0.2 * st, 0.42, 0); tufts(c, -0.2 * st, -1.0, 0.76 - 0.2 * st, 7, 3.45, 5.97); }
   var FLECK = [0.28, 0.93, 0.07, 0.048, 0.55, 1.08, 0.031, 0.034, 1.02, 0.85, 0.075, 0.023, -1.12, 0.48, 0.044, 0.047, 0.61, 0.44, 0.07, 0.024, 0.27, 0.41, 0.03, 0.046, -0.67, 0.48, 0.079, 0.046, -0.48, 1.12, 0.057, 0.04, -0.68, 1.1, 0.065, 0.049, 0.91, 0.55, 0.048, 0.025, -0.81, 0.36, 0.045, 0.038, -1.14, 0.88, 0.047, 0.029, 0.73, 0.71, 0.046, 0.034, 0.47, 0.35, 0.079, 0.021, 0.57, 1.02, 0.031, 0.044, -0.31, 0.79, 0.03, 0.021, -0.73, 1.11, 0.04, 0.043, 0.99, 1.1, 0.047, 0.031, -0.9, 0.94, 0.07, 0.046, -1.07, 1.1, 0.035, 0.03, 0.25, 1.08, 0.047, 0.048, -0.42, 0.45, 0.034, 0.024];
   function almond(c, x, y, rx, ry, tilt) {
     c.moveTo(x - rx, y - tilt); c.quadraticCurveTo(x - rx * 0.1, y + ry * 1.45, x + rx, y + tilt * 1.2);
@@ -568,7 +568,7 @@
     for (i = 0; i <= 32; i++) {
       a = i / 32 * 6.2832; co = Math.cos(a); si = Math.sin(a);
       x = Math.sign(co) * Math.pow(Math.abs(co), 0.8); y = Math.sign(si) * Math.pow(Math.abs(si), si > 0 ? 0.45 : 1) * (si > 0 ? 0.92 : 1);
-      if (si < 0) x *= 1 - 0.3 * -si * ct;                                /* klín dolů: líce se zužují do čenichu */
+      if (si < 0) { x *= 1 - 0.5 * Math.pow(-si, 1.3) * ct; y *= 1 + 0.35 * ct; }   /* klín dolů: líce se zužují až k čenichu */
       x = SK.cx + x * SK.rx; y = SK.cy + y * SK.ry;
       if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
     }
@@ -644,7 +644,7 @@
     c.fillStyle = far ? MC.earBack : MC.merle; c.fill();
     if (!far) {
       c.fillStyle = MC.earBack; c.beginPath(); c.moveTo(-0.42, 0); c.bezierCurveTo(-0.5, 0.55, -0.32, 1.0, -0.12, 1.22); c.quadraticCurveTo(-0.2, 0.8, -0.22, 0.05); c.closePath(); c.fill();
-      c.fillStyle = MC.merleD; c.beginPath(); ell(c, 0.05, 0.55, 0.12, 0.2, 0.2); c.fill();
+      c.fillStyle = MC.tan; c.beginPath(); c.moveTo(0.4, 0); c.bezierCurveTo(0.42, 0.4, 0.25, 0.8, 0.1, 1.1); c.quadraticCurveTo(0.2, 0.6, 0.22, 0.02); c.closePath(); c.fill();
       /* chmýří u kořene */
     }
     c.restore();
@@ -661,25 +661,34 @@
     /* otevřená tlama: tmavý vnitřek + jazyk mezi pyskem a čelistí */
     c.beginPath(); profOutline(c, jaw); c.fillStyle = MC.merle; c.fill();
     c.save(); c.beginPath(); profOutline(c, jaw); c.clip();
-    /* temeno a týl: merle s roztrhanými skvrnami ve 2–3 šedých */
-    c.fillStyle = MC.crown; c.beginPath(); ell(c, -0.25, 0.62, 0.7, 0.3, 0.1); c.fill();
-    c.fillStyle = MC.merleD; c.beginPath(); torn(c, -0.55, 0.5, 0.28, 0.17, 1); torn(c, 0.05, 0.78, 0.2, 0.09, 2); torn(c, -0.85, 0.05, 0.16, 0.22, 3); torn(c, -0.3, 0.25, 0.12, 0.08, 4); c.fill();
-    c.fillStyle = MC.speck; c.beginPath(); torn(c, -0.2, 0.72, 0.07, 0.05, 5); torn(c, -0.7, 0.3, 0.06, 0.05, 6); c.fill();
-    /* tmavá maska kolem oka */
-    c.fillStyle = MC.mask; c.beginPath(); ell(c, 0.48, 0.22, 0.27, 0.2, -0.2); c.fill();
-    /* měděná líc (pod a za okem, dolů ke koutku) a obočí */
-    c.fillStyle = MC.tan; c.beginPath(); c.moveTo(-0.35, 0.22); c.bezierCurveTo(0.0, 0.2, 0.3, 0.12, 0.85, 0.0); c.bezierCurveTo(0.95, -0.25, 0.8, -0.45, 0.6, -0.52);
-    c.bezierCurveTo(0.2, -0.62, -0.3, -0.5, -0.45, -0.25); c.closePath(); c.fill();
-    c.beginPath(); ell(c, 0.48, 0.47, 0.16, 0.08, -0.35); c.fill();
-    /* bílá lysina po hřbetu a bílá tlama (od stopu dopředu), s jemným přechodem do líce */
+    /* temeno a týl: šedomodrý merle, tmavé roztrhané skvrny jen nahoře a vzadu */
+    c.fillStyle = MC.crown; c.beginPath(); ell(c, -0.2, 0.66, 0.75, 0.26, 0.08); c.fill();
+    c.fillStyle = MC.merleD; c.beginPath(); torn(c, -0.55, 0.52, 0.24, 0.14, 1); torn(c, 0.12, 0.8, 0.16, 0.07, 2); torn(c, -0.85, 0.1, 0.13, 0.2, 3); torn(c, -0.28, 0.3, 0.1, 0.07, 4); c.fill();
+    c.fillStyle = MC.blot; c.beginPath(); torn(c, 0.3, 0.84, 0.13, 0.06, 7); c.fill();
+    c.fillStyle = MC.speck; c.beginPath(); torn(c, -0.15, 0.74, 0.06, 0.045, 5); torn(c, -0.68, 0.34, 0.05, 0.045, 6); c.fill();
+    /* měď: líc pod okem až ke koutku a obočí — měkký okraj (dvě vrstvy) */
+    c.fillStyle = MC.tan;
+    for (var lay = 0; lay < 2; lay++) {
+      var g = lay ? 1 : 1.12; c.globalAlpha = lay ? 1 : 0.45;
+      c.beginPath(); c.moveTo(0.48 + (0.1 - 0.48) * g, 0.08); c.bezierCurveTo(0.35, 0.1 * g, 0.72, 0.04 * g, 0.95, -0.02);
+      c.bezierCurveTo(0.98 + 0.04 * (g - 1), -0.28 * g, 0.85, -0.46 * g, 0.62, -0.5 * g); c.bezierCurveTo(0.35, -0.55 * g, 0.12, -0.42 * g, 0.02 - 0.1 * (g - 1), -0.2);
+      c.closePath(); c.fill();
+      c.beginPath(); ell(c, 0.47, 0.45, 0.17 * g, 0.075 * g, -0.3); c.fill();
+    }
+    c.globalAlpha = 1;
+    /* tmavá břidlicová maska kolem modrého oka: nahoru ke kořeni ucha a dolů po líci jako pruh */
+    c.fillStyle = MC.mask; c.beginPath();
+    c.moveTo(0.72, 0.28); c.bezierCurveTo(0.68, 0.42, 0.45, 0.42, 0.2, 0.52); c.bezierCurveTo(0.0, 0.6, -0.2, 0.55, -0.22, 0.42);
+    c.bezierCurveTo(-0.05, 0.3, 0.12, 0.2, 0.18, 0.05); c.bezierCurveTo(0.2, -0.12, 0.15, -0.3, 0.1, -0.42); c.bezierCurveTo(0.22, -0.36, 0.3, -0.15, 0.32, 0.04);
+    c.bezierCurveTo(0.4, 0.1, 0.62, 0.08, 0.72, 0.28); c.closePath(); c.fill();
+    /* bílá lysina po hřbetu nosu a bílá tlama */
     c.fillStyle = MC.white; c.beginPath();
-    c.moveTo(0.35, 0.86); c.bezierCurveTo(0.55, 0.72, 0.66, 0.6, 0.78, 0.46); c.bezierCurveTo(1.0, 0.32, 1.5, 0.26, 2.2, 0.15);
-    c.lineTo(2.2, -1.5); c.lineTo(0.75, -1.5); c.bezierCurveTo(0.7, -0.6, 0.86, -0.25, 0.92, -0.05); c.bezierCurveTo(0.9, 0.2, 0.7, 0.42, 0.55, 0.62); c.bezierCurveTo(0.45, 0.75, 0.38, 0.82, 0.3, 0.88); c.closePath(); c.fill();
-    /* hrdlo / spodek bílé */
-    c.beginPath(); ell(c, 0.2, -0.85, 0.9, 0.25, 0); c.fill();
+    c.moveTo(0.42, 0.86); c.bezierCurveTo(0.6, 0.72, 0.7, 0.58, 0.8, 0.46); c.bezierCurveTo(1.0, 0.33, 1.5, 0.27, 2.2, 0.15);
+    c.lineTo(2.2, -1.5); c.lineTo(0.95, -1.5); c.bezierCurveTo(0.92, -0.62, 1.0, -0.3, 1.05, -0.1); c.bezierCurveTo(1.0, 0.12, 0.82, 0.3, 0.72, 0.44); c.bezierCurveTo(0.6, 0.6, 0.48, 0.76, 0.36, 0.88); c.closePath(); c.fill();
+    c.beginPath(); ell(c, 0.15, -0.88, 0.95, 0.24, 0); c.fill();
     /* pihy na tlamě (růžovo-šedé) a vousky */
     c.fillStyle = MC.tick; c.beginPath();
-    for (i = 0; i < 16; i++) { var u = (i * 0.618) % 1, v = (i * 0.37) % 1; var px = 1.05 + u * 0.85, py = 0.15 - v * 0.55 - (px - 1.05) * 0.05; c.moveTo(px + 0.026, py); c.arc(px, py, 0.018 + 0.01 * (i % 3), 0, 6.2832); }
+    for (i = 0; i < 34; i++) { var u = hash(i, 51), v = hash(i, 52); if (hash(i, 53) > 0.35 + 0.65 * u) continue; var px = 1.05 + u * 0.95, py = 0.2 - v * 0.62 - (px - 1.05) * 0.06; c.moveTo(px + 0.024, py); c.arc(px, py, 0.014 + 0.012 * hash(i, 54), 0, 6.2832); }
     c.fill();
     c.fillStyle = MC.speck; c.beginPath(); for (i = 0; i < 4; i++) { c.moveTo(1.55 + i * 0.08 + 0.02, -0.3 - (i % 2) * 0.07); c.arc(1.55 + i * 0.08, -0.3 - (i % 2) * 0.07, 0.02, 0, 6.2832); } c.fill();
     c.restore();
@@ -711,15 +720,15 @@
     if (P.happy > 0.5 || open < 0.15) {
       c.beginPath(); c.moveTo(-0.15, 0); c.quadraticCurveTo(0, P.happy > 0.5 ? 0.12 : -0.06, 0.15, 0); c.lineWidth = 0.06; c.strokeStyle = MC.eye; c.lineCap = 'round'; c.stroke();
     } else {
-      var ry = 0.1 * open;
-      c.beginPath(); c.moveTo(-0.17, 0.01); c.quadraticCurveTo(0, ry * 2.1, 0.16, 0.0); c.quadraticCurveTo(0, -ry * 1.7, -0.17, 0.01); c.closePath(); c.fillStyle = MC.eye; c.fill();
-      c.save(); c.beginPath(); c.moveTo(-0.13, 0.01); c.quadraticCurveTo(0, ry * 1.7, 0.13, 0.0); c.quadraticCurveTo(0, -ry * 1.3, -0.13, 0.01); c.closePath(); c.clip();
-      c.fillStyle = MC.iris; c.beginPath(); c.arc(0.035, 0.008, 0.1, 0, 6.2832); c.fill();
-      c.strokeStyle = MC.irisD; c.lineWidth = 0.02; c.stroke();
-      c.fillStyle = MC.eye; c.beginPath(); c.arc(0.06, 0.008, 0.032, 0, 6.2832); c.fill();
-      c.fillStyle = '#FFFFFF'; c.beginPath(); c.arc(0.015, 0.03, 0.018, 0, 6.2832); c.fill();
+      var er = 0.12;
+      c.save(); c.scale(0.82, open);
+      c.beginPath(); c.arc(0, 0, er + 0.035, 0, 6.2832); c.fillStyle = MC.eye; c.fill();
+      c.beginPath(); c.arc(0, 0, er, 0, 6.2832); c.fillStyle = MC.eyeW; c.fill();
+      c.beginPath(); c.arc(0.03, 0, er * 0.8, 0, 6.2832); c.fillStyle = MC.iris; c.fill(); c.lineWidth = 0.02; c.strokeStyle = MC.irisD; c.stroke();
+      c.beginPath(); c.arc(0.04, 0, er * 0.3, 0, 6.2832); c.fillStyle = MC.eye; c.fill();
+      c.beginPath(); c.arc(0.0, er * 0.3, er * 0.17, 0, 6.2832); c.fillStyle = '#FFFFFF'; c.fill();
       c.restore();
-      c.beginPath(); c.moveTo(-0.19, 0.0); c.quadraticCurveTo(0, ry * 2.3, 0.18, 0.02); c.lineWidth = 0.045; c.strokeStyle = MC.eye; c.stroke();
+      c.beginPath(); c.arc(0, -0.01, er * 0.82 + 0.05, 0.4, 2.7); c.lineWidth = 0.035; c.strokeStyle = MC.eye; c.stroke();
     }
     c.restore();
     /* blízké ucho (posazené vzadu) */
@@ -740,17 +749,16 @@
     var st = Math.sin(TH), ct = Math.cos(TH); ct0 = ct;
     /* tlama */
     pj(0, -0.3 - 0.2 * ct * ct, 0.55); MZ.bx = PR.x; MZ.by = PR.y; MZ.rb = 0.47 - 0.15 * ct * ct;
-    var L = 0.95; MZ.tx = MZ.bx + L * st; MZ.ty = MZ.by - 0.2 * L * st - 0.62 * ct * ct; MZ.rt = 0.34 - 0.02 * ct;
+    var L = 0.98; MZ.tx = MZ.bx + L * st; MZ.ty = MZ.by - 0.2 * L * st - 0.88 * ct * ct; MZ.rt = 0.33 - 0.02 * ct;
     var farL = 0.88, nearL = -0.88;              /* uši: daleké (vpravo při 3/4), blízké */
     if (pass === 0) {
+      c.beginPath(); neckRuff(c, st); c.lineWidth = 0.16; c.strokeStyle = MC.line; c.stroke(); c.fillStyle = MC.white; c.fill();
       earDraw(c, farL, P.earF, MC, 0, 0.55, 0.7); earDraw(c, nearL, P.earN, MC, 0, 0.12, 0);
-      c.beginPath(); neckRuff(c, st); c.lineWidth = 0.16; c.strokeStyle = MC.line; c.stroke(); c.fillStyle = MC.line; c.fill();
       c.beginPath(); skullPath(c); muzzleShape(c, st, ct);
       c.lineWidth = 0.16; c.strokeStyle = MC.line; c.stroke(); c.fillStyle = MC.line; c.fill();
       if (P.mouth > 0.05) { c.beginPath(); jawPath(c, P, st, ct); c.lineWidth = 0.16; c.stroke(); c.fill(); }
       return;
     }
-    c.beginPath(); neckRuff(c, st); c.fillStyle = MC.white; c.fill();
     if (pj(farL, 0.66, 1) < 0.35) earDraw(c, farL, P.earF, MC, 1, 0.55, 0.7);
     /* spodní čelist + jazyk (za tlamou) */
     if (P.mouth > 0.05) mouthDraw(c, P, MC, st, ct);
@@ -762,7 +770,7 @@
     var i; c.fillStyle = MC.merleD; c.beginPath();
     for (i = 0; i < FLECK.length; i += 4) { if (pj(FLECK[i], FLECK[i + 1], 1) > -0.1) torn(c, PR.x, PR.y, FLECK[i + 2] * 1.5 * (0.4 + 0.6 * Math.max(0, PR.z)), FLECK[i + 3] * 1.5, i); }
     c.fill();
-    c.fillStyle = MC.blot; c.beginPath(); if (pj(0.04, 1.1, 1) > 0) torn(c, PR.x, PR.y, 0.2 * (0.5 + 0.5 * PR.z), 0.09, 9); c.fill();
+    c.fillStyle = MC.blot; c.beginPath(); if (pj(0.05, 1.12, 1) > 0) torn(c, PR.x, PR.y, 0.26 * (0.5 + 0.5 * PR.z), 0.11, 9); c.fill();
     /* měď: obočí nad oběma očima, pás pod očima, líce vedle čenichu; u jantarového oka (její levé) víc mědi */
     c.fillStyle = MC.tan; c.beginPath();
     spot(c, 0.45, 0.02, 1, 0.42, 0.5, -0.2); spot(c, 0.75, -0.25, 1, 0.3, 0.45, 0);
@@ -790,7 +798,7 @@
     c.beginPath(); muzzleShape(c, st, ct); c.fillStyle = MC.tan; c.fill();
     c.save(); c.beginPath(); muzzleShape(c, st, ct); c.clip();
     c.fillStyle = MC.mask; c.beginPath(); ell(c, MZ.bx - 0.42 * ct - 0.2 * st, MZ.by + 0.05, 0.12, 0.3, 0.2); c.fill();
-    c.fillStyle = MC.white; c.beginPath(); capsule(c, MZ.bx + 0.06 * st, MZ.by + 0.1, MZ.rb * (0.5 + 0.35 * st), MZ.tx, MZ.ty, MZ.rt * 0.96); c.fill();
+    c.fillStyle = MC.white; c.beginPath(); capsule(c, MZ.bx + 0.06 * st, MZ.by + 0.1, MZ.rb * (0.62 + 0.25 * st), MZ.tx, MZ.ty, MZ.rt * 1.02); c.fill();
     c.fillStyle = MC.whiteS; c.beginPath(); ell(c, (MZ.bx + MZ.tx) / 2, MZ.ty - MZ.rt * 0.85, 0.6, 0.16, 0); c.fill();
     /* husté šedohnědé tečkování: víc k nosu a po stranách */
     c.fillStyle = MC.tick; c.beginPath();
@@ -815,9 +823,9 @@
     if (P.mouth <= 0.05) {
       var my2 = MZ.ty - MZ.rt * 0.62;
       c.beginPath(); c.moveTo(nx, ny - nh * 0.7); c.lineTo(nx, my2 + 0.02);
-      c.quadraticCurveTo(nx - 0.12 * ct - 0.15 * st, my2 - 0.06, nx - 0.3 * ct - 0.45 * st, my2 + 0.04);
-      if (st < 0.5) { c.moveTo(nx, my2 + 0.02); c.quadraticCurveTo(nx + 0.12 * ct, my2 - 0.06, nx + 0.3 * ct, my2 + 0.04); }
-      c.lineWidth = 0.055; c.strokeStyle = MC.line; c.stroke();
+      c.quadraticCurveTo(nx - 0.1 * ct - 0.15 * st, my2 - 0.05, nx - 0.2 * ct - 0.4 * st, my2 + 0.03);
+      if (st < 0.5) { c.moveTo(nx, my2 + 0.02); c.quadraticCurveTo(nx + 0.1 * ct, my2 - 0.05, nx + 0.2 * ct, my2 + 0.03); }
+      c.lineWidth = 0.04; c.strokeStyle = MC.line; c.stroke();
     } else {
       c.beginPath(); c.moveTo(nx, ny - nh * 0.7); c.lineTo(nx, ny - nh * 1.35); c.lineWidth = 0.05; c.strokeStyle = MC.line; c.stroke();
     }
