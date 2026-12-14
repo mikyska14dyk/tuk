@@ -352,8 +352,8 @@
      ====================================================================== */
   var MB = {                                   /* základní barvy (před tónováním denní dobou) */
     merle: '#A8907F', merleL: '#C4B3A5', merleD: '#6E4E40', speck: '#5A3F33', tan: '#C9783A', tanL: '#DE9A58',
-    white: '#F8F2EA', whiteS: '#E4D8CC', nose: '#5E3B31', noseL: '#8C5E50', iris: '#D6ECF5', irisD: '#5E8BA8', eyeW: '#EFE6DE', irisB: '#6E3D1F', irisBD: '#3A1F10', crown: '#A9A5A6', eye: '#271C19',
-    earIn: '#E9C7A6', earBack: '#8B624A', earL: '#F4E0CC', mask: '#615452', tongue: '#E97A8B', tongueD: '#C45569', mouth: '#5C2730', collar: '#8F2F4C', tick: '#C7AEA8', peach: '#EBC7A6', tag: '#E8B23A',
+    white: '#F8F2EA', whiteS: '#E4D8CC', nose: '#5E3B31', noseL: '#8C5E50', iris: '#D6ECF5', irisD: '#5E8BA8', eyeW: '#EFE6DE', irisB: '#B67F3C', irisBD: '#6A4520', crown: '#A9A5A6', eye: '#271C19',
+    earIn: '#E4BFA2', earBack: '#8B6E60', blot: '#332C2C', earL: '#F4E0CC', mask: '#4F4B52', tongue: '#E97A8B', tongueD: '#C45569', mouth: '#5C2730', collar: '#8F2F4C', tick: '#C7AEA8', peach: '#EBC7A6', tag: '#E8B23A',
     line: '#3E2C26', far: '#8C7A70', farW: '#D6CBBF', farT: '#A8683A'
   };
   function Pose() {
@@ -498,13 +498,13 @@
     var z = pj(lon, lat, r); if (z < -0.15) return;
     var k = 0.35 + 0.65 * Math.max(0, z); ell(c, PR.x, PR.y, rx * k, ry, rot || 0);
   }
-  function earDraw(c, lonC, back, MC, pass) {
+  function earDraw(c, lonC, back, MC, pass, out, fold) {
     /* ucho: základna na kouli kolem lonC, špička nahoru a ven; „back" sklopení dozadu */
-    var z = pj(lonC, 0.8, 0.95); var bx = PR.x, by = PR.y + 0.06;
+    var z = pj(lonC, 0.6, 0.98); var bx = PR.x, by = PR.y + 0.02;
     var side = Math.sin(lonC + TH) >= 0 ? 1 : -1, face = Math.cos(lonC + TH);
-    var wid = 0.3 + 0.2 * Math.abs(face);
-    var spread = 0.78 * side * Math.min(1, Math.abs(Math.sin(lonC + TH)) + 0.3) - back;
-    var len = 1.12, tx = bx + Math.sin(spread) * len, ty = by + Math.cos(spread) * len * 0.95;
+    var wid = 0.34 + 0.2 * Math.abs(face);
+    var spread = (0.6 + out) * side * Math.min(1, Math.abs(Math.sin(lonC + TH)) + 0.3) - back;
+    var len = 1.42 - fold * 0.22, tx = bx + Math.sin(spread) * len, ty = by + Math.cos(spread) * len * 0.95;
     /* základna kolmo ke směru ucha; špička zakulacená */
     var dx = tx - bx, dy = ty - by, d = Math.sqrt(dx * dx + dy * dy), nx = -dy / d, ny = dx / d, ux = dx / d, uy = dy / d;
     var ax = bx + nx * wid, ay = by + ny * wid - 0.08, cx = bx - nx * wid, cy = by - ny * wid - 0.08;
@@ -527,36 +527,35 @@
       c.beginPath(); for (var q = -2; q <= 2; q++) { var fx2 = ix + nx * iw * q * 0.32 + dx * 0.05, fy2 = iy + ny * iw * q * 0.32 + dy * 0.05; c.moveTo(fx2 + 0.08, fy2); c.arc(fx2, fy2, 0.08, 0, 6.2832); } c.fillStyle = MC.earL; c.fill();
       /* tmavší okraj */
       c.beginPath(); c.moveTo(ax, ay); c.quadraticCurveTo(ax + dx * 0.6 + nx * 0.06, ay + dy * 0.6 + ny * 0.06, tx + nx * 0.1 - ux * 0.12, ty + ny * 0.1 - uy * 0.12);
-      c.lineWidth = 0.1; c.strokeStyle = MC.earBack; c.stroke();
+      c.lineWidth = 0.1; c.strokeStyle = MC.tan; c.stroke();
     }
   }
+  function blazeW(lat) { return lat > 0.55 ? 0.07 + (lat - 0.55) * 0.22 : lat > 0.1 ? 0.055 : 0.055 + (0.1 - lat) * 0.55; }
+  function neckRuff(c, st) { ell(c, -0.15 * st, -0.85, 0.66 - 0.15 * st, 0.36, 0); tufts(c, -0.15 * st, -0.88, 0.6 - 0.15 * st, 6, 3.5, 5.95); }
   var FLECK = [0.28, 0.93, 0.07, 0.048, 0.55, 1.08, 0.031, 0.034, 1.02, 0.85, 0.075, 0.023, -1.12, 0.48, 0.044, 0.047, 0.61, 0.44, 0.07, 0.024, 0.27, 0.41, 0.03, 0.046, -0.67, 0.48, 0.079, 0.046, -0.48, 1.12, 0.057, 0.04, -0.68, 1.1, 0.065, 0.049, 0.91, 0.55, 0.048, 0.025, -0.81, 0.36, 0.045, 0.038, -1.14, 0.88, 0.047, 0.029, 0.73, 0.71, 0.046, 0.034, 0.47, 0.35, 0.079, 0.021, 0.57, 1.02, 0.031, 0.044, -0.31, 0.79, 0.03, 0.021, -0.73, 1.11, 0.04, 0.043, 0.99, 1.1, 0.047, 0.031, -0.9, 0.94, 0.07, 0.046, -1.07, 1.1, 0.035, 0.03, 0.25, 1.08, 0.047, 0.048, -0.42, 0.45, 0.034, 0.024];
   function almond(c, x, y, rx, ry, tilt) {
     c.moveTo(x - rx, y - tilt); c.quadraticCurveTo(x - rx * 0.1, y + ry * 1.45, x + rx, y + tilt * 1.2);
     c.quadraticCurveTo(x + rx * 0.1, y - ry * 1.35, x - rx, y - tilt); c.closePath();
   }
   function eyeAt(c, lon, P, MC) {
-    var z = pj(lon, 0.17, 0.97); if (z < 0.08) return;
-    var k = 0.4 + 0.6 * z, rx = 0.14 * k, ry = 0.1, x = PR.x, y = PR.y, open = P.eye * (1 - P.happy), tl = 0.025 * (lon < 0 ? -1 : 1) * ct0;
+    var z = pj(lon, 0.15, 0.97); if (z < 0.08) return;
+    var k = 0.4 + 0.6 * z, rx = 0.13 * k, ry = 0.13, x = PR.x, y = PR.y, open = P.eye * (1 - P.happy), tl = 0.025 * (lon < 0 ? -1 : 1) * ct0;
     if (P.happy > 0.5 || open < 0.15) {
       c.beginPath(); c.lineWidth = 0.065; c.strokeStyle = MC.eye; c.lineCap = 'round';
       if (P.happy > 0.5) { c.moveTo(x - rx, y - ry * 0.3); c.quadraticCurveTo(x, y + ry * 1.3, x + rx, y - ry * 0.3); }
       else { c.moveTo(x - rx, y); c.quadraticCurveTo(x, y - ry * 0.8, x + rx, y); }
       c.stroke(); return;
     }
-    ry *= open;
-    var blue = lon < 0;   /* její pravé oko (vlevo při pohledu zepředu, blízké v běhu) je modré, levé tmavě hnědé */
-    var lk = (Math.sin(TH) * 0.35 + P.look * 0.2) * rx;
-    c.beginPath(); almond(c, x, y, rx + 0.04, ry + 0.035, tl); c.fillStyle = MC.eye; c.fill();
-    c.save(); c.beginPath(); almond(c, x, y, rx, ry, tl); c.clip();
-    c.fillStyle = MC.eyeW; c.fillRect(x - rx, y - ry * 1.5, rx * 2, ry * 3);
-    var ir = 0.095;
-    c.beginPath(); c.arc(x + lk, y + 0.005, ir, 0, 6.2832); c.fillStyle = blue ? MC.iris : MC.irisB; c.fill();
-    c.beginPath(); c.arc(x + lk, y + 0.005, ir, 0, 6.2832); c.lineWidth = 0.025; c.strokeStyle = blue ? MC.irisD : MC.irisBD; c.stroke();
-    c.beginPath(); c.arc(x + lk, y + 0.005, ir * (blue ? 0.32 : 0.4), 0, 6.2832); c.fillStyle = MC.eye; c.fill();
-    c.beginPath(); c.arc(x + lk - ir * 0.35, y + ir * 0.45, ir * 0.24, 0, 6.2832); c.fillStyle = '#FFFFFF'; c.fill();
+    var blue = lon < 0;   /* její pravé oko (vlevo při pohledu zepředu, blízké v běhu) je ledově modré, levé jantarové */
+    var r = 0.13, lk = (Math.sin(TH) * 0.3 + P.look * 0.15) * r, oy2 = open;
+    c.save(); c.translate(x, y); c.scale(k, oy2);
+    c.beginPath(); c.arc(0, 0, r + 0.035, 0, 6.2832); c.fillStyle = MC.eye; c.fill();
+    c.beginPath(); c.arc(0, 0, r, 0, 6.2832); c.fillStyle = MC.eyeW; c.fill();
+    c.beginPath(); c.arc(lk, 0, r * 0.8, 0, 6.2832); c.fillStyle = blue ? MC.iris : MC.irisB; c.fill(); c.lineWidth = 0.022; c.strokeStyle = blue ? MC.irisD : MC.irisBD; c.stroke();
+    c.beginPath(); c.arc(lk, 0, r * 0.3, 0, 6.2832); c.fillStyle = MC.eye; c.fill();
+    c.beginPath(); c.arc(lk - r * 0.28, r * 0.3, r * 0.17, 0, 6.2832); c.fillStyle = '#FFFFFF'; c.fill();
     c.restore();
-    c.beginPath(); c.moveTo(x - rx - 0.04, y - tl); c.quadraticCurveTo(x - rx * 0.1, y + ry * 1.55 + 0.04, x + rx + 0.04, y + tl * 1.2 + 0.01); c.lineWidth = 0.05; c.strokeStyle = MC.eye; c.stroke();
+    c.beginPath(); c.arc(x, y + 0.01, r * k + 0.05, 0.35, 2.8); c.lineWidth = 0.035; c.strokeStyle = MC.eye; c.stroke();   /* horní víčko */
   }
   var ct0 = 1;
   /* lebka: klínovitá (užší nahoře), lícní chmýří po stranách */
@@ -565,16 +564,15 @@
   var SK = { cx: 0, cy: 0.12, rx: 0.84, ry: 0.74 };
   function skullPath(c) {
     var st = Math.sin(TH), ct = ct0, i, a, x, y, co, si;
-    SK.cx = 0.1 * st; SK.rx = 0.84 - 0.12 * st; SK.ry = 0.72;
+    SK.cx = 0.1 * st; SK.rx = 0.74 - 0.08 * st; SK.ry = 0.74;
     for (i = 0; i <= 32; i++) {
       a = i / 32 * 6.2832; co = Math.cos(a); si = Math.sin(a);
       x = Math.sign(co) * Math.pow(Math.abs(co), 0.8); y = Math.sign(si) * Math.pow(Math.abs(si), si > 0 ? 0.45 : 1) * (si > 0 ? 0.92 : 1);
-      if (si < 0) x *= 1 - 0.18 * -si;                                    /* klín dolů */
+      if (si < 0) x *= 1 - 0.3 * -si * ct;                                /* klín dolů: líce se zužují do čenichu */
       x = SK.cx + x * SK.rx; y = SK.cy + y * SK.ry;
       if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
     }
     c.closePath();
-    ruff(c, st, ct);
   }
   function tufts(c, cx, cy, r, n, a0, a1) {
     /* řada měkkých chomáčků podél oblouku (cx,cy,r) od a0 do a1 */
@@ -600,7 +598,7 @@
     var wb = MZ.rt * ct * 0.85;
     /* stejný směr obíhání jako kapsle (jinak by vznikla díra) — body v opačném pořadí */
     var p0x = fx - wt * ct - 0.28 * st, p0y = fy - 0.1 * st, p2x = fx + wt * ct * 0.4 + 0.12 * st, p2y = fy - 0.02 * st;
-    c.moveTo(MZ.bx - MZ.rb * 0.6 * st - wb, MZ.by - MZ.rb * 0.4); c.lineTo(tx + wb, MZ.ty - MZ.rt * 0.3); c.lineTo(tx + wb, ty - 0.02);
+    c.moveTo(MZ.bx - MZ.rb * 0.6 * st - wb, MZ.ty - MZ.rt * 0.3 * ct + (MZ.by - MZ.ty) * st * 0.6); c.lineTo(tx + wb, MZ.ty - MZ.rt * 0.3); c.lineTo(tx + wb, ty - 0.02);
     c.quadraticCurveTo(tx - 0.25 * st + wb * 0.7, ty + 0.06, p2x, p2y);
     c.quadraticCurveTo(fx + 0.02 * st, fy + 0.03, p0x, p0y);
     c.closePath();
@@ -742,65 +740,83 @@
     var st = Math.sin(TH), ct = Math.cos(TH); ct0 = ct;
     /* tlama */
     pj(0, -0.3 - 0.2 * ct * ct, 0.55); MZ.bx = PR.x; MZ.by = PR.y; MZ.rb = 0.47 - 0.15 * ct * ct;
-    var L = 0.92; MZ.tx = MZ.bx + L * st; MZ.ty = MZ.by - 0.2 * L * st - 0.42 * ct * ct; MZ.rt = 0.36 - 0.03 * ct;
-    var farL = 0.78, nearL = -0.78;              /* uši: daleké (vpravo při 3/4), blízké */
+    var L = 0.95; MZ.tx = MZ.bx + L * st; MZ.ty = MZ.by - 0.2 * L * st - 0.62 * ct * ct; MZ.rt = 0.34 - 0.02 * ct;
+    var farL = 0.88, nearL = -0.88;              /* uši: daleké (vpravo při 3/4), blízké */
     if (pass === 0) {
-      earDraw(c, farL, P.earF, MC, 0); earDraw(c, nearL, P.earN, MC, 0);
+      earDraw(c, farL, P.earF, MC, 0, 0.55, 0.7); earDraw(c, nearL, P.earN, MC, 0, 0.12, 0);
+      c.beginPath(); neckRuff(c, st); c.lineWidth = 0.16; c.strokeStyle = MC.line; c.stroke(); c.fillStyle = MC.line; c.fill();
       c.beginPath(); skullPath(c); muzzleShape(c, st, ct);
       c.lineWidth = 0.16; c.strokeStyle = MC.line; c.stroke(); c.fillStyle = MC.line; c.fill();
       if (P.mouth > 0.05) { c.beginPath(); jawPath(c, P, st, ct); c.lineWidth = 0.16; c.stroke(); c.fill(); }
       return;
     }
-    if (pj(farL, 0.84, 1) < 0.35) earDraw(c, farL, P.earF, MC, 1);
+    c.beginPath(); neckRuff(c, st); c.fillStyle = MC.white; c.fill();
+    if (pj(farL, 0.66, 1) < 0.35) earDraw(c, farL, P.earF, MC, 1, 0.55, 0.7);
     /* spodní čelist + jazyk (za tlamou) */
     if (P.mouth > 0.05) mouthDraw(c, P, MC, st, ct);
     /* lebka */
     c.beginPath(); skullPath(c); c.fillStyle = MC.merle; c.fill();
     c.save(); c.beginPath(); skullPath(c); c.clip();
-    /* temeno: šedomodrý merle s tmavými a hnědými mramorovanými skvrnami (podle fotek) */
-    c.fillStyle = MC.crown; c.beginPath(); spot(c, -0.05, 0.78, 1, 0.75, 0.3, 0); spot(c, -0.75, 0.55, 1, 0.3, 0.25, 0.4); spot(c, 0.8, 0.55, 1, 0.28, 0.22, -0.4); c.fill();
+    /* temeno: šedomodrý merle, tmavé roztrhané skvrny; téměř černá skvrna nahoře uprostřed, kde začíná lysina */
+    c.fillStyle = MC.crown; c.beginPath(); spot(c, -0.05, 0.85, 1, 0.65, 0.3, 0); c.fill();
     var i; c.fillStyle = MC.merleD; c.beginPath();
     for (i = 0; i < FLECK.length; i += 4) { if (pj(FLECK[i], FLECK[i + 1], 1) > -0.1) torn(c, PR.x, PR.y, FLECK[i + 2] * 1.5 * (0.4 + 0.6 * Math.max(0, PR.z)), FLECK[i + 3] * 1.5, i); }
     c.fill();
-    c.fillStyle = MC.speck; c.beginPath(); for (i = 0; i < FLECK.length; i += 8) spot(c, FLECK[i] + 0.06, FLECK[i + 1] - 0.04, 1, 0.035, 0.03, 0); c.fill();
-    /* tmavý merle kolem očí — u modrého (její pravé) hlavně pod a za okem, u hnědého (levého) kolem a za okem */
-    c.fillStyle = MC.merleD; c.beginPath(); spot(c, -1.45, 0.4, 1, 0.16, 0.12, 0.4); spot(c, -1.62, 0.05, 1, 0.12, 0.1, 0); spot(c, -1.3, 0.62, 1, 0.1, 0.07, 0); spot(c, 1.5, 0.35, 1, 0.16, 0.12, 0); c.fill();
-    c.fillStyle = MC.mask; c.beginPath(); spot(c, -0.62, 0.02, 1, 0.3, 0.26, 0.5); spot(c, -0.95, 0.18, 1, 0.24, 0.34, 0); spot(c, 0.58, 0.16, 1, 0.34, 0.32, -0.2); spot(c, 0.95, 0.2, 1, 0.26, 0.36, 0); c.fill();
-    /* měděné (tan) partie: velká líce vpravo (její), menší vlevo; výrazné obočí nad hnědým okem, malé nad modrým */
-    c.fillStyle = MC.tan; c.beginPath(); spot(c, -0.5, -0.3, 1, 0.4, 0.52, 0.35); spot(c, -0.72, -0.05, 1, 0.22, 0.3, 0); spot(c, -0.38, -0.45, 1, 0.3, 0.32, 0.3); spot(c, 0.4, -0.45, 1, 0.26, 0.3, -0.3); spot(c, -1.15, -0.2, 1, 0.3, 0.4, 0); spot(c, 0.55, -0.28, 1, 0.36, 0.46, -0.35); spot(c, 0.7, -0.02, 1, 0.18, 0.26, 0); spot(c, 0.44, 0.4, 1, 0.2, 0.1, -0.25); spot(c, -0.44, 0.38, 1, 0.15, 0.08, 0.25); c.fill();
-    c.fillStyle = MC.tanL; c.beginPath(); spot(c, 0.42, 0.42, 1, 0.1, 0.05, -0.25); c.fill();
-    /* lysina: úzký bílý pruh od temene, na hřbetu nosu se rozšiřuje — víc doprava (její levá strana), s šedými pihami */
+    c.fillStyle = MC.blot; c.beginPath(); if (pj(0.04, 1.1, 1) > 0) torn(c, PR.x, PR.y, 0.2 * (0.5 + 0.5 * PR.z), 0.09, 9); c.fill();
+    /* měď: obočí nad oběma očima, pás pod očima, líce vedle čenichu; u jantarového oka (její levé) víc mědi */
+    c.fillStyle = MC.tan; c.beginPath();
+    spot(c, 0.45, 0.02, 1, 0.42, 0.5, -0.2); spot(c, 0.75, -0.25, 1, 0.3, 0.45, 0);
+    spot(c, -0.5, -0.35, 1, 0.34, 0.42, 0.3); spot(c, -0.35, -0.08, 1, 0.22, 0.12, 0);
+    c.fill();
+    c.fillStyle = MC.merleL; c.beginPath(); spot(c, 0.82, 0.25, 1, 0.14, 0.18, 0); spot(c, 0.6, -0.15, 1, 0.07, 0.06, 0); c.fill();
+    /* tmavá břidlicová maska kolem modrého oka (její pravé): nahoru k uchu a dolů po vnější líci jako pruh */
+    c.fillStyle = MC.mask; c.beginPath();
+    spot(c, -0.45, 0.15, 1, 0.24, 0.22, 0); spot(c, -0.7, 0.45, 1, 0.2, 0.26, 0.4); spot(c, -0.82, 0.0, 1, 0.13, 0.3, 0); spot(c, -0.9, -0.32, 1, 0.1, 0.24, 0);
+    c.fill();
+    c.fillStyle = MC.tan; c.beginPath(); spot(c, -0.4, 0.38, 1, 0.16, 0.08, 0.25); spot(c, 0.4, 0.38, 1, 0.19, 0.09, -0.25); c.fill();
+    /* lysina: široká na čele, zúžená mezi očima, pak po celém hřbetu nosu a rozšíření do tlamy */
     c.fillStyle = MC.white; c.beginPath();
-    var i2, lat, w, z, wl, wr;
-    for (i2 = 0; i2 <= 9; i2++) { lat = 1.2 - i2 * 0.15; wl = 0.05 + Math.max(0, 0.42 - lat) * 0.3; pj(-wl + 0.02, lat, 1.0); if (i2 === 0) c.moveTo(PR.x, PR.y); else c.lineTo(PR.x, PR.y); }
-    for (i2 = 9; i2 >= 0; i2--) { lat = 1.2 - i2 * 0.15; wr = 0.06 + Math.max(0, 0.5 - lat) * 0.5; pj(wr + 0.02, lat, 1.0); c.lineTo(PR.x, PR.y); }
+    var i2, lat;
+    for (i2 = 0; i2 <= 10; i2++) { lat = 1.02 - i2 * 0.14; pj(-blazeW(lat), lat, 1.0); if (i2 === 0) c.moveTo(PR.x, PR.y); else c.lineTo(PR.x, PR.y); }
+    for (i2 = 10; i2 >= 0; i2--) { lat = 1.02 - i2 * 0.14; pj(blazeW(lat) * 1.08, lat, 1.0); c.lineTo(PR.x, PR.y); }
     c.closePath(); c.fill();
-    c.fillStyle = MC.merleL; c.beginPath(); spot(c, 0.02, 0.15, 1, 0.04, 0.03, 0); spot(c, 0.1, -0.02, 1, 0.035, 0.03, 0); spot(c, -0.04, 0.0, 1, 0.03, 0.025, 0); c.fill();
+    c.fillStyle = MC.tick; c.beginPath(); for (i = 0; i < 9; i++) { pj((hash(i, 31) - 0.5) * 0.2, -0.05 - hash(i, 32) * 0.35, 1); c.moveTo(PR.x + 0.02, PR.y); c.arc(PR.x, PR.y, 0.016 + 0.01 * hash(i, 33), 0, 6.2832); } c.fill();
     c.restore();
-    if (pj(farL, 0.84, 1) >= 0.35) earDraw(c, farL, P.earF, MC, 1);
-    earDraw(c, nearL, P.earN, MC, 1);
+    if (pj(farL, 0.66, 1) >= 0.35) earDraw(c, farL, P.earF, MC, 1, 0.55, 0.7);
+    earDraw(c, nearL, P.earN, MC, 1, 0.12, 0);
     /* oči (dalekou může překrýt tlama) */
-    if (st > 0.3) { eyeAt(c, 0.47, P, MC); } else { eyeAt(c, 0.47, P, MC); eyeAt(c, -0.47, P, MC); }
+    if (st > 0.3) { eyeAt(c, 0.42, P, MC); } else { eyeAt(c, 0.42, P, MC); eyeAt(c, -0.42, P, MC); }
     /* tlama: bílá, s tečkováním (vousky) */
-    c.beginPath(); muzzleShape(c, st, ct); c.fillStyle = MC.white; c.fill();
+    c.beginPath(); muzzleShape(c, st, ct); c.fillStyle = MC.tan; c.fill();
     c.save(); c.beginPath(); muzzleShape(c, st, ct); c.clip();
-    c.fillStyle = MC.whiteS; c.beginPath(); ell(c, (MZ.bx + MZ.tx) / 2, MZ.ty - MZ.rt * 0.75, 0.6, 0.18, 0); c.fill();
-    c.fillStyle = MC.speck;
-    c.fillStyle = MC.tick; for (i = 0; i < 14; i++) { var u = (i * 0.37) % 1, row = (i * 0.61) % 1; c.beginPath(); c.arc(MZ.bx + (MZ.tx - MZ.bx) * (0.2 + u * 0.6) + ct * (u - 0.5) * 0.55, MZ.by + (MZ.ty - MZ.by) * (0.2 + row * 0.55) + 0.12 * row * st, 0.022 + 0.012 * (i % 3), 0, 6.2832); c.fill(); }
-    c.fillStyle = MC.speck; for (i = 0; i < 5; i++) { c.beginPath(); c.arc(MZ.tx - st * (0.2 + i * 0.07) + ct * (i - 2) * 0.12, MZ.ty - 0.14 - (i % 2) * 0.08, 0.02, 0, 6.2832); c.fill(); }
+    c.fillStyle = MC.mask; c.beginPath(); ell(c, MZ.bx - 0.42 * ct - 0.2 * st, MZ.by + 0.05, 0.12, 0.3, 0.2); c.fill();
+    c.fillStyle = MC.white; c.beginPath(); capsule(c, MZ.bx + 0.06 * st, MZ.by + 0.1, MZ.rb * (0.5 + 0.35 * st), MZ.tx, MZ.ty, MZ.rt * 0.96); c.fill();
+    c.fillStyle = MC.whiteS; c.beginPath(); ell(c, (MZ.bx + MZ.tx) / 2, MZ.ty - MZ.rt * 0.85, 0.6, 0.16, 0); c.fill();
+    /* husté šedohnědé tečkování: víc k nosu a po stranách */
+    c.fillStyle = MC.tick; c.beginPath();
+    for (i = 0; i < 46; i++) {
+      var u = hash(i, 41), v = hash(i, 42), side = (v - 0.5) * 2, dens = 0.35 + 0.65 * Math.max(u, Math.abs(side));
+      if (hash(i, 43) > dens) continue;
+      var px2 = MZ.bx + (MZ.tx - MZ.bx) * u + ct * side * (MZ.rb + (MZ.rt - MZ.rb) * u) * 0.92, py2 = MZ.by + (MZ.ty - MZ.by) * u + (1 - ct) * side * 0.12 + 0.05;
+      var rr2 = 0.014 + 0.014 * hash(i, 44); c.moveTo(px2 + rr2, py2); c.arc(px2, py2, rr2, 0, 6.2832);
+    }
+    c.fill();
+    c.fillStyle = MC.speck; c.beginPath(); for (i = 0; i < 12; i++) { var u3 = 0.55 + hash(i, 45) * 0.4, s3 = (hash(i, 46) - 0.5) * 1.8; var px3 = MZ.bx + (MZ.tx - MZ.bx) * u3 + ct * s3 * MZ.rt, py3 = MZ.by + (MZ.ty - MZ.by) * u3 + 0.03; c.moveTo(px3 + 0.017, py3); c.arc(px3, py3, 0.017, 0, 6.2832); } c.fill();
     c.restore();
-    if (st > 0.3) eyeAt(c, -0.47, P, MC);
+    if (st > 0.3) eyeAt(c, -0.42, P, MC);
     /* nos (játrový) */
     var nx = MZ.tx + st * (MZ.rt * 0.62), ny = MZ.ty + MZ.rt * 0.42 + 0.06 * ct, nw = 0.3 + 0.08 * ct - 0.06 * st, nh = 0.22 + 0.04 * ct;
     c.beginPath(); c.moveTo(nx - nw, ny + nh * 0.35); c.quadraticCurveTo(nx - nw * 0.95, ny + nh, nx, ny + nh * 0.95); c.quadraticCurveTo(nx + nw * 0.95, ny + nh, nx + nw, ny + nh * 0.35);
     c.quadraticCurveTo(nx + nw * 0.5, ny - nh * 0.7, nx, ny - nh * 0.75); c.quadraticCurveTo(nx - nw * 0.5, ny - nh * 0.7, nx - nw, ny + nh * 0.35); c.closePath();
     c.fillStyle = MC.nose; c.fill();
     c.beginPath(); ell(c, nx - nw * 0.25, ny + nh * 0.5, nw * 0.35, nh * 0.22, 0); c.fillStyle = MC.noseL; c.fill();
+    c.fillStyle = MC.line; c.beginPath(); ell(c, nx - nw * 0.45 * ct + 0.08 * st, ny - nh * 0.05, nw * 0.2, nh * 0.15, 0.5); if (ct > 0.5) ell(c, nx + nw * 0.45, ny - nh * 0.05, nw * 0.2, nh * 0.15, -0.5); c.fill();
     /* ústa zavřená: od nosu dolů a k blízkému koutku */
     if (P.mouth <= 0.05) {
-      c.beginPath(); c.moveTo(nx, ny - nh * 0.7); c.lineTo(nx, ny - nh * 1.5);
-      c.quadraticCurveTo(nx - 0.2, ny - nh * 2.4, MZ.bx - 0.15 * ct - 0.05, MZ.by - MZ.rb * 0.55);
-      if (st < 0.5) { c.moveTo(nx, ny - nh * 1.5); c.quadraticCurveTo(nx + 0.2, ny - nh * 2.4, MZ.bx + 0.3 * ct + 0.05, MZ.by - MZ.rb * 0.55); }
+      var my2 = MZ.ty - MZ.rt * 0.62;
+      c.beginPath(); c.moveTo(nx, ny - nh * 0.7); c.lineTo(nx, my2 + 0.02);
+      c.quadraticCurveTo(nx - 0.12 * ct - 0.15 * st, my2 - 0.06, nx - 0.3 * ct - 0.45 * st, my2 + 0.04);
+      if (st < 0.5) { c.moveTo(nx, my2 + 0.02); c.quadraticCurveTo(nx + 0.12 * ct, my2 - 0.06, nx + 0.3 * ct, my2 + 0.04); }
       c.lineWidth = 0.055; c.strokeStyle = MC.line; c.stroke();
     } else {
       c.beginPath(); c.moveTo(nx, ny - nh * 0.7); c.lineTo(nx, ny - nh * 1.35); c.lineWidth = 0.05; c.strokeStyle = MC.line; c.stroke();
@@ -1016,7 +1032,7 @@
   ];
   var PALN = PAL.map(function (k) { return k.map(function (v, i) { return i >= 1 && i <= PKEYS.length ? hx3(v) : v; }); });
   var CYCLE_M = 1200;                                  /* metrů na celý den */
-  var STEPS = 240;                                     /* kvantování palety (přepočet jen při změně kroku) */
+  var STEPS = 60;                                      /* kvantování palety (přepočet jen při změně kroku) */
   function palAt(cyc, out) {
     var i = 0; while (i < PALN.length - 2 && PALN[i + 1][0] <= cyc) i++;
     var a = PALN[i], b = PALN[i + 1], t = (cyc - a[0]) / (b[0] - a[0]); t = t < 0 ? 0 : t > 1 ? 1 : t; t = t * t * (3 - 2 * t);
@@ -1173,8 +1189,8 @@
   function drawFore(V) {
     var c = V.c, s = V.s, gy = V.gy + V.camY * s + 0.16 * s, pl = V.pal, H = V.H;
     var room = (H - gy) / s; if (room < 0.25) return;
-    for (var layer = 0; layer < 2; layer++) {
-      var f = layer ? 1.35 : 1.12, cell = (layer ? 1.6 : 0.8) / Math.min(1.6, Math.max(1, room / 1.4)), off = V.camX * f * s, i0 = Math.floor(V.camX * f / cell) - 1, i1 = Math.ceil((V.camX * f + V.W / s) / cell) + 1;
+    for (var layer = V.foreLayer, ll = 0; ll < 1; ll++) {
+      var f = V.foreFlat ? 1 : layer ? 1.35 : 1.12, cell = (layer ? 1.6 : 0.8) / Math.min(1.6, Math.max(1, room / 1.4)), off = V.camX * f * s, i0 = Math.floor(V.camX * f / cell) - 1, i1 = Math.ceil((V.camX * f + V.W / s) / cell) + 1;
       for (var i = i0; i <= i1; i++) {
         var r = hash(i, 61 + layer * 5), x = (i * cell + hash(i, 62 + layer) * cell) * s - off;
         var y = gy + (0.08 + (layer ? 0.55 : 0.18) * Math.min(1, room / 1.6) + hash(i, 63) * Math.min(0.9, room * 0.5)) * s;
@@ -1470,13 +1486,14 @@
       var W = 0, H = 0, dpr = 1, dprK = 1, s = 60, gy = 0, missiSX = 0, viewAbove = 4;
       function layout() {
         var w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return false;
-        W = w; H = h; dpr = Math.min(window.devicePixelRatio || 1, 2) * dprK;
+        var ns = Math.min(w / VIEWW, h / 3.95), changed = w !== W || h !== H || ns !== s;
+        W = w; H = h; if (!dpr0) dpr0 = Math.min(window.devicePixelRatio || 1, 2); dpr = dpr0 * dprK;
         cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
         s = Math.min(W / VIEWW, H / 3.95);
         missiSX = W - (AHEAD + NOSE) * s;                 /* výhled dopředu je vždy AHEAD u — širší displej vidí víc za Missi, ne před ni */
         var tot = H / s, extra = Math.max(0, tot - 3.95);
         gy = H - (0.55 + extra * 0.56) * s; viewAbove = gy / s; V.bgk = Math.max(1, Math.min(2.2, viewAbove / 4.2));
-        palStep = -1;
+        if (changed) { sizeGen++; msGen = sizeGen; msK = Math.min(s * dpr0, 200); entK = Math.min(s * dpr0, 200); labFont = '600 ' + Math.round(clamp(s * 0.16, 10, 14)) + 'px Inter,system-ui,sans-serif'; layersLayout(); palStep = -1; }
         var wide = W / H > 1.5; cardWrap.style.justifyContent = wide ? 'flex-end' : 'center'; cardWrap.style.paddingRight = wide ? '4px' : '0';
         return true;
       }
@@ -1504,18 +1521,17 @@
       function emit(kind, x, y, vx, vy, life, size, col) { var i = pHead; pHead = (pHead + 1) % PN; px[i] = x; py[i] = y; pvx[i] = vx; pvy[i] = vy; pl[i] = life; pm[i] = life; psz[i] = size; prot[i] = Math.random() * 6; pk[i] = kind; pc[i] = col || 0; }
       /* ambientní život */
       var bfly = [{ x: 3, y: 0.7, p: 0, c: 0 }, { x: 7, y: 1.1, p: 2, c: 1 }], birds = { t: -1, x: 0, y: 0, n: 0 }, ambT = 0;
-      var qT = 0, qN = 0, qDrops = 0, frameMs = new Float32Array(900), workMs = new Float32Array(900), frameN = 0;
+      var labFont = '600 12px Inter,system-ui,sans-serif', qDrops = 0, frameMs = new Float32Array(900), workMs = new Float32Array(900), frameN = 0;
 
       /* ----- paleta ----- */
       function updatePal(dist) {
         var cyc = ((dist * 1 + 60) / CYCLE_M) % 1, st = Math.floor(cyc * STEPS);
-        if (st === palStep && skyG) return;
+        if (st === palStep) return;
         palStep = st; palAt(st / STEPS, pal);
         var amb = pal._amb;
         tintSet(MB, amb, pal.amt * 0.7, MC); tintSet(OB, amb, pal.amt * 0.85, O); O.line = MC.line;
         var dim = 1 - pal.night * 0.35;
         MC.line = O.line = 'rgb(' + Math.round(62 * dim) + ',' + Math.round(44 * dim) + ',' + Math.round(38 * dim) + ')';
-        skyG = c.createLinearGradient(0, 0, 0, gy); skyG.addColorStop(0, pal.skyT); skyG.addColorStop(0.62, pal.skyM); skyG.addColorStop(1, pal.skyB);
         meadowG = c.createLinearGradient(0, gy, 0, H); meadowG.addColorStop(0, pal.grass); meadowG.addColorStop(1, pal.grassD);
         function mixA(base, k) { var r = hx3(base); return 'rgb(' + ((r[0] * (1 - k) + r[0] * amb[0] / 255 * k) | 0) + ',' + ((r[1] * (1 - k) + r[1] * amb[1] / 255 * k) | 0) + ',' + ((r[2] * (1 - k) + r[2] * amb[2] / 255 * k) | 0) + ')'; }
         function mixP(a, b2, k) { return 'rgb(' + ((a[0] + (b2[0] - a[0]) * k) | 0) + ',' + ((a[1] + (b2[1] - a[1]) * k) | 0) + ',' + ((a[2] + (b2[2] - a[2]) * k) | 0) + ')'; }
@@ -1531,6 +1547,7 @@
       /* ----- svět ----- */
       function newRun() {
         seed = nextSeed !== null ? nextSeed : ((Math.random() * 2147483647) | 0); nextSeed = null;
+        for (var ep = 0; ep < entPool.length; ep++) { if (entPool[ep].e) entPool[ep].e.spr = null; entPool[ep].e = null; }
         Wd = new World(); G = new Gen(seed);
         b = new Body(); b.x = 0; b.y = 0; b.gr = true;
         nextMile = 250; hafT = 9; for (var fj = 0; fj < FU.length; fj++) FU[fj].t = 9;
@@ -1577,14 +1594,16 @@
       var countT = 0;
       document.addEventListener('visibilitychange', onVis);
 
-      function startRun() { mode = 'run'; runT = 0; startEl.style.display = 'none'; hud.style.opacity = '1'; acc = 0; }
-      function restart() { card.style.display = 'none'; newRun(); mode = 'run'; runT = 0; acc = 0; }
+      function startRun() { msPrepare(-1); runStatReset(); mode = 'run'; runT = 0; startEl.style.display = 'none'; hud.style.opacity = '1'; acc = 0; }
+      function restart() { card.style.display = 'none'; newRun(); msPrepare(-1); runStatReset(); mode = 'run'; runT = 0; acc = 0; }
 
       /* ----- krok hry ----- */
       function tick() {
-        var press = pressQ; pressQ = false;
+        var press = pressQ, hold = held > 0; pressQ = false;
+        if (autoOn) { autoInput(); press = autoPress; hold = autoHeld; }
         var v = speedAt(b.x) * (b.zoom > 0 ? ZOOM : 1);
-        var ev = step(b, press, held > 0, Wd, M_GAME);
+        var ev = step(b, press, hold, Wd, M_GAME);
+        if (autoOn && autoPlan && autoPlan.t >= 0) { var at = autoPlan.k - 1 - autoPlan.t; if (at > 2 && (autoPlan.t1 < 0 || at > autoPlan.t1 + 1) && b.gr) autoPlan = null; }
         runT += DT; spinT += DT; landT += DT; happyT += DT; jumpT += DT;
         if (ev & 1) { jumpT = 0; for (var i = 0; i < 4; i++) emit(0, b.px - 0.1 + i * 0.08, b.py + 0.02, -v * 0.25 - Math.random(), 0.4 + Math.random() * 0.4, 0.45, 0.06 + Math.random() * 0.04, 0); }
         if (ev & 2) { spinT = 0; emit(8, b.x, b.y + 0.4, 0, 0, 0.35, 0.3, 0); }
@@ -1630,6 +1649,23 @@
             hudPop();
           }
         }
+      }
+      /* autopilot (jen ?dev, pro měření výkonu): plánovač řešiče řídí skoky; jeho čas se do práce snímku nepočítá */
+      var autoOn = false, autoPlan = null, autoPress = false, autoHeld = false, autoMs = 0;
+      function autoInput() {
+        autoPress = false; autoHeld = false;
+        if (!autoPlan && b.zoom <= 0 && (b.gr || (b.off && b.air < P.COY))) {
+          var t0 = performance.now(), B = Wd.bounds, xe = B[B.length - 1];
+          for (var i = 0; i < B.length; i++) if (B[i] > b.x + 0.5) { xe = B[Math.min(B.length - 1, i + 1)]; break; }
+          var out = {}, r = solver.solve(b, Wd, xe, 3e6, out, M_GAME);
+          autoMs += performance.now() - t0;
+          if (r === 1) autoPlan = out.t < 0 ? { t: -1, wait: Math.max(1, Math.min(out.wait, 60)), k: 0 } : { t: out.t, h: out.h, t1: out.t1, h2: out.h2 || 0, k: 0 };
+        }
+        if (!autoPlan) return;
+        var p = autoPlan;
+        if (p.t < 0) { if (p.k >= p.wait - 1) autoPlan = null; }
+        else { var t = p.k - p.t; autoPress = t === 0 || (p.t1 >= 0 && t === p.t1); autoHeld = (t >= 0 && t < p.h) || (p.t1 >= 0 && t >= p.t1 && t < p.t1 + p.h2); }
+        p.k++;
       }
       function startZoom() {
         b.zoom = 1; var xz = b.x + ZLEN, B = Wd.bounds; zoomUntil = B[B.length - 1];
@@ -1684,6 +1720,7 @@
           shake = 0.12;
         }
         api.haptic(25);
+        lastStats.fps = ST.n ? 1000 / (ST.sum / ST.n) : 0; lastStats.h50 = ST.h50; lastStats.dpr = dpr;
         finalScore = score; failLine = fail.kind === 2 ? 'Žbluňk! Missi se otřepala.' : FAIL_LINES[(Math.random() * FAIL_LINES.length) | 0];
         finish();
       }
@@ -1710,6 +1747,10 @@
       }
       function dust(x, n) { for (var i = 0; i < n; i++) emit(0, x + (i - n / 2) * 0.1, 0.03, (i - n / 2) * 0.6, 0.3 + Math.random() * 0.5, 0.6, 0.07 + Math.random() * 0.05, 0); }
 
+      /* skrytá diagnostika: podržení čísla na výsledkové kartě 1 s → „58 fps · 3 záseky · 2x" */
+      var finalEl = null, diagEl = null, diagT = 0, lastStats = { fps: 0, h50: 0, dpr: 2 };
+      function diagText() { var n = lastStats.h50, w = n === 1 ? 'zásek' : n >= 2 && n <= 4 ? 'záseky' : 'záseků'; return Math.round(lastStats.fps) + ' fps · ' + n + ' ' + w + ' · ' + (Math.round(lastStats.dpr * 10) / 10) + 'x'; }
+      function showDiag() { if (gone || !diagEl) return; diagEl.textContent = diagText(); diagEl.style.display = 'block'; api.haptic(8); }
       /* ----- výsledková karta ----- */
       function showCard() {
         cardT = T; card.textContent = ''; card.style.display = 'block';
@@ -1719,7 +1760,7 @@
           r && r.record ? el('div', { 'data-newrec': '', style: 'padding:5px 11px;border-radius:999px;background:#E8B23A;color:#fff;font:700 13px Inter,system-ui,sans-serif;white-space:nowrap;animation:mbPulse 1.4s ease-in-out infinite', text: 'Nový rekord!' }) : null
         ]);
         var big = el('div', { style: 'display:flex;align-items:baseline;gap:6px;margin-top:4px' }, [
-          el('div', { 'data-final': String(sc), style: 'font:600 44px/1.05 Fraunces,Georgia,serif;color:#2B1E22', text: nf(sc) }),
+          finalEl = el('div', { 'data-final': String(sc), style: 'font:600 44px/1.05 Fraunces,Georgia,serif;color:#2B1E22;-webkit-touch-callout:none', text: nf(sc) }),
           el('div', { style: 'font:600 16px Inter,system-ui,sans-serif;color:#6E595F', text: 'm' }),
           el('div', { style: 'margin-left:auto;font:500 12px/1.35 Inter,system-ui,sans-serif;color:#6E595F;text-align:right', text: (balls ? balls + '× míček' : '') + (fris ? (balls ? ' · ' : '') + fris + '× frisbee' : '') + (bones ? ((balls || fris) ? ' · ' : '') + bones + '× kost' : '') + (bonus ? '\n bonus +' + bonus + ' m' : '') })
         ]);
@@ -1746,7 +1787,10 @@
         }
         if (r && r.failed) btns.appendChild(btn('Uložit znovu', false, function () { msgEl.textContent = 'Ukládám…'; Promise.resolve(api.submit(finalScore)).then(function (r2) { if (gone) return; result = r2 || { failed: true }; info = api.info ? api.info() : info; showCard(); hudUpdate(true); }); }, 'data-retry'));
         btns.appendChild(btn('Běžet znovu', true, function () { if (T - overT > 0.25) restart(); }, 'data-again'));
-        card.appendChild(top); card.appendChild(big); card.appendChild(chips); card.appendChild(msgEl); card.appendChild(btns);
+        diagEl = el('div', { 'data-diag': '', style: 'display:none;font:500 11px Inter,system-ui,sans-serif;color:#9B868B;margin-top:2px' });
+        finalEl.addEventListener('pointerdown', function (e) { e.stopPropagation(); clearTimeout(diagT); diagT = setTimeout(showDiag, 1000); });
+        finalEl.addEventListener('pointerup', function () { clearTimeout(diagT); }); finalEl.addEventListener('pointercancel', function () { clearTimeout(diagT); }); finalEl.addEventListener('pointerleave', function () { clearTimeout(diagT); });
+        card.appendChild(top); card.appendChild(big); card.appendChild(diagEl); card.appendChild(chips); card.appendChild(msgEl); card.appendChild(btns);
         card.appendChild(el('div', { style: 'font:500 11px Inter,system-ui,sans-serif;color:#9B868B;text-align:center;margin-top:8px', text: 'nebo ťukni kamkoli' }));
       }
 
@@ -1802,6 +1846,207 @@
 
       /* ----- kreslení ----- */
       var lastDt = 0.016, lastMode = '';
+      /* ======== VYKRESLOVÁNÍ ========
+         Výkon: během běhu se kreslí skoro jen drawImage. Pozadí = dlaždice (TW px) jednotlivých vrstev, předkreslené
+         a posouvané (nové se dokreslí dopředu, max. 1 za snímek; při změně palety se staré obnovují postupně),
+         obloha + slunce/měsíc + hvězdy = jedna bitmapa na krok palety, překážky = bitmapa pro každou překážku
+         (dokreslí se dopředu, než přijedou na obrazovku), Missi = předkreslené snímky cvalu a skoku (denní sada
+         a noční sada, mezi kterými se plynule přechází průhledností). Během běhu se nic z toho nepřestavuje
+         naráz — žádné periodické záseky. */
+      var TW = 256, rframe = 0, staleBudget = 0, sizeGen = 0, dpr0 = 0, tileBudget = 0, tileRenders = 0, tileRendersRun = 0;
+      function mkLayer(fn, f, far) { return { fn: fn, f: f, far: far, res: 1, y0: 0, y1: 0, pool: [] }; }
+      function drawGroundAll(V) { drawGround(V); V.foreFlat = 1; V.foreLayer = 0; drawFore(V); V.foreLayer = 1; drawFore(V); V.foreFlat = 0; }
+      var LAYB = [mkLayer(drawMount, 0.02, 1), mkLayer(drawFar, 0.05, 1), mkLayer(drawMid, 0.16, 1), mkLayer(drawNear, 0.45, 0), mkLayer(drawGroundAll, 1, 0)];
+      function layersLayout() {
+        var all = LAYB, nk = Math.sqrt(V.bgk) * 0.92 * s;
+        for (var i = 0; i < all.length; i++) {
+          var L = all[i];
+          L.res = dpr;
+          if (L.far) {
+            var bk = V.bgk, hz = gy - 0.3 * s * bk;
+            L.y0 = L.fn === drawMount ? hz - 0.35 * s * bk - 2.15 * 0.55 * bk * s : L.fn === drawFar ? hz - 3.7 * 0.5 * bk * s : hz + 0.55 * s * Math.sqrt(bk) - 2.15 * 0.7 * bk * s;
+            L.y0 = Math.max(0, Math.floor(L.y0 - 4)); L.y1 = Math.ceil(Math.min(H, gy + s));
+          }
+          else if (L.fn === drawNear) { L.y0 = Math.floor(gy - 1.75 * nk - 0.1 * s); L.y1 = Math.ceil(gy + 3); }
+          else { L.y0 = Math.ceil(gy); L.y1 = Math.ceil(H + 2); L.opaque = true; }
+          var bk2 = V.bgk, hz2 = gy - 0.3 * s * bk2;
+          L.cov = L.fn === drawMount ? hz2 - 0.15 * 0.5 * bk2 * s : L.fn === drawFar ? hz2 + 0.55 * s * Math.sqrt(bk2) - 0.1 * 0.7 * bk2 * s : L.fn === drawMid ? gy - 0.04 * s - 0.05 * nk : 1e9;
+          L.covNear = L.fn === drawMid; L.covSky = hz2 - 0.35 * s * bk2 - 0.08 * 0.55 * bk2 * s;
+          var n = Math.ceil(W / TW) + 3;
+          while (L.pool.length < n) L.pool.push({ i: -1e9, cv: null, cx: null, step: -1, gen: -1 });
+        }
+      }
+      function renderTile(L, t, i) {
+        var hh = L.y1 - L.y0, k = L.res;
+        if (!t.cv) { t.cv = document.createElement('canvas'); t.cx = t.cv.getContext('2d', L.opaque ? { alpha: false } : undefined); }
+        var cw = Math.ceil(TW * k), ch = Math.ceil(hh * k);
+        if (t.cv.width !== cw || t.cv.height !== ch) { t.cv.width = cw; t.cv.height = ch; }
+        var tc = t.cx; tc.setTransform(1, 0, 0, 1, 0, 0); tc.clearRect(0, 0, cw, ch); tc.setTransform(k, 0, 0, k, 0, -L.y0 * k);
+        var oc = V.c, oW = V.W, oX = V.camX, oY = V.camY, oG = V.gy, oZ = V.hz, oT = V.t;
+        V.c = tc; V.W = TW; V.camX = i * TW / (L.f * s); V.camY = 0; V.gy = gy; V.hz = gy - 0.3 * s * V.bgk; V.t = 0;
+        L.fn(V);
+        V.c = oc; V.W = oW; V.camX = oX; V.camY = oY; V.gy = oG; V.hz = oZ; V.t = oT;
+        t.i = i; t.step = palStep >> 1; t.gen = sizeGen; t.res = L.res; tileRenders++; if (mode === 'run') tileRendersRun++;
+      }
+      function getTile(L, i, i0, i1, must) {
+        var P = L.pool, j, t, free = null;
+        for (j = 0; j < P.length; j++) { t = P[j]; if (t.i === i && t.gen === sizeGen) break; if (!free && (t.gen !== sizeGen || t.i < i0 - 1 || t.i > i1 + 1)) free = t; }
+        if (j < P.length) {
+          if ((t.step !== (palStep >> 1) || t.res !== L.res) && staleBudget > 0) { staleBudget--; tileBudget--; renderTile(L, t, i); }   /* obnova po změně palety: pomalu, 1 dlaždice za 3 snímky */
+          return t;
+        }
+        if (!must && tileBudget <= 0) return null;
+        if (!must) tileBudget--;
+        if (!free) { free = { i: -1e9, cv: null, cx: null, step: -1, gen: -1 }; P.push(free); }
+        renderTile(L, free, i); return free;
+      }
+      function drawLayer(L, dy, dyNext) {
+        /* kreslí se jen část dlaždice, kterou nepřekryje následující (bližší) neprůhledná vrstva — šetří plnění pixelů */
+        var off = camX * L.f * s, i0 = Math.floor(off / TW), i1 = Math.floor((off + W) / TW);
+        var bot = Math.min(L.y1, L.cov + dyNext - dy + 2), hh = Math.max(1, Math.ceil(bot - L.y0)), sh2 = Math.min(Math.ceil(hh * L.res), Math.ceil((L.y1 - L.y0) * L.res));
+        hh = sh2 / L.res;
+        for (var i = i0; i <= i1; i++) { var t = getTile(L, i, i0, i1, true), tr = t.res, sh3 = Math.min(Math.ceil(hh * tr), t.cv.height); c.drawImage(t.cv, 0, 0, t.cv.width, sh3, Math.round((i * TW - off) * dpr) / dpr, Math.round((L.y0 + dy) * dpr) / dpr, TW, sh3 / tr); }
+        getTile(L, i1 + 1, i0, i1 + 1, false);                 /* dopředu */
+      }
+      /* obloha (přechod, hvězdy, slunce, měsíc) — jedna bitmapa na krok palety */
+      var skyRes = 1, skyCv = null, skyCx = null, skyStep = -1, skyGen = -1, cloudCv = null, cloudStep = -1, cloudGen = -1, cloudR = 0;
+      function buildSky() {
+        if (!skyCv) { skyCv = document.createElement('canvas'); skyCx = skyCv.getContext('2d'); }
+        var k = dpr, cw = Math.ceil(W * k), ch = Math.ceil((gy + 2) * k); skyRes = k;
+        if (skyCv.width !== cw || skyCv.height !== ch) { skyCv.width = cw; skyCv.height = ch; }
+        var q = skyCx, pl2 = pal, hz = gy - 0.3 * s * V.bgk;
+        q.setTransform(k, 0, 0, k, 0, 0);
+        var g = q.createLinearGradient(0, 0, 0, gy); g.addColorStop(0, pal.skyT); g.addColorStop(0.62, pal.skyM); g.addColorStop(1, pal.skyB);
+        q.fillStyle = g; q.fillRect(0, 0, W, gy + 2);
+        if (pl2.night > 0.02) { q.fillStyle = '#FFFAEB'; for (var i = 0; i < 70; i++) { q.globalAlpha = pl2.night * (0.45 + hash(i, 74) * 0.5); var r = 0.6 + hash(i, 75) * 1.3; q.fillRect(hash(i, 71) * W - r / 2, hash(i, 72) * gy * 0.8 - r / 2, r, r); } q.globalAlpha = 1; }
+        var sunX = W * 0.74, sy2 = hz - pl2.sunY * (hz - H * 0.1), rr2 = Math.max(16, s * 0.36, H * 0.05);
+        if (pl2.sunY > -0.25) {
+          q.fillStyle = V.sunA; q.beginPath(); q.arc(sunX, sy2, rr2 * 2.1, 0, 6.2832); q.fill();
+          q.fillStyle = V.sunB; q.beginPath(); q.arc(sunX, sy2, rr2 * 1.45, 0, 6.2832); q.fill();
+          q.fillStyle = pal.sun; q.beginPath(); q.arc(sunX, sy2, rr2, 0, 6.2832); q.fill();
+        }
+        if (pl2.night > 0.25) {
+          var mxp = W * 0.26, myp = H * 0.14 + (1 - pl2.night) * H * 0.2, mr = Math.max(13, s * 0.26, H * 0.035);
+          q.fillStyle = '#FFF8E1'; q.globalAlpha = 0.18 * pl2.night; q.beginPath(); q.arc(mxp, myp, mr * 2, 0, 6.2832); q.fill();
+          q.globalAlpha = Math.min(1, pl2.night * 1.2); q.beginPath(); q.arc(mxp, myp, mr, 0, 6.2832); q.fill(); q.globalAlpha = 1;
+          q.save(); q.beginPath(); q.arc(mxp, myp, mr + 0.5, 0, 6.2832); q.clip(); q.fillStyle = g; q.beginPath(); q.arc(mxp + mr * 0.42, myp - mr * 0.18, mr * 0.86, 0, 6.2832); q.fill(); q.restore();
+        }
+        skyStep = palStep; skyGen = sizeGen;
+      }
+      function buildCloud() {
+        if (!cloudCv) cloudCv = document.createElement('canvas');
+        cloudR = Math.max(8, s * 0.5); var cs = cloudR, w = Math.ceil(cs * 4.2), h = Math.ceil(cs * 2.6);
+        if (cloudCv.width !== w * dpr0 || cloudCv.height !== h * dpr0) { cloudCv.width = w * dpr0; cloudCv.height = h * dpr0; }
+        var q = cloudCv.getContext('2d'); q.setTransform(dpr0, 0, 0, dpr0, 0, 0); q.clearRect(0, 0, w, h); q.fillStyle = pal.cloud;
+        var cx = w / 2, cy = h * 0.45;
+        q.beginPath(); q.arc(cx, cy, cs, 0, 6.2832); q.arc(cx + cs * 0.9, cy + cs * 0.2, cs * 0.75, 0, 6.2832); q.arc(cx - cs * 0.9, cy + cs * 0.25, cs * 0.7, 0, 6.2832); q.arc(cx + cs * 0.2, cy + cs * 0.35, cs * 0.8, 0, 6.2832); q.fill();
+        cloudStep = palStep; cloudGen = sizeGen;
+      }
+      function drawClouds() {
+        if (cloudStep !== palStep || cloudGen !== sizeGen) buildCloud();
+        var w = cloudCv.width / dpr0, h = cloudCv.height / dpr0;
+        c.globalAlpha = 0.85 - pal.night * 0.45;
+        for (var j = 0; j < 8; j++) {
+          var span = W + 6 * s, cx = ((hash(j, 81) * span - camX * s * 0.03 - T * (6 + j * 2)) % span + span) % span - 3 * s, cy = V.gy * (0.12 + hash(j, 82) * 0.45);
+          var k = (0.35 + hash(j, 83) * 0.35) * Math.sqrt(V.bgk) * (j > 5 ? 0.6 : 1) * s / cloudR;
+          c.drawImage(cloudCv, cx - w * k / 2, cy - h * 0.45 * k, w * k, h * k);
+        }
+        c.globalAlpha = 1;
+      }
+      /* překážky: bitmapa pro každou (kreslí se dopředu, max. 1 za snímek; viditelná bez bitmapy se dokreslí hned) */
+      var entPool = [], entBudget = 0, entBuilds = 0, entBuildsRun = 0, entK = 1;
+      function entBounds(e) {
+        var x0 = e.x - 0.62, x1 = e.x + e.w + 0.4, y0 = -0.45, y1 = (e.k === 'plank' || e.k === 'stone' ? e.top : e.h) + 0.7;
+        if (e.k === 'sheep') { x0 = e.x - 0.75; x1 = e.x + e.w + 0.65; y1 = 1.15; }
+        if (e.k === 'log') y1 = e.h + 0.25;
+        EB[0] = x0; EB[1] = x1; EB[2] = y0; EB[3] = y1;
+      }
+      var EB = [0, 0, 0, 0];
+      function buildEnt(e) {
+        entBounds(e);
+        var sp = null; for (var i = 0; i < entPool.length; i++) if (!entPool[i].e) { sp = entPool[i]; break; }
+        if (!sp) { sp = { e: null, cv: document.createElement('canvas'), gen: -1, x0: 0, y1: 0, w: 0, h: 0 }; entPool.push(sp); }
+        var w = EB[1] - EB[0], h = EB[3] - EB[2], cw = Math.ceil(w * entK), ch = Math.ceil(h * entK);
+        if (sp.cv.width < cw || sp.cv.height < ch) { sp.cv.width = Math.max(sp.cv.width, cw); sp.cv.height = Math.max(sp.cv.height, ch); }
+        var q = sp.cv.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, sp.cv.width, sp.cv.height);
+        q.setTransform(entK, 0, 0, -entK, -EB[0] * entK, EB[3] * entK); q.lineJoin = 'round'; q.lineCap = 'round';
+        drawEnt(q, e, V, (e.seed % 7) * 0.9);
+        sp.k = entK; sp.e = e; sp.gen = sizeGen; sp.x0 = EB[0]; sp.y1 = EB[3]; sp.w = w; sp.h = h; sp.cw = cw; sp.ch = ch; e.spr = sp;
+        entBuilds++; if (mode === 'run') entBuildsRun++;
+      }
+      function releaseEnts(xmin) {
+        for (var i = 0; i < entPool.length; i++) { var sp = entPool[i]; if (sp.e && (sp.e.x + sp.e.w < xmin || sp.gen !== sizeGen || Wd.ents.indexOf(sp.e) < 0 && sp.e.x < xmin + 40)) { sp.e.spr = null; sp.e = null; } }
+      }
+      function drawEntSpr(e, gyS) {
+        var sp = e.spr; c.drawImage(sp.cv, 0, 0, sp.cw, sp.ch, Math.round((sp.x0 - camX) * s * dpr) / dpr, Math.round((gyS - sp.y1 * s) * dpr) / dpr, sp.cw / sp.k * s, sp.ch / sp.k * s);
+      }
+      /* sbírací předměty a drobné bitmapy (míček, frisbee, kost, stín, tečka) — krok palety */
+      var itemSpr = { ball: null, frisbee: null, bone: null }, itemStep = -1, itemGen = -1, shadowCv = null, dotCv = [null, null, null], dotStep = -1;
+      function buildItems() {
+        var k = entK, defs = [['ball', 0.16], ['frisbee', 0.26], ['bone', 0.34]];
+        for (var i = 0; i < 3; i++) {
+          var key = defs[i][0], r = defs[i][1], cv = itemSpr[key] || document.createElement('canvas'), n = Math.ceil(r * 2 * k);
+          if (cv.width !== n) { cv.width = n; cv.height = n; }
+          var q = cv.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, n, n); q.setTransform(k, 0, 0, -k, r * k, r * k);
+          ITEM.k = key; ITEM.x = 0; ITEM.y = 0; drawItem(q, ITEM, V, 0.25); itemSpr[key] = cv; cv.r = r;
+        }
+        for (var d = 0; d < 3; d++) {
+          var dc = dotCv[d] || document.createElement('canvas'); dc.width = 16; dc.height = 16;
+          var dq = dc.getContext('2d'); dq.fillStyle = d === 0 ? pal.pathD : d === 1 ? pal.waterL : MC.merleL; dq.beginPath(); dq.arc(8, 8, 7.5, 0, 6.2832); dq.fill(); dotCv[d] = dc;
+        }
+        itemStep = palStep; itemGen = sizeGen;
+      }
+      var ITEM = { k: 'ball', x: 0, y: 0, t: 0, taken: false };
+      function buildShadow() {
+        shadowCv = document.createElement('canvas'); shadowCv.width = 64; shadowCv.height = 16;
+        var q = shadowCv.getContext('2d'), g = q.createRadialGradient(32, 8, 2, 32, 8, 32); g.addColorStop(0, 'rgba(43,30,34,1)'); g.addColorStop(0.6, 'rgba(43,30,34,0.75)'); g.addColorStop(1, 'rgba(43,30,34,0)');
+        q.setTransform(1, 0, 0, 0.25, 0, 6); q.fillStyle = g; q.fillRect(0, -24, 64, 64);
+      }
+      /* Missi: předkreslené snímky (RN fází cvalu + AN póz ve vzduchu), denní sada + noční sada v poloviční velikosti */
+      var RN = 16, AN = 10, SX0 = 1.25, SY0 = 1.8, SW = 2.4, SH = 2.05;
+      var MSP = [], MSN = [], msGen = -1, msBuildsRun = 0, msBuilds = 0, liveRun = 0, sprPose = new Pose(), MCday = {}, MCnight = {}, msK = 1;
+      for (var mi = 0; mi < RN + AN; mi++) { MSP.push({ cv: null, gen: -1 }); MSN.push({ cv: null, gen: -1 }); }
+      function airVy(j) { return 8.6 - j * (21.6 / (AN - 1)); }   /* vy·TS od +8.6 (odraz) po −13 (pád) */
+      function msPose(j) { if (j < RN) poseRun(sprPose, j / RN, 0, 0); else poseAir(sprPose, airVy(j - RN), 0); }
+      function buildMs(j, night) {
+        var f = night ? MSN[j] : MSP[j], k = night ? msK * 0.55 : msK;
+        if (!f.cv) f.cv = document.createElement('canvas');
+        var w = Math.ceil(SW * k), h = Math.ceil(SH * k);
+        if (f.cv.width !== w || f.cv.height !== h) { f.cv.width = w; f.cv.height = h; }
+        var q = f.cv.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, w, h); q.setTransform(k, 0, 0, -k, SX0 * k, SY0 * k);
+        msPose(j); drawMissi(q, sprPose, night ? MCnight : MCday, 0);
+        f.gen = msGen; msBuilds++; if (mode === 'run') msBuildsRun++;
+      }
+      function msPrepare(maxN) {      /* dostaví chybějící snímky; maxN < 0 = všechny */
+        var n = 0;
+        for (var j = 0; j < RN + AN; j++) {
+          if (MSP[j].gen !== msGen) { buildMs(j, false); if (++n === maxN) return false; }
+          if (MSN[j].gen !== msGen) { buildMs(j, true); if (++n === maxN) return false; }
+        }
+        return true;
+      }
+      function msBlit(f, k, x, y, w, h, rot, rcx, rcy) {
+        if (rot) { c.save(); c.translate(rcx, rcy); c.rotate(rot); c.translate(-rcx, -rcy); c.drawImage(f.cv, x, y, w, h); c.restore(); }
+        else c.drawImage(f.cv, x, y, w, h);
+      }
+      function drawMissiSpr(P, mx, my, gyS) {
+        var j = airK > 0.5 ? RN + Math.max(0, Math.min(AN - 1, Math.round((8.6 - b.vy * TS) / (21.6 / (AN - 1))))) : Math.floor((gait % 1) * RN) % RN;
+        var fd = MSP[j], fn = MSN[j];
+        if (fd.gen !== msGen) { buildMs(j, false); }
+        if (fn.gen !== msGen) { buildMs(j, true); }
+        var sx = P.sx, sy = P.sy, w = SW * sx * s, h = SH * sy * s, X = Math.round((mx - SX0 * sx - camX) * s * dpr) / dpr, Y = Math.round((gyS - (my + SY0 * sy) * s) * dpr) / dpr;
+        var rot = -P.rot, rcx = (mx + P.rcx - camX) * s, rcy = gyS - (my + P.rcy) * s;
+        msBlit(fd, msK, X, Y, w, h, rot, rcx, rcy);
+        var nw = Math.min(1, pal.amt / 0.42);
+        if (nw > 0.03) { c.globalAlpha = nw; msBlit(fn, msK, X, Y, w, h, rot, rcx, rcy); c.globalAlpha = 1; }
+      }
+      function prepColors() {
+        tintSet(MB, [255, 255, 255], 0, MCday); MCday.line = '#3E2C26';
+        var np = {}; palAt(0.75, np); tintSet(MB, np._amb, np.amt * 0.7, MCnight);
+        var dim = 1 - np.night * 0.35; MCnight.line = 'rgb(' + Math.round(62 * dim) + ',' + Math.round(44 * dim) + ',' + Math.round(38 * dim) + ')';
+      }
+      prepColors();
+
       function render(alpha) {
         if (!W || !Wd) return;
         var dist = mode === 'start' ? 0 : b.x * MPU;
@@ -1814,57 +2059,59 @@
         var cyT = Math.max(0, my + 1.25 - viewAbove + 0.2); camY += (cyT - camY) * Math.min(1, lastDt * 6);
         var sh = shake > 0 ? Math.sin(T * 90) * shake * s * 0.25 : 0;
         V.W = W; V.H = H; V.s = s; V.camX = camX; V.camY = camY; V.t = T; V.gy = gy + camY * s; V.hz = gy - 0.3 * s * V.bgk + camY * s * 0.4;
+        var gyS = gy + camY * s + sh, live = mode !== 'run' && mode !== 'count' && mode !== 'pause';
+        tileBudget = 1; entBudget = 1; staleBudget = (++rframe % 3 === 0) ? 1 : 0;
+        if (skyStep !== palStep || skyGen !== sizeGen || skyRes !== dpr) { buildSky(); tileBudget = 0; entBudget = 0; staleBudget = 0; }   /* drahé kroky nerozkládat do jednoho snímku */
+        if (!itemSpr.ball || itemGen !== sizeGen) buildItems(); else if (itemStep !== palStep && tileBudget > 0) { buildItems(); tileBudget = 0; }
+        if (mode === 'start') msPrepare(2);
+        var dyF0 = camY * s * 0.4;
         c.setTransform(dpr, 0, 0, dpr, 0, sh * dpr);
-        /* obloha */
-        c.fillStyle = skyG; c.fillRect(0, -10, W, V.gy + 12);
-        drawSky();
-        layersDrawn = 0; sprDrawn = 0; drawMount(V); drawFar(V); drawMid(V); drawNear(V); drawGround(V);   /* plochy kreslené vektorově vycházejí v softwarovém rastru levněji než blit velkých bitmap */
+        { var skyB = Math.min(gy + 2, LAYB[0].covSky + dyF0 + 2), skH = Math.ceil(skyB * skyRes); c.drawImage(skyCv, 0, 0, skyCv.width, Math.min(skH, skyCv.height), 0, 0, W, Math.min(skH, skyCv.height) / skyRes); drawClouds(); }
+        var dyF = camY * s * 0.4, dyN = camY * s;
+        drawLayer(LAYB[0], dyF, dyF); drawLayer(LAYB[1], dyF, dyF); drawLayer(LAYB[2], dyF, dyN); drawLayer(LAYB[3], dyN, dyN); drawLayer(LAYB[4], dyN, dyN);
         /* svět */
-        var k = s * dpr; c.setTransform(k, 0, 0, -k, -camX * k, (gy + camY * s + sh) * dpr);
-        var x0 = camX - 1.5, x1 = camX + W / s + 1.5, E = Wd.ents, i, e, bottom = -(H - V.gy) / s - 0.2;
-        for (i = 0; i < E.length; i++) { e = E[i]; if (e.x > x1) break; if (e.x + e.w < x0) continue; if (e.gap) drawStream(c, e, V, T, bottom); else if (e.k === 'puddle') drawEnt(c, e, V, T); }
+        var x0 = camX - 1.5, x1 = camX + W / s + 1.5, E = Wd.ents, i, e, bottom = -(H - V.gy) / s - 0.2, k = s * dpr;
+        releaseEnts(camX - 2);
+        for (i = b.i0 > 4 ? b.i0 - 4 : 0; i < E.length; i++) {
+          e = E[i]; if (e.x > x1 + 8) break; if (e.x + e.w < x0 || e.gap || e.spr) continue;
+          if (e.x < x1) buildEnt(e); else if (entBudget > 0) { entBudget--; buildEnt(e); }
+        }
+        c.setTransform(k, 0, 0, -k, -camX * k, gyS * dpr);
+        for (i = 0; i < E.length; i++) { e = E[i]; if (e.x > x1) break; if (e.x + e.w < x0) continue; if (e.gap) drawStream(c, e, V, T, bottom); }
         drawMarkers(x0, x1);
-        for (i = 0; i < E.length; i++) { e = E[i]; if (e.x > x1) break; if (e.x + e.w < x0 || e.gap || e.k === 'puddle') continue; drawEnt(c, e, V, T); if (e.react > 0) drawReact(e); }
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        for (i = 0; i < E.length; i++) {
+          e = E[i]; if (e.x > x1) break; if (e.x + e.w < x0 || e.gap) continue;
+          if (live && e.react > 0) { c.setTransform(k, 0, 0, -k, -camX * k, gyS * dpr); drawEnt(c, e, V, T); drawReact(e); c.setTransform(dpr, 0, 0, dpr, 0, 0); }
+          else drawEntSpr(e, gyS);
+        }
         var I = Wd.items;
-        for (i = 0; i < I.length; i++) { var it = I[i]; if (it.x > x1) break; if (it.x < x0) continue; if (it.taken) { var a = (T - it.t) / 0.35; if (a < 1) { c.globalAlpha = 1 - a; c.save(); c.translate(it.x, it.y + a * 0.4); c.scale(1 + a, 1 + a); c.translate(-it.x, -it.y); drawItem(c, it, V, T); c.restore(); c.globalAlpha = 1; } continue; } drawItem(c, it, V, T); }
+        for (i = 0; i < I.length; i++) {
+          var it = I[i]; if (it.x > x1) break; if (it.x < x0) continue;
+          var cv = itemSpr[it.k], r = cv.r, sc = 1, a = 1, yy = it.y + (it.k === 'ball' ? Math.sin(T * 3 + it.x) * 0.03 : it.k === 'frisbee' ? Math.sin(T * 2.2 + it.x) * 0.06 : Math.sin(T * 2.6) * 0.05);
+          if (it.taken) { a = (T - it.t) / 0.35; if (a >= 1) continue; sc = 1 + a; yy = it.y + a * 0.4; a = 1 - a; }
+          if (a < 1) c.globalAlpha = a;
+          c.drawImage(cv, (it.x - r * sc - camX) * s, gyS - (yy + r * sc) * s, 2 * r * sc * s, 2 * r * sc * s);
+          if (a < 1) c.globalAlpha = 1;
+        }
         /* stín + Missi */
         var P = poseNow(lastDt, mx, my), fy = mode === 'run' || mode === 'pause' || mode === 'count' ? floorUnder(mx, my) : (fail.kind === 2 && fail.t < 0.95 ? -0.12 : 0);
-        if (fy > -1) { var hgt = Math.max(0, my - fy), sa = Math.max(0, 0.22 - hgt * 0.08); c.fillStyle = '#2B1E22'; c.globalAlpha = sa; c.beginPath(); ell(c, mx + 0.02, fy + 0.005, 0.42 - Math.min(0.2, hgt * 0.08), 0.045, 0); c.fill(); c.globalAlpha = 1; }
-        if (b.zoom > 0 && mode === 'run') drawZoomTrail(mx, my);
-        if (pal.night > 0.1) { c.globalAlpha = pal.night * 0.5; c.drawImage(glowCv, mx - 1.0, my - 0.25, 2.1, 1.6); c.globalAlpha = 1; }
-        var plain = mode === 'run' && b.gr && airK < 0.01 && spinT >= 0.38 && landT >= 0.4 && jumpT >= 0.12 && happyT >= 0.5 && b.zoom <= 0 && runT >= 0.28 && blinkD <= 0;
-        if (!(plain && blitRun(mx, my))) { c.save(); c.translate(mx, my); drawMissi(c, P, MC, T); c.restore(); }
+        if (fy > -1) { var hgt = Math.max(0, my - fy), sa = Math.max(0, 0.22 - hgt * 0.08), sw2 = 0.95 - Math.min(0.45, hgt * 0.18); c.globalAlpha = sa; c.drawImage(shadowCv, (mx + 0.02 - sw2 / 2 - camX) * s, gyS - (fy + 0.06) * s, sw2 * s, 0.12 * s); c.globalAlpha = 1; }
+        if (pal.night > 0.1) { c.globalAlpha = pal.night * 0.5; c.drawImage(glowCv, (mx - 1.0 - camX) * s, gyS - (my + 1.35) * s, 2.1 * s, 1.6 * s); c.globalAlpha = 1; }
+        if (b.zoom > 0 && mode === 'run') { c.globalAlpha = 0.55; c.drawImage(glowCv, (mx - 1.6 - camX) * s, gyS - (my + 0.9) * s, 1.6 * s, 0.8 * s); c.globalAlpha = 1; }
+        if (!live) drawMissiSpr(P, mx, my, gyS);
+        else { c.setTransform(k, 0, 0, -k, -camX * k, gyS * dpr); c.translate(mx, my); drawMissi(c, P, MC, T); if (mode === 'run') liveRun++; }
+        c.setTransform(k, 0, 0, -k, -camX * k, gyS * dpr);
         if (mode === 'fail' || mode === 'over') { if (fail.kind === 2 && fail.gap && fail.t < 0.6) { c.fillStyle = pal.water; c.globalAlpha = 0.88; c.fillRect(fail.gap.x - 0.02, -0.1, fail.gap.w + 0.04, -0.6); c.globalAlpha = 1; } }
         else if (my < -0.02) { for (i = 0; i < E.length; i++) { e = E[i]; if (e.gap && mx > e.x - 0.3 && mx < e.x + e.w + 0.3) { c.fillStyle = pal.water; c.globalAlpha = 0.88; c.fillRect(e.x - 0.02, -0.1, e.w + 0.04, -0.9); c.globalAlpha = 1; } } }
-        drawParticles();
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawParticles(gyS);
         /* popředí (obrazovka) */
         c.setTransform(dpr, 0, 0, dpr, 0, sh * dpr);
-        drawFore(V);
         drawAmbient();
         drawMarkerLabels();
         drawFlyUps(mx, my);
-        if (pal.night > 0.05) { c.fillStyle = '#0A0E28'; c.globalAlpha = pal.night * 0.08; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
       }
-      /* vzdálené vrstvy (hory, vesnice, pole) jsou předkreslené do širších pásů a jen se posouvají;
-         překreslí se při změně kroku palety (max. jedna vrstva za snímek), změně rozměrů nebo když pás dojede */
-      var LAY = [{ f: 0.02, fn: drawMount, q: 0.45 }, { f: 0.05, fn: drawFar, q: 0.6 }, { f: 0.16, fn: drawMid, q: 0.7 }], layersDrawn = 0, layerRenders = 0;
-      function blitLayer(L) {
-        var cw = Math.ceil(W * 1.6), ch = Math.ceil(gy + 6), off = (camX - L.base) * L.f * s;
-        var bad = !L.cv || L.W !== W || L.H !== H || L.dpr !== dpr || off < 0 || off > cw - W - 2;
-        if (bad || (L.step !== palStep && layersDrawn === 0)) {
-          if (!L.cv) { L.cv = document.createElement('canvas'); L.cx = L.cv.getContext('2d'); }
-          var k = dpr * L.q;
-          if (L.W !== W || L.H !== H || L.dpr !== dpr) { L.cv.width = Math.ceil(cw * k); L.cv.height = Math.ceil(ch * k); }
-          L.cx.setTransform(k, 0, 0, k, 0, 0); L.cx.clearRect(0, 0, cw, ch);
-          var oc = V.c, ow = V.W, ohz = V.hz, ogy = V.gy;
-          V.c = L.cx; V.W = cw; V.hz = gy - 0.3 * s * V.bgk; V.gy = gy;
-          L.fn(V);
-          V.c = oc; V.W = ow; V.hz = ohz; V.gy = ogy;
-          L.base = camX; L.W = W; L.H = H; L.dpr = dpr; L.step = palStep; L.cw = cw; L.ch = ch; off = 0; layersDrawn++; layerRenders++;
-        }
-        c.drawImage(L.cv, -off, camY * s * 0.4, L.cw, L.ch);
-      }
-      var starCv = null, starCx = null, starKey = -1, starW = 0, starH = 0;
       /* odlétající „+2" u sebraných věcí a „haf!" bublina (pevný pool) */
       var FU = [], hafT = 9, nextMile = 250;
       for (var fi = 0; fi < 8; fi++) FU.push({ x: 0, y: 0, t: 9, txt: '' });
@@ -1886,67 +2133,8 @@
         c.globalAlpha = 1;
       }
       var FU_FONT = '700 15px Inter,system-ui,sans-serif';
-      /* předkreslené snímky cvalu (SPN fází): stejná póza jako živě, jen se blitnou — velká úspora na slabých telefonech.
-         Klíč = velikost + hrubý krok palety; dostaví se líně, max. 2 snímky za frame (do té doby živé kreslení). */
-      var SPN = 20, SPR = [], sprPose = new Pose(), sprDrawn = 0, sprBuilds = 0;
-      for (var si0 = 0; si0 < SPN; si0++) SPR.push({ cv: null, key: '' });
-      var SX0 = 1.2, SY0 = 1.75, SW = 2.25, SH = 1.95;
-      function blitRun(mx, my) {
-        var idx = Math.floor((gait % 1) * SPN) % SPN, kk = Math.min(s * dpr, 240), key = Math.round(kk) + ':' + (palStep >> 2), f = SPR[idx];
-        if (f.key !== key) {
-          if (sprDrawn >= 2) return false;
-          sprDrawn++; sprBuilds++;
-          if (!f.cv) f.cv = document.createElement('canvas');
-          var w = Math.ceil(SW * kk), h = Math.ceil(SH * kk);
-          if (f.cv.width !== w || f.cv.height !== h) { f.cv.width = w; f.cv.height = h; }
-          var sc = f.cv.getContext('2d'); sc.setTransform(1, 0, 0, 1, 0, 0); sc.clearRect(0, 0, w, h);
-          sc.setTransform(kk, 0, 0, -kk, SX0 * kk, SY0 * kk);
-          poseRun(sprPose, idx / SPN, 0, 0); drawMissi(sc, sprPose, MC, 0);
-          f.key = key;
-        }
-        c.save(); c.translate(mx - SX0, my + SY0); c.scale(1, -1); c.drawImage(f.cv, 0, 0, SW, SH); c.restore();
-        return true;
-      }
       var tmpB = new Body();
       function floorUnder(x, y) { tmpB.x = x; tmpB.y = y + 0.01; tmpB.i0 = b.i0 > 3 ? b.i0 - 3 : 0; var f = floorBelow(Wd, tmpB, M_GAME); return f; }
-      function drawSky() {
-        var pl2 = pal;
-        /* hvězdy */
-        if (pl2.night > 0.02) {
-          /* hvězdy: předkreslené (překreslí se jen při změně palety); 8 z nich se třpytí živě */
-          if (!starCv) { starCv = document.createElement('canvas'); starCx = starCv.getContext('2d'); }
-          if (starKey !== palStep || starW !== W || starH !== H) {
-            starKey = palStep; starW = W; starH = H; starCv.width = Math.ceil(W * dpr); starCv.height = Math.ceil(gy * dpr);
-            starCx.setTransform(dpr, 0, 0, dpr, 0, 0); starCx.fillStyle = '#FFFAEB';
-            for (var i = 8; i < 70; i++) { starCx.globalAlpha = pl2.night * (0.45 + hash(i, 74) * 0.5); var r = 0.6 + hash(i, 75) * 1.1; starCx.fillRect(hash(i, 71) * W - r / 2, hash(i, 72) * gy * 0.8 - r / 2, r, r); }
-          }
-          c.drawImage(starCv, 0, 0, W, gy);
-          c.fillStyle = '#FFFAEB';
-          for (var j2 = 0; j2 < 8; j2++) { c.globalAlpha = pl2.night * (0.5 + 0.5 * Math.sin(T * (1 + hash(j2, 73) * 2) + j2)); var r2 = 1.2 + hash(j2, 75) * 1.0; c.fillRect(hash(j2, 71) * W - r2 / 2, hash(j2, 72) * gy * 0.8 - r2 / 2, r2, r2); }
-          c.globalAlpha = 1;
-        }
-        /* slunce / měsíc */
-        var sunX = W * 0.74, sy2 = V.hz - pl2.sunY * (V.hz - H * 0.1), rr = Math.max(16, s * 0.36, H * 0.05);
-        if (pl2.sunY > -0.25) {
-          c.fillStyle = V.sunA; c.beginPath(); c.arc(sunX, sy2, rr * 2.1, 0, 6.2832); c.fill();
-          c.fillStyle = V.sunB; c.beginPath(); c.arc(sunX, sy2, rr * 1.45, 0, 6.2832); c.fill();
-          c.fillStyle = pal.sun; c.beginPath(); c.arc(sunX, sy2, rr, 0, 6.2832); c.fill();
-        }
-        if (pl2.night > 0.25) {
-          var mxp = W * 0.26, myp = H * 0.14 + (1 - pl2.night) * H * 0.2, mr = Math.max(13, s * 0.26, H * 0.035);
-          c.fillStyle = '#FFF8E1'; c.globalAlpha = 0.18 * pl2.night; c.beginPath(); c.arc(mxp, myp, mr * 2, 0, 6.2832); c.fill();
-          c.globalAlpha = Math.min(1, pl2.night * 1.2); c.beginPath(); c.arc(mxp, myp, mr, 0, 6.2832); c.fill(); c.globalAlpha = 1;
-          c.save(); c.beginPath(); c.arc(mxp, myp, mr + 0.5, 0, 6.2832); c.clip(); c.fillStyle = skyG; c.beginPath(); c.arc(mxp + mr * 0.42, myp - mr * 0.18, mr * 0.86, 0, 6.2832); c.fill(); c.restore();
-        }
-        /* mraky */
-        c.fillStyle = pal.cloud;
-        for (var j = 0; j < 8; j++) {
-          var span = W + 6 * s, cx = ((hash(j, 81) * span - camX * s * 0.03 - T * (6 + j * 2)) % span + span) % span - 3 * s, cy = V.gy * (0.12 + hash(j, 82) * 0.45), cs = s * (0.35 + hash(j, 83) * 0.35) * Math.sqrt(V.bgk) * (j > 5 ? 0.6 : 1);
-          c.globalAlpha = 0.85 - pal.night * 0.45;
-          c.beginPath(); c.arc(cx, cy, cs, 0, 6.2832); c.arc(cx + cs * 0.9, cy + cs * 0.2, cs * 0.75, 0, 6.2832); c.arc(cx - cs * 0.9, cy + cs * 0.25, cs * 0.7, 0, 6.2832); c.arc(cx + cs * 0.2, cy + cs * 0.35, cs * 0.8, 0, 6.2832); c.fill();
-        }
-        c.globalAlpha = 1;
-      }
       function drawReact(e) {
         var t = (T - (e.reactT || (e.reactT = T)));
         if (e.k !== 'sheep' && e.k !== 'cat' && e.k !== 'hog') return;
@@ -1971,11 +2159,12 @@
         }
       }
       function drawMarkerLabels() {
-        c.font = '600 ' + Math.round(clamp(s * 0.16, 10, 14)) + 'px Inter,system-ui,sans-serif'; c.textBaseline = 'middle';
+        c.font = labFont; c.textBaseline = 'middle';
         for (var i = 0; i < markers.length; i++) {
           var m = markers[i], X = (m.dx - camX) * s, Y = V.gy - 1.75 * s;
           if (X < -60 || X > W + 60) continue;
-          var txt = (m.who === me ? 'Ty' : ui.names[m.who]) + ': ' + nf(m.rec) + ' m', tw = c.measureText(txt).width;
+          if (m.txtRec !== m.rec || m.font !== labFont) { m.txt = (m.who === me ? 'Ty' : ui.names[m.who]) + ': ' + nf(m.rec) + ' m'; m.tw = c.measureText(m.txt).width; m.txtRec = m.rec; m.font = labFont; }
+          var txt = m.txt, tw = m.tw;
           c.fillStyle = 'rgba(255,255,255,.9)'; rr(X - tw / 2 - 8, Y - 11, tw + 16, 22, 11); c.fill();
           c.fillStyle = ui.color(m.who); c.textAlign = 'center'; c.fillText(txt, X, Y + 0.5);
         }
@@ -1991,17 +2180,17 @@
         c.fillStyle = 'rgba(255,231,168,0.35)';
         for (var i = 1; i <= 4; i++) { c.beginPath(); ell(c, mx - i * 0.28, my + 0.48, 0.4 - i * 0.05, 0.2 - i * 0.03, 0); c.fill(); }
       }
-      function drawParticles() {
+      function drawParticles(gyS) {
         for (var i = 0; i < PN; i++) {
           if (pl[i] <= 0) continue;
-          var a = pl[i] / pm[i], k = pk[i];
-          if (k === 0) { c.fillStyle = pal.pathD; c.globalAlpha = a * 0.7; c.beginPath(); c.arc(px[i], py[i], psz[i] * (1.6 - a * 0.6), 0, 6.2832); c.fill(); }
-          else if (k === 1) { c.fillStyle = pal.waterL; c.globalAlpha = Math.min(1, a * 1.5); c.beginPath(); c.arc(px[i], py[i], psz[i], 0, 6.2832); c.fill(); }
-          else if (k === 2) { c.fillStyle = '#FFE7A8'; c.globalAlpha = a; c.save(); c.translate(px[i], py[i]); c.rotate(prot[i]); c.fillRect(-psz[i], -psz[i] * 0.25, psz[i] * 2, psz[i] * 0.5); c.fillRect(-psz[i] * 0.25, -psz[i], psz[i] * 0.5, psz[i] * 2); c.restore(); }
-          else if (k === 3) { c.fillStyle = CONF[pc[i]]; c.globalAlpha = Math.min(1, a * 2); c.save(); c.translate(px[i], py[i]); c.rotate(prot[i]); c.fillRect(-0.03, -0.045, 0.06, 0.09); c.restore(); }
-          else if (k === 4) { c.fillStyle = MC.merleL; c.globalAlpha = a; c.beginPath(); ell(c, px[i], py[i], psz[i], psz[i] * 0.5, prot[i]); c.fill(); }
-          else if (k === 5) { c.strokeStyle = 'rgba(255,255,255,0.8)'; c.globalAlpha = a * 0.8; c.lineWidth = 0.025; c.beginPath(); c.moveTo(px[i], py[i]); c.lineTo(px[i] - psz[i], py[i]); c.stroke(); }
-          else if (k === 8) { c.strokeStyle = '#FFFFFF'; c.globalAlpha = a * 0.8; c.lineWidth = 0.03; c.beginPath(); c.arc(px[i], py[i], psz[i] * (1.8 - a), 0, 6.2832); c.stroke(); }
+          var a = pl[i] / pm[i], k = pk[i], X = (px[i] - camX) * s, Y = gyS - py[i] * s, r = psz[i] * s;
+          if (k === 0) { c.globalAlpha = a * 0.7; r *= 1.6 - a * 0.6; c.drawImage(dotCv[0], X - r, Y - r, 2 * r, 2 * r); }
+          else if (k === 1) { c.globalAlpha = Math.min(1, a * 1.5); c.drawImage(dotCv[1], X - r, Y - r, 2 * r, 2 * r); }
+          else if (k === 4) { c.globalAlpha = a; c.drawImage(dotCv[2], X - r, Y - r * 0.5, 2 * r, r); }
+          else if (k === 2) { c.globalAlpha = a; c.fillStyle = '#FFE7A8'; c.fillRect(X - r, Y - r * 0.25, 2 * r, r * 0.5); c.fillRect(X - r * 0.25, Y - r, r * 0.5, 2 * r); }
+          else if (k === 3) { c.globalAlpha = Math.min(1, a * 2); c.fillStyle = CONF[pc[i]]; var fw = 0.06 * s * (0.3 + 0.7 * Math.abs(Math.cos(prot[i]))); c.fillRect(X - fw / 2, Y - 0.045 * s, fw, 0.09 * s); }
+          else if (k === 5) { c.globalAlpha = a * 0.7; c.fillStyle = '#FFFFFF'; c.fillRect(X - r, Y - 1, r, 2); }
+          else if (k === 8) { c.globalAlpha = a * 0.8; c.strokeStyle = '#FFFFFF'; c.lineWidth = 0.03 * s; c.beginPath(); c.arc(X, Y, r * (1.8 - a), 0, 6.2832); c.stroke(); }
         }
         c.globalAlpha = 1;
       }
@@ -2059,8 +2248,8 @@
         T += dt; lastDt = dt;
         if (mode === 'run') {
           acc += dt; var n = 0;
-          while (acc >= DT - 1e-9 && n < 15 && mode === 'run') { tick(); acc -= DT; n++; }
-          if (n >= 15) acc = 0;
+          while (acc >= DT - 1e-9 && n < 6 && mode === 'run') { tick(); acc -= DT; n++; }
+          if (acc > DT * 2) acc = DT * 0.5;   /* po dlouhém snímku nedoháníme dávkou kroků — jen zahodíme zbytek */
         } else if (mode === 'fail' || mode === 'over') failUpdate(dt);
         else if (mode === 'count') { countT -= dt; countEl.style.display = 'block'; countEl.textContent = String(Math.max(1, Math.ceil(countT / 0.6))); if (countT <= 0) { mode = 'run'; acc = 0; countEl.style.display = 'none'; } }
         if (mode !== 'count' && mode !== lastMode) { countEl.style.display = mode === 'pause' ? 'block' : 'none'; if (mode === 'pause') countEl.textContent = '❚❚'; }
@@ -2074,17 +2263,40 @@
         raf = 0; if (gone) return;
         raf = requestAnimationFrame(frame);
         if (!W && !layout()) return;
-        var dt = lastNow ? (now - lastNow) / 1000 : 0.016; lastNow = now;
+        var dt = lastNow ? (now - lastNow) / 1000 : 0.016, rawDt = dt; lastNow = now;
         frameMs[frameN % 900] = dt * 1000; frameN++;
         if (dt > 0.1) dt = 0.1; if (dt < 0) dt = 0;
-        /* adaptivní rozlišení: když běh dlouhodobě nestíhá 60 fps (slabé zařízení), sniž hustotu pixelů (max 3×, min 0.6) */
-        if (mode === 'run' && !manual) { qT += Math.min(dt, 0.1); qN++; if (qT > 2.5) { if (qT / qN > 0.021 && dprK > 0.62) { dprK = Math.max(0.6, dprK * 0.8); layout(); qDrops++; } qT = 0; qN = 0; } }
         var w0 = performance.now();
         if (!manual) advance(dt * timeScale);
         render(mode === 'run' ? acc / DT : 1);
-        workMs[(frameN - 1) % 900] = performance.now() - w0;
+        var wk = performance.now() - w0 - autoMs; autoMs = 0;
+        if (mode === 'run' && !manual) { runStat(rawDt * 1000, wk); adapt(rawDt * 1000, wk); }
+        workMs[(frameN - 1) % 900] = wk;
       }
 
+      /* statistiky běhu (pro diagnostiku na výsledkové kartě a testy) */
+      var ST = { n: 0, sum: 0, h25: 0, h50: 0, max: 0, wsum: 0, wmax: 0 }, STH = new Float32Array(4000), STW = new Float32Array(4000);
+      function runStatReset() { ST.n = 0; ST.sum = 0; ST.h25 = 0; ST.h50 = 0; ST.max = 0; ST.wsum = 0; ST.wmax = 0; liveRun = 0; msBuildsRun = 0; entBuildsRun = 0; tileRendersRun = 0; }
+      function runStat(ms, wk) {
+        if (runT < 0.3 || ms > 1000) return;
+        if (ST.n < 4000) { STH[ST.n] = ms; STW[ST.n] = wk; }
+        ST.n++; ST.sum += ms; if (ms > 25) ST.h25++; if (ms > 50) ST.h50++; if (ms > ST.max) ST.max = ms; ST.wsum += wk; if (wk > ST.wmax) ST.wmax = wk;
+      }
+      /* adaptivní rozlišení: rozhoduje se brzy (okna 2 s v prvních ~6 s hraní), max. 2 snížení; ustálených 30 fps
+         (iOS úsporný režim) se nepovažuje za problém. Snížení mění jen velikost hlavního plátna, mezipaměti zůstávají. */
+      var AQ = new Float32Array(240), aqN = 0, aqWin = 0, aqW = 0, playT = 0, cap30 = false;
+      function adapt(ms, wk) {
+        playT += ms / 1000; if (playT < 0.8 || aqWin >= 3 || qDrops >= 2 || cap30) return;
+        if (aqN < 240) AQ[aqN++] = ms; aqW += wk;
+        var sum = 0; for (var i = 0; i < aqN; i++) sum += AQ[i];
+        if (sum < 2000) return;
+        var srt = Array.prototype.slice.call(AQ, 0, aqN).sort(function (x, y) { return x - y; }), med = srt[aqN >> 1], wkm = aqW / aqN;
+        var in30 = 0; for (i = 0; i < aqN; i++) if (AQ[i] > 29 && AQ[i] < 38) in30++;
+        if (in30 > aqN * 0.85 && wkm < 10) cap30 = true;   /* ustálených 30 fps (úsporný režim iOS) — nesnižovat */
+        else if ((sum / aqN > 20 || med > 19.5) && dprK > 0.6) { dprK = dprK > 0.9 ? 0.75 : 0.6; qDrops++; layout(); for (var li = 0; li < LAYB.length; li++) LAYB[li].res = dpr; entK = Math.min(s * dpr, 200); }
+        aqN = 0; aqW = 0; aqWin++;
+      }
+      buildShadow();
       newRun();
       layout();
       raf = requestAnimationFrame(frame);
@@ -2096,13 +2308,22 @@
           start: function () { if (mode === 'start') startRun(); },
           state: function () {
             return { mode: mode, x: b.x, y: b.y, vy: b.vy, gr: b.gr, zoom: b.zoom, score: score, finalScore: finalScore, bonus: bonus, balls: balls, fris: fris, bones: bones, dead: b.dead, submitted: submitted, submits: submits,
-              qDrops: qDrops, layerRenders: layerRenders, sprBuilds: sprBuilds, result: result, cardShown: card.style.display === 'block', seed: seed, T: T, runT: runT, s: s, W: W, H: H, gy: gy, missiSX: missiSX, dpr: dpr, aheadU: (W - missiSX) / s - NOSE, missiPx: s * 1.05,
+              qDrops: qDrops, cap30: cap30, tileRenders: tileRenders, msBuilds: msBuilds, entBuilds: entBuilds, result: result, cardShown: card.style.display === 'block', seed: seed, T: T, runT: runT, s: s, W: W, H: H, gy: gy, missiSX: missiSX, dpr: dpr, aheadU: (W - missiSX) / s - NOSE, missiPx: s * 1.05,
               celebrations: celebrations, markers: markers.map(function (m) { return { who: m.who, rec: m.rec, x: m.x, passed: m.passed }; }), held: held, cyc: pal.cyc, night: pal.night, pats: G.made, rejects: G.rejects, raf: !!raf };
           },
           manual: function (on) { manual = !!on; },
           step: function (n) { for (var i = 0; i < n; i++) advance(DT); render(mode === 'run' ? acc / DT : 1); return mode; },
           timeScale: function (k) { timeScale = k; },
+          diag: function () { return diagText(); },
           frames: function (reset) { var n = Math.min(frameN, 900), a = []; for (var i = 0; i < n; i++) a.push(frameMs[i]); if (reset) frameN = 0; return a; },
+          stats: function () {
+            var n = Math.min(ST.n, 4000), a = Array.prototype.slice.call(STH, 0, n).sort(function (x, y) { return x - y; }), w = Array.prototype.slice.call(STW, 0, n).sort(function (x, y) { return x - y; });
+            return { frames: ST.n, avgMs: ST.n ? ST.sum / ST.n : 0, p50: a[n >> 1] || 0, p95: a[Math.floor(n * 0.95)] || 0, max: ST.max, h25: ST.h25, h50: ST.h50,
+              workAvg: ST.n ? ST.wsum / ST.n : 0, workP95: w[Math.floor(n * 0.95)] || 0, workMax: ST.wmax, liveRun: liveRun, msBuildsRun: msBuildsRun, entBuildsRun: entBuildsRun, tileRendersRun: tileRendersRun, dpr: dpr, drops: qDrops, cap30: cap30 };
+          },
+          layers: function () { return LAYB.map(function (L) { return { y0: L.y0, y1: L.y1, cov: L.cov, covSky: L.covSky, res: L.res, n: L.pool.length, tiles: L.pool.map(function (t) { return [t.i, t.gen, t.step, t.cv && t.cv.width, t.cv && t.cv.height]; }) }; }).concat([{ gy: gy, H: H, s: s, bgk: V.bgk, sizeGen: sizeGen, camY: camY }]); },
+          tileTimeX: function () { return LAYB.map(function (L) { var t = { i: -1e9, cv: null, cx: null }, a = performance.now(); for (var r = 0; r < 5; r++) renderTile(L, t, 3 + r); return (performance.now() - a) / 5; }); },
+          autopilot: function (on) { autoOn = !!on; autoPlan = null; },
           work: function () { var n = Math.min(frameN, 900), a = []; for (var i = 0; i < n; i++) a.push(workMs[i]); return a; },
           plan: function () {
             if (mode !== 'run') return { mode: mode };
@@ -2125,7 +2346,7 @@
       return {
         update: function (inf) { info = inf; me = inf.me; other = inf.other; if (mode !== 'run' && mode !== 'pause' && mode !== 'count') buildMarkers(); else { for (var i = 0; i < markers.length; i++) { var v = inf.best[markers[i].who]; if (v && !markers[i].passed) markers[i].rec = v; } } hudUpdate(true); },
         destroy: function () {
-          gone = true; if (raf) cancelAnimationFrame(raf); raf = 0; ro.disconnect();
+          gone = true; if (raf) cancelAnimationFrame(raf); raf = 0; ro.disconnect(); clearTimeout(diagT);
           root.removeEventListener('pointerdown', onDown); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp);
           window.removeEventListener('keydown', onKey); window.removeEventListener('keyup', onKeyUp); document.removeEventListener('visibilitychange', onVis);
           if (DEV && window.__missiTest) delete window.__missiTest;
