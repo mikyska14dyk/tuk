@@ -1,0 +1,1085 @@
+/* Minigolf — 6 jamek, na tahy (viz hry/SPEC.md).
+   Fyzika: deterministická, pevný krok 1/120 s v jednotkách hřiště (100 × 160, na výšku), vlastní sin/cos.
+   Canvas = hřiště (statická vrstva předkreslená mimo obrazovku), DOM = karta skóre, pilulka, nápisy. */
+(function () {
+  'use strict';
+
+  /* ======================= FYZIKA (čistá, bez DOM) ======================= */
+  var CW = 100, CH = 160;                // logický rozměr hřiště
+  var RB = 1.5, RC = 2.8;                // poloměr míčku, jamky
+  var DT = 1 / 120, VMAX = 112;          // krok, rychlost při plné síle (j/s)
+  var MU = 24, KL = 0.15;                // valivé tření (j/s²) a lineární odpor (1/s) na plsti
+  var MU_S = 120, KL_S = 2.4;            // písek
+  var E_WALL = 0.62, T_WALL = 0.96, E_BUMP = 0.9, T_BUMP = 0.98;
+  var VCAP = 15, LIP_G = 50, LIP_K = 0.996; // jamka: max. rychlost zachycení uprostřed, přitažení a brzdění na hraně
+  var MAXSTEP = 120 * 25, MAXN = 8;
+  var TUNE = { VCAP: VCAP };
+
+  /* deterministický sin/cos: tabulka po 0,1° spočtená jen sčítáním a násobením (stejný výsledek na každém zařízení) */
+  var SIN = new Array(3600), COS = new Array(3600);
+  (function () {
+    var PI = 3.141592653589793;
+    function s(x) { var x2 = x * x, t = x, r = x; for (var k = 1; k < 12; k++) { t = -t * x2 / ((2 * k) * (2 * k + 1)); r += t; } return r; }
+    function c(x) { var x2 = x * x, t = 1, r = 1; for (var k = 1; k < 12; k++) { t = -t * x2 / ((2 * k - 1) * (2 * k)); r += t; } return r; }
+    for (var i = 0; i < 900; i++) {
+      var x = i * PI / 1800, sv = s(x), cv = c(x);
+      SIN[i] = sv; COS[i] = cv; SIN[i + 900] = cv; COS[i + 900] = -sv;
+      SIN[i + 1800] = -sv; COS[i + 1800] = -cv; SIN[i + 2700] = -cv; COS[i + 2700] = sv;
+    }
+  })();
+
+  function inPoly(p, x, y) {
+    var ins = false;
+    for (var i = 0, j = p.length - 1; i < p.length; j = i++) {
+      var xi = p[i][0], yi = p[i][1], xj = p[j][0], yj = p[j][1];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) ins = !ins;
+    }
+    return ins;
+  }
+
+  /* ---------- jamky (souřadnice v jednotkách hřiště, odpaliště dole) ---------- */
+  var HOLES = [
+    { name: 'Rozcvička', par: 2, tee: [50, 140], cup: [38, 26],
+      shape: [[37, 152], [63, 152], [63, 74], [76, 61], [76, 24], [64, 12], [36, 12], [24, 24], [24, 61], [37, 74]],
+      posts: [[44, 98, 2.5], [56, 98, 2.5]] },
+    { name: 'Mantinel', par: 3, tee: [26, 140], cup: [22, 22],
+      shape: [[14, 152], [86, 152], [86, 22], [74, 10], [26, 10], [14, 22]],
+      blocks: [[[14, 84], [60, 84], [64, 87], [60, 90], [14, 90]], [[40, 10], [45, 10], [45, 50], [42.5, 53], [40, 50]], [[14, 44], [30, 44], [32, 46], [30, 48], [14, 48]]] },
+    { name: 'Zatáčka', par: 2, tee: [73, 128], cup: [24, 46],
+      shape: [[62, 140], [84, 140], [84, 36], [60, 12], [20, 12], [10, 22], [10, 50], [18, 58], [62, 58]],
+      posts: [[62, 58, 2.2]],
+      sand: [[[10, 24], [20, 14], [26, 14], [24, 46], [10, 48]], [[40, 46], [52, 42], [58, 50], [56, 56], [42, 56]]] },
+    { name: 'Bumpery', par: 2, tee: [50, 140], cup: [50, 28],
+      shape: [[20, 152], [80, 152], [90, 142], [90, 20], [80, 10], [20, 10], [10, 20], [10, 142]],
+      blocks: [[[10, 54], [29, 54], [32, 57], [29, 60], [10, 60]], [[90, 54], [71, 54], [68, 57], [71, 60], [90, 60]]],
+      bumpers: [[33.5, 84, 4.5], [41.5, 84, 4.5], [58.5, 84, 4.5], [66.5, 84, 4.5], [37, 68, 3], [63, 68, 3], [50, 58, 3], [41, 36, 3.5], [59, 36, 3.5]] },
+    { name: 'Kopec a písek', par: 3, tee: [50, 140], cup: [44, 42],
+      shape: [[22, 152], [78, 152], [88, 142], [88, 22], [76, 10], [24, 10], [12, 22], [12, 142]],
+      slopes: [{ p: [[12, 52], [88, 52], [88, 86], [12, 86]], a: [0, 42] }],
+      sand: [[[22, 12], [76, 12], [78, 18], [20, 18]], [[64, 30], [86, 28], [86, 48], [70, 50]], [[12, 86], [56, 86], [60, 90], [54, 94], [12, 94]]] },
+    { name: 'Přes vodu', par: 3, tee: [22, 140], cup: [78, 26],
+      shape: [[16, 152], [84, 152], [92, 144], [92, 16], [84, 8], [16, 8], [8, 16], [8, 144]],
+      water: [[[8, 70], [12, 66], [43, 66], [45, 68], [45, 94], [43, 96], [12, 97], [8, 93]], [[55, 68], [57, 66], [92, 66], [92, 97], [57, 96], [55, 94]]],
+      bridge: [45, 66, 55, 97],
+      rails: [[[45.5, 97], [45.5, 66]], [[54.5, 97], [54.5, 66]], [[40, 104], [45.5, 97]], [[60, 104], [54.5, 97]]],
+      blocks: [[[8, 110], [42, 110], [45, 112], [42, 114], [8, 114]], [[92, 46], [60, 46], [57, 49], [60, 52], [92, 52]]],
+      sand: [[[22, 22], [40, 18], [44, 30], [28, 36]]] }
+  ];
+  /* kolizní geometrie: úsečky [ax,ay,bx,by,t,e,T] a kruhy [x,y,r,e,T] */
+  function geo(h) {
+    if (h._g) return h._g;
+    var segs = [], circ = [];
+    function ring(p, t) { for (var i = 0; i < p.length; i++) { var a = p[i], b = p[(i + 1) % p.length]; segs.push([a[0], a[1], b[0], b[1], t, E_WALL, T_WALL]); } }
+    ring(h.shape, 0);
+    (h.blocks || []).forEach(function (b) { ring(b, 0); });
+    (h.rails || []).forEach(function (r) { for (var i = 0; i + 1 < r.length; i++) segs.push([r[i][0], r[i][1], r[i + 1][0], r[i + 1][1], 1, E_WALL, T_WALL]); });
+    (h.posts || []).forEach(function (c) { circ.push([c[0], c[1], c[2], E_WALL, T_WALL]); });
+    (h.bumpers || []).forEach(function (c) { circ.push([c[0], c[1], c[2], E_BUMP, T_BUMP]); });
+    h._g = { segs: segs, circ: circ };
+    return h._g;
+  }
+
+  /* jedna rána: start [x,y], úhel a (0,1°, 0..3599; 2700 = nahoru), síla p (‰).
+     Vrací { x, y, f (0 klid, 1 jamka, 2 voda, 3 mimo), steps, path?: [x0,y0,x1,y1,…], ev?: [[step, typ, síla]] } */
+  function simulate(hi, sx, sy, a, p, rec) {
+    var h = HOLES[hi], g = geo(h), segs = g.segs, circ = g.circ, sand = h.sand || [], water = h.water || [], slopes = h.slopes || [];
+    var x = sx, y = sy, v0 = VMAX * p / 1000, vx = COS[a] * v0, vy = SIN[a] * v0;
+    var cx = h.cup[0], cy = h.cup[1], still = 0, f = 0, step = 0, path = rec ? [x, y] : null, ev = rec ? [] : null, vcap = TUNE.VCAP;
+    for (step = 1; step <= MAXSTEP; step++) {
+      /* povrch */
+      var mu = MU, kl = KL, ax = 0, ay = 0, i, sl = false;
+      for (i = 0; i < sand.length; i++) if (inPoly(sand[i], x, y)) { mu = MU_S; kl = KL_S; break; }
+      for (i = 0; i < slopes.length; i++) if (inPoly(slopes[i].p, x, y)) { ax += slopes[i].a[0]; ay += slopes[i].a[1]; sl = true; }
+      vx += ax * DT; vy += ay * DT;
+      var sp = Math.sqrt(vx * vx + vy * vy), dec = (mu + kl * sp) * DT;
+      if (sp <= dec) { vx = 0; vy = 0; sp = 0; } else { var k = (sp - dec) / sp; vx *= k; vy *= k; sp -= dec; }
+      if (sp > VMAX) { vx *= VMAX / sp; vy *= VMAX / sp; }
+      x += vx * DT; y += vy * DT;
+      /* stěny a sloupky (3 průchody kvůli rohům a klínům mezi dvěma překážkami) */
+      for (var it = 0; it < 3; it++) {
+        for (i = 0; i < segs.length; i++) {
+          var s = segs[i], ex = s[2] - s[0], ey = s[3] - s[1], l2 = ex * ex + ey * ey, u = ((x - s[0]) * ex + (y - s[1]) * ey) / l2;
+          if (u < 0) u = 0; else if (u > 1) u = 1;
+          var px = s[0] + ex * u, py = s[1] + ey * u, dx = x - px, dy = y - py, d2 = dx * dx + dy * dy, R = RB + s[4];
+          if (d2 < R * R) {
+            var d = Math.sqrt(d2), nx, ny;
+            if (d < 1e-9) { var ll = Math.sqrt(l2); nx = -ey / ll; ny = ex / ll; } else { nx = dx / d; ny = dy / d; }
+            x = px + nx * R; y = py + ny * R;
+            var vn = vx * nx + vy * ny;
+            if (vn < 0) { var tx = vx - vn * nx, ty = vy - vn * ny; vx = tx * s[6] - s[5] * vn * nx; vy = ty * s[6] - s[5] * vn * ny; if (ev && -vn > 4) ev.push([step, 0, -vn]); }
+          }
+        }
+        for (i = 0; i < circ.length; i++) {
+          var c = circ[i], qx = x - c[0], qy = y - c[1], q2 = qx * qx + qy * qy, Rc = RB + c[2];
+          if (q2 < Rc * Rc) {
+            var dq = Math.sqrt(q2), mx = qx / dq, my = qy / dq;
+            x = c[0] + mx * Rc; y = c[1] + my * Rc;
+            var wn = vx * mx + vy * my;
+            if (wn < 0) { var ux = vx - wn * mx, uy = vy - wn * my; vx = ux * c[4] - c[3] * wn * mx; vy = uy * c[4] - c[3] * wn * my; if (ev && -wn > 4) ev.push([step, c[3] === E_BUMP ? 1 : 0, -wn, i]); }
+          }
+        }
+      }
+      if (rec) path.push(x, y);
+      /* jamka */
+      var jx = x - cx, jy = y - cy, j2 = jx * jx + jy * jy;
+      if (j2 < RC * RC) {
+        var jd = Math.sqrt(j2), sp2 = Math.sqrt(vx * vx + vy * vy), q = jd / RC;
+        if (sp2 < vcap * (1 - 0.55 * q * q)) { f = 1; break; }
+        if (jd > 1e-6) { vx -= jx / jd * LIP_G * DT; vy -= jy / jd * LIP_G * DT; }
+        vx *= LIP_K; vy *= LIP_K;
+        if (ev && (!ev.length || ev[ev.length - 1][1] !== 2 || step - ev[ev.length - 1][0] > 30)) ev.push([step, 2, sp2]);
+      }
+      /* voda */
+      for (i = 0; i < water.length; i++) if (inPoly(water[i], x, y)) { f = 2; break; }
+      if (f) break;
+      if (!inPoly(h.shape, x, y)) { f = 3; break; }
+      /* klid */
+      var sp3 = vx * vx + vy * vy;
+      if (!sl) { if (sp3 === 0) break; }
+      else if (sp3 < 0.25) { if (++still >= 24) break; } else still = 0;
+    }
+    if (step > MAXSTEP) step = MAXSTEP;
+    return { x: x, y: y, f: f, steps: step, path: path, ev: ev };
+  }
+  /* uložený výsledek rány: [a, p, x·10, y·10, f]; voda/mimo → míček zpět na start */
+  function shotResult(hi, sx, sy, a, p) {
+    var r = simulate(hi, sx, sy, a, p, false), h = HOLES[hi];
+    if (r.f === 1) return [a, p, Math.round(h.cup[0] * 10), Math.round(h.cup[1] * 10), 1];
+    if (r.f === 2 || r.f === 3) return [a, p, Math.round(sx * 10), Math.round(sy * 10), r.f];
+    var X = Math.round(r.x * 10), Y = Math.round(r.y * 10);
+    if (!okRest(h, X / 10, Y / 10)) {
+      var best = null;
+      [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]].forEach(function (o) { if (!best && okRest(h, (X + o[0]) / 10, (Y + o[1]) / 10)) best = [X + o[0], Y + o[1]]; });
+      if (best) { X = best[0]; Y = best[1]; }
+    }
+    return [a, p, X, Y, 0];
+  }
+  function okRest(h, x, y) {
+    if (!inPoly(h.shape, x, y)) return false;
+    var w = h.water || [];
+    for (var i = 0; i < w.length; i++) if (inPoly(w[i], x, y)) return false;
+    return true;
+  }
+  /* skóre jamky z plochého pole ran */
+  function holeInfo(fl) {
+    var n = 0, holed = false, k = 0;
+    for (var i = 0; i + 4 < fl.length; i += 5) { k++; n += fl[i + 4] === 2 || fl[i + 4] === 3 ? (fl[i + 4] === 2 ? 2 : 1) : 1; if (fl[i + 4] === 1) holed = true; }
+    var done = holed || n >= MAXN;
+    return { n: Math.min(n, MAXN), shots: k, holed: holed, done: done, score: done ? (holed ? Math.min(n, MAXN) : MAXN) : null };
+  }
+  function ballAt(hi, fl) {
+    if (fl && fl.length >= 5) return [fl[fl.length - 3] / 10, fl[fl.length - 2] / 10];
+    return HOLES[hi].tee.slice();
+  }
+  var SIM = { HOLES: HOLES, simulate: simulate, shotResult: shotResult, holeInfo: holeInfo, ballAt: ballAt, inPoly: inPoly, geo: geo,
+    K: { CW: CW, CH: CH, RB: RB, RC: RC, DT: DT, VMAX: VMAX, MU: MU, MAXN: MAXN, MAXSTEP: MAXSTEP } };
+  if (typeof module !== 'undefined' && module.exports && typeof TukGames === 'undefined') { module.exports = SIM; return; }
+
+  /* ======================= HRA ======================= */
+  var POW_DZ = 22, POW_FULL = 165, POW_EXP = 1.4, PRED = 0.25;   // px: mrtvá zóna = zrušení, plná síla; křivka síly; viditelná část dráhy
+  var NH = HOLES.length;
+  var FELT = '#9CC198', FELT2 = '#A6C9A2', WOOD = '#F0DFC0', WOOD_D = '#D6BC92', SAND = '#ECDAB3', WATER = '#8DB0C5';
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function oth(r) { return r === 'teri' ? 'miki' : 'teri'; }
+  function fem(r) { return r === 'teri'; }
+  function ranW(n) { return n === 1 ? 'rána' : (n >= 2 && n <= 4 ? 'rány' : 'ran'); }
+  function ranA(n) { return n === 1 ? 'ránu' : (n >= 2 && n <= 4 ? 'rány' : 'ran'); }   // „na 1 ránu, na 3 rány, na 5 ran"
+  function parOf(i) { return HOLES[i].par; }
+  function totalOf(list) { var t = 0; for (var i = 0; i < list.length; i++) { var q = holeInfo(list[i]); if (q.done) t += q.score; } return t; }
+  function parSum(n) { var t = 0; for (var i = 0; i < n; i++) t += HOLES[i].par; return t; }
+  function verdict(sc, par, holed) {
+    if (!holed) return 'Limit ' + MAXN + ' ran';
+    if (sc === 1) return 'Na první ránu!';
+    var d = sc - par;
+    if (d <= -2) return 'Pod par! (' + d + ')';
+    if (d === -1) return 'Pod par!';
+    if (d === 0) return 'Par';
+    return '+' + d;
+  }
+  function bbox(h) {
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    h.shape.forEach(function (p) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); });
+    var m = 5; return { x0: x0 - m, y0: Math.min(y0, h.cup[1] - 14) - m, x1: x1 + m, y1: y1 + m };
+  }
+
+  TukGames.register({
+    id: 'minigolf', name: 'Minigolf', icon: '⛳',
+    blurb: 'Šest jamek na tahy. Kdo má míň ran, vyhrává.',
+    rules: 'Zatáhni prstem kamkoli dozadu a pusť — čím delší tah, tím silnější rána. Tah zpátky k místu dotyku ránu zruší.\n6 jamek, každá má svůj par. Na jamku max. ' + MAXN + ' ran; voda = +1 rána a míček se vrací.\nStřídáte se: nejdřív zahraješ jamku, kterou soupeř právě dohrál, pak první další.\nVyhrává nižší součet ran, stejný součet je remíza.',
+    sim: (typeof location !== 'undefined' && /[?&]dev\b/.test(location.search)) ? SIM : undefined,
+    create: function (ctx0) { return { v: 1, first: ctx0.first, s: { teri: [], miki: [] }, n: 0, last: null }; },
+    firstTurn: function (st, ctx0) { return ctx0.first; },
+    mount: function (stage, api, view) {
+      var ui = api.ui, el = ui.el, v = view, dead = false;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      var W = 0, H = 0, L = null, statCv = null, statKey = '';
+      var KS = 'tuk:minigolf:';
+      function ls(k, val) { try { if (val === undefined) return localStorage.getItem(k); if (val === null) localStorage.removeItem(k); else localStorage.setItem(k, val); } catch (e) {} return null; }
+
+      /* ----- DOM ----- */
+      var F = 'Inter,system-ui,sans-serif', FS = 'Fraunces,Georgia,serif';
+      var root = el('div', { style: 'position:absolute;inset:0;overflow:hidden;font-family:' + F + ';color:#2B1E22' });
+      var cv = el('canvas', { style: 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none', 'aria-label': 'Minigolfové hřiště — zatáhni prstem dozadu a pusť' });
+      var ctx = cv.getContext('2d');
+      var pill = el('button', { type: 'button', 'data-mg': 'pill', style: 'all:unset;box-sizing:border-box;position:absolute;left:50%;top:6px;transform:translateX(-50%);min-height:38px;max-width:calc(100% - 16px);padding:0 14px;border-radius:19px;background:rgba(255,255,255,.94);border:1px solid #EFE2DC;box-shadow:0 6px 16px -10px rgba(43,30,34,.45);display:flex;align-items:center;gap:8px;font:600 13px/1 ' + F + ';white-space:nowrap;cursor:pointer;touch-action:manipulation;z-index:3' });
+      var pillTxt = el('span', { style: 'overflow:hidden;text-overflow:ellipsis' }), pillCar = el('span', { style: 'color:#9B868B;font-size:11px;transition:transform .2s', text: '▾' });
+      var powBox = el('span', { style: 'display:none;align-items:center;gap:8px' }), powBar = el('span', { style: 'position:relative;display:block;width:120px;height:8px;border-radius:4px;background:#F1E6E0;overflow:hidden' }), powFill = el('span', { style: 'position:absolute;left:0;top:0;bottom:0;width:0;border-radius:4px;background:#BE4668' }), powTxt = el('span', { style: 'min-width:66px;font-variant-numeric:tabular-nums' });
+      powBar.appendChild(powFill); powBox.appendChild(powTxt); powBox.appendChild(powBar);
+      pill.appendChild(pillTxt); pill.appendChild(powBox); pill.appendChild(pillCar);
+      var card = el('div', { 'data-mg': 'card', style: 'position:absolute;left:50%;top:50px;transform:translateX(-50%);width:min(calc(100% - 16px),380px);box-sizing:border-box;background:#fff;border:1px solid #EFE2DC;border-radius:18px;padding:10px 10px 8px;box-shadow:0 18px 40px -18px rgba(43,30,34,.5);display:none;z-index:4' });
+      var side = el('div', { 'data-mg': 'side', style: 'position:absolute;top:8px;bottom:8px;right:8px;box-sizing:border-box;display:none;flex-direction:column;gap:10px;z-index:3' });
+      var sideHead = el('div', { style: 'background:#fff;border:1px solid #EFE2DC;border-radius:18px;padding:12px 14px' });
+      var sideTitle = el('div', { style: 'font:600 20px/1.15 ' + FS }), sideSub = el('div', { style: 'font-size:13px;color:#6E595F;margin-top:3px' });
+      var sidePow = el('div', { style: 'margin-top:10px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#6E595F;opacity:.35;transition:opacity .15s' });
+      var sPowBar = el('span', { style: 'position:relative;display:block;flex:1 1 0;height:8px;border-radius:4px;background:#F1E6E0;overflow:hidden' }), sPowFill = el('span', { style: 'position:absolute;left:0;top:0;bottom:0;width:0;border-radius:4px;background:#BE4668' }), sPowTxt = el('span', { style: 'min-width:68px;font-variant-numeric:tabular-nums', text: 'Síla' });
+      sPowBar.appendChild(sPowFill); sidePow.appendChild(sPowTxt); sidePow.appendChild(sPowBar);
+      sideHead.appendChild(sideTitle); sideHead.appendChild(sideSub); sideHead.appendChild(sidePow);
+      var sideCard = el('div', { style: 'background:#fff;border:1px solid #EFE2DC;border-radius:18px;padding:10px 8px 8px' });
+      var sideCap = el('div', { style: 'font-size:13px;line-height:1.4;color:#6E595F;padding:0 6px;min-height:18px' });
+      side.appendChild(sideHead); side.appendChild(sideCard); side.appendChild(sideCap);
+      var banner = el('div', { style: 'position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);pointer-events:none;opacity:0;text-align:center;background:rgba(43,30,34,.9);color:#FFF3DE;border-radius:20px;padding:12px 22px 11px;box-shadow:0 14px 30px -12px rgba(43,30,34,.6);z-index:5;white-space:nowrap' });
+      var banT = el('div', { style: 'font:600 26px/1.1 ' + FS }), banS = el('div', { style: 'font:500 13px/1.3 ' + F + ';color:#E9D9CC;margin-top:4px' });
+      banner.appendChild(banT); banner.appendChild(banS);
+      var hint = el('div', { style: 'position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity .4s;background:rgba(255,255,255,.9);border:1px solid #EFE2DC;border-radius:14px;padding:7px 12px;font:500 13px/1.3 ' + F + ';color:#6E595F;white-space:nowrap;z-index:2', text: 'Zatáhni prstem kamkoli dozadu a pusť' });
+      var skip = el('button', { type: 'button', 'data-mg': 'skip', 'aria-label': 'Přeskočit přehrání', style: 'all:unset;box-sizing:border-box;position:absolute;right:12px;bottom:12px;min-height:44px;min-width:110px;padding:0 16px;border-radius:22px;border:1px solid #EFE2DC;background:rgba(255,255,255,.95);color:#8F2F4C;font:600 14px ' + F + ';display:none;align-items:center;justify-content:center;box-shadow:0 8px 18px -12px rgba(43,30,34,.55);cursor:pointer;touch-action:manipulation;z-index:6', text: 'Přeskočit ⏭' });
+      var intro = el('div', { 'data-mg': 'intro', style: 'position:absolute;left:50%;top:0;transform:translateX(-50%);pointer-events:none;opacity:0;z-index:5;background:rgba(255,255,255,.96);border:1px solid #EFE2DC;border-radius:18px;padding:10px 16px 9px;box-shadow:0 14px 30px -14px rgba(43,30,34,.5);text-align:center;max-width:calc(100% - 24px);box-sizing:border-box' });
+      var inT = el('div', { style: 'font:600 18px/1.15 ' + FS + ';white-space:nowrap' }), inS = el('div', { style: 'font:600 12px/1.3 ' + F + ';color:#8F2F4C;margin-top:3px;letter-spacing:.02em' }), inX = el('div', { style: 'font:500 12.5px/1.35 ' + F + ';color:#6E595F;margin-top:5px;display:none;max-width:290px' });
+      intro.appendChild(inT); intro.appendChild(inS); intro.appendChild(inX);
+      root.appendChild(cv); root.appendChild(pill); root.appendChild(intro); root.appendChild(card); root.appendChild(side); root.appendChild(banner); root.appendChild(skip);
+      stage.appendChild(root);
+
+      /* ----- stav zobrazení ----- */
+      var mode = 'idle';          // idle | aim | roll | between | replay | commit
+      var disp = 0;               // zobrazená jamka
+      var ball = { x: 50, y: 138, vis: true, sc: 1, al: 1, ring: null };
+      var anim = null, trail = [], fx = [], parts = [], floats = [], bumpT = {}, timers = [], drag = null, pred = null, predDirty = false;
+      var local = null, committing = false, replay = null, cardOpen = false, flagT0 = -1e9, lastHapt = 0, toastAt = 0, raf = 0, lastFrame = 0;
+      var seen = parseInt(ls(KS + 'seen:' + v.id + ':' + v.me), 10); if (isNaN(seen)) seen = -1;
+      var hintN = parseInt(ls(KS + 'hint'), 10) || 0;
+      var lastSig = '';
+
+      /* ----- rozložení: na výšku s pilulkou nahoře, nebo s kartou vedle; na širokém otočené o 90° ----- */
+      function layout() {
+        W = stage.clientWidth; H = stage.clientHeight; if (!W || !H) return false;
+        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+        var b = bbox(HOLES[disp]), bw = b.x1 - b.x0, bh = b.y1 - b.y0, SP = Math.round(clamp(W * 0.27, 236, 300)), TOP = 50;
+        /* rozvržení (otočení, karta vedle) se volí jednou podle největší jamky, aby neskákalo mezi jamkami */
+        var U = { w: 0, h: 0 }; HOLES.forEach(function (hh) { var q = bbox(hh); U.w = Math.max(U.w, q.x1 - q.x0); U.h = Math.max(U.h, q.y1 - q.y0); });
+        var best = null;
+        [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(function (o) {
+          var rot = o[0], sd = o[1], cw = rot ? U.h : U.w, ch = rot ? U.w : U.h;
+          var aw = sd ? W - SP - 20 : W - 12, ah = sd ? H - 12 : H - TOP - 6;
+          if (aw < 60 || ah < 60) return;
+          var s = Math.min(aw / cw, ah / ch), sc = s * (sd ? 1.12 : 1) * (rot ? 0.95 : 1);
+          if (!best || sc > best.sc) best = { rot: rot, side: sd, sc: sc, aw: aw, ah: ah };
+        });
+        best.cw = best.rot ? bh : bw; best.ch = best.rot ? bw : bh;
+        best.s = Math.min(best.aw / best.cw, best.ah / best.ch, 1.25 * Math.min(best.aw / (best.rot ? U.h : U.w), best.ah / (best.rot ? U.w : U.h)));
+        var s = best.s, ox, oy;
+        if (best.side) { ox = 8 + (best.aw - best.cw * s) / 2; oy = 6 + (best.ah - best.ch * s) / 2; }
+        else { ox = 6 + (best.aw - best.cw * s) / 2; oy = TOP + (best.ah - best.ch * s) / 2; }
+        var M = best.rot ? [0, s, -s, 0, ox + b.y1 * s, oy - b.x0 * s] : [s, 0, 0, s, ox - b.x0 * s, oy - b.y0 * s];
+        L = { rot: best.rot, side: best.side, s: s, M: M, SP: SP, cx: ox + best.cw * s / 2, top: oy, bot: oy + best.ch * s, left: ox, right: ox + best.cw * s };
+        side.style.display = L.side ? 'flex' : 'none'; side.style.width = SP + 'px';
+        pill.style.display = L.side ? 'none' : 'flex';
+        if (L.side) { card.style.display = 'none'; }
+        else card.style.display = cardOpen ? 'block' : 'none';
+        var mid = L.side ? (W - SP - 8) / 2 : W / 2;
+        banner.style.left = mid + 'px'; hint.style.left = mid + 'px'; intro.style.left = mid + 'px'; intro.style.top = (L.top + 10) + 'px';
+        banner.style.top = (L.top + (L.bot - L.top) * 0.42) + 'px';
+        hint.style.top = (L.top + (L.bot - L.top) * 0.55) + 'px';
+        skip.style.right = (L.side ? SP + 20 : 12) + 'px';
+        statKey = ''; paintHud();
+        return true;
+      }
+      function P(x, y) { var M = L.M; return [M[0] * x + M[2] * y + M[4], M[1] * x + M[3] * y + M[5]]; }
+      /* vektor na obrazovce → vektor na hřišti */
+      function toCourse(sx, sy) { return L.rot ? [sy, -sx] : [sx, sy]; }
+      function toScreen(cx, cy) { return L.rot ? [-cy, cx] : [cx, cy]; }
+
+      /* ----- statická vrstva hřiště ----- */
+      function poly(c, p) { c.beginPath(); for (var i = 0; i < p.length; i++) { if (i) c.lineTo(p[i][0], p[i][1]); else c.moveTo(p[i][0], p[i][1]); } c.closePath(); }
+      function buildStatic() {
+        var key = disp + ':' + W + 'x' + H + ':' + L.s.toFixed(3) + ':' + L.rot;
+        if (statKey === key && statCv) return;
+        statKey = key;
+        statCv = statCv || document.createElement('canvas');
+        statCv.width = cv.width; statCv.height = cv.height;
+        var c = statCv.getContext('2d'), h = HOLES[disp], M = L.M, s = L.s, k = dpr;
+        c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, statCv.width, statCv.height);
+        c.setTransform(M[0] * k, M[1] * k, M[2] * k, M[3] * k, M[4] * k, M[5] * k);
+        c.lineJoin = 'round'; c.lineCap = 'round';
+        /* dřevěný mantinel se stínem */
+        c.save(); c.shadowColor = 'rgba(90,60,40,.28)'; c.shadowBlur = 16 * k; c.shadowOffsetY = 7 * k;
+        poly(c, h.shape); c.lineWidth = 7; c.strokeStyle = WOOD_D; c.stroke(); c.restore();
+        poly(c, h.shape); c.lineWidth = 6; c.strokeStyle = WOOD; c.stroke();
+        poly(c, h.shape); c.lineWidth = 3.4; c.strokeStyle = '#F7EAD3'; c.stroke();
+        /* plsť */
+        poly(c, h.shape); c.fillStyle = FELT; c.fill();
+        c.save(); poly(c, h.shape); c.clip();
+        var b = bbox(h);
+        for (var yy = Math.floor(b.y0 / 9) * 9; yy < b.y1; yy += 18) { c.fillStyle = FELT2; c.globalAlpha = 0.55; c.fillRect(b.x0 - 10, yy, b.x1 - b.x0 + 20, 9); }
+        c.globalAlpha = 1;
+        /* svahy: světlejší pole a jemné šipky */
+        (h.slopes || []).forEach(function (sl) {
+          poly(c, sl.p); c.fillStyle = 'rgba(255,255,240,.10)'; c.fill();
+          c.save(); poly(c, sl.p); c.clip();
+          var al = Math.sqrt(sl.a[0] * sl.a[0] + sl.a[1] * sl.a[1]), ux = sl.a[0] / al, uy = sl.a[1] / al, bx = 1e9, by = 1e9, ex = -1e9, ey = -1e9;
+          sl.p.forEach(function (q) { bx = Math.min(bx, q[0]); by = Math.min(by, q[1]); ex = Math.max(ex, q[0]); ey = Math.max(ey, q[1]); });
+          c.strokeStyle = 'rgba(255,255,255,.24)'; c.lineWidth = 0.9;
+          var row = 0;
+          for (var y = by + 6; y < ey - 2; y += 10, row++) for (var x = bx + 5 + (row % 2) * 7; x < ex - 2; x += 14) {
+            c.beginPath(); c.moveTo(x - ux * 2.2 - uy * 2.4, y - uy * 2.2 + ux * 2.4); c.lineTo(x + ux * 1.4, y + uy * 1.4); c.lineTo(x - ux * 2.2 + uy * 2.4, y - uy * 2.2 - ux * 2.4); c.stroke();
+          }
+          c.restore();
+        });
+        /* písek */
+        (h.sand || []).forEach(function (sd) {
+          poly(c, sd); c.fillStyle = SAND; c.fill(); c.lineWidth = 1.6; c.strokeStyle = SAND; c.stroke();
+          c.save(); poly(c, sd); c.clip(); c.fillStyle = 'rgba(176,140,82,.28)';
+          var r0 = 7;
+          for (var i = 0; i < 90; i++) { r0 = (r0 * 9301 + 49297) % 233280; var px = sd[0][0] - 8 + (r0 / 233280) * 50; r0 = (r0 * 9301 + 49297) % 233280; var py = sd[0][1] - 8 + (r0 / 233280) * 50; c.beginPath(); c.arc(px, py, 0.35, 0, 6.2832); c.fill(); }
+          c.restore();
+          poly(c, sd); c.lineWidth = 0.5; c.strokeStyle = 'rgba(176,140,82,.35)'; c.stroke();
+        });
+        /* voda */
+        (h.water || []).forEach(function (w) {
+          poly(c, w); c.fillStyle = WATER; c.fill(); c.lineWidth = 1.4; c.strokeStyle = WATER; c.stroke();
+          c.save(); poly(c, w); c.clip(); c.lineWidth = 2.4; c.strokeStyle = 'rgba(40,70,95,.18)'; poly(c, w); c.stroke(); c.restore();
+        });
+        if (h.bridge) {
+          var B = h.bridge;
+          c.save(); c.shadowColor = 'rgba(40,60,70,.35)'; c.shadowBlur = 6 * k; c.shadowOffsetY = 2 * k;
+          c.fillStyle = '#DDBE8E'; c.fillRect(B[0], B[1] - 1, B[2] - B[0], B[3] - B[1] + 2); c.restore();
+          c.strokeStyle = 'rgba(140,100,55,.45)'; c.lineWidth = 0.35;
+          for (var py2 = B[1] + 1.5; py2 < B[3]; py2 += 3) { c.beginPath(); c.moveTo(B[0] + 0.3, py2); c.lineTo(B[2] - 0.3, py2); c.stroke(); }
+          c.fillStyle = '#C9A672'; c.fillRect(B[0], B[1] - 1, 0.7, B[3] - B[1] + 2); c.fillRect(B[2] - 0.7, B[1] - 1, 0.7, B[3] - B[1] + 2);
+        }
+        (h.rails || []).forEach(function (rl) {
+          c.save(); c.shadowColor = 'rgba(40,40,30,.35)'; c.shadowBlur = 4 * k; c.shadowOffsetY = 2 * k;
+          c.beginPath(); rl.forEach(function (q, qi) { if (qi) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); });
+          c.lineWidth = 2; c.strokeStyle = WOOD_D; c.lineCap = 'round'; c.stroke(); c.restore();
+          c.beginPath(); rl.forEach(function (q, qi) { if (qi) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); });
+          c.lineWidth = 1.2; c.strokeStyle = '#F6E7CC'; c.stroke();
+        });
+        /* jemný vnitřní stín u mantinelu */
+        c.lineWidth = 2.6; c.strokeStyle = 'rgba(35,70,35,.13)'; poly(c, h.shape); c.stroke();
+        c.restore();
+        /* bloky a sloupky */
+        (h.blocks || []).forEach(function (bl) {
+          c.save(); c.shadowColor = 'rgba(70,50,30,.32)'; c.shadowBlur = 8 * k; c.shadowOffsetY = 4 * k;
+          poly(c, bl); c.fillStyle = WOOD; c.fill(); c.restore();
+          poly(c, bl); c.lineWidth = 0.6; c.strokeStyle = WOOD_D; c.stroke();
+          c.save(); poly(c, bl); c.clip(); poly(c, bl); c.lineWidth = 2.2; c.strokeStyle = '#F8ECD8'; c.stroke(); c.restore();
+        });
+        (h.posts || []).forEach(function (q) {
+          c.save(); c.shadowColor = 'rgba(70,50,30,.32)'; c.shadowBlur = 6 * k; c.shadowOffsetY = 3 * k;
+          c.beginPath(); c.arc(q[0], q[1], q[2], 0, 6.2832); c.fillStyle = WOOD; c.fill(); c.restore();
+          c.lineWidth = 0.5; c.strokeStyle = WOOD_D; c.stroke();
+        });
+        (h.bumpers || []).forEach(function (q) { drawBumper(c, q[0], q[1], q[2], 0, k); });
+        /* odpaliště */
+        var t = h.tee;
+        c.save(); c.translate(t[0], t[1]);
+        c.fillStyle = 'rgba(60,100,60,.35)'; roundRect(c, -5, -3.2, 10, 6.4, 1.6); c.fill();
+        c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(-3.4, 0, 0.45, 0, 6.2832); c.arc(3.4, 0, 0.45, 0, 6.2832); c.fill();
+        c.restore();
+        /* jamka */
+        var cp = h.cup;
+        c.beginPath(); c.arc(cp[0], cp[1], RC + 0.7, 0, 6.2832); c.fillStyle = 'rgba(255,255,255,.28)'; c.fill();
+        var gr = c.createRadialGradient(cp[0] - 0.8, cp[1] - 0.8, 0.3, cp[0], cp[1], RC);
+        gr.addColorStop(0, '#1F2A1E'); gr.addColorStop(0.75, '#2C3A2A'); gr.addColorStop(1, '#4A5C46');
+        c.beginPath(); c.arc(cp[0], cp[1], RC, 0, 6.2832); c.fillStyle = gr; c.fill();
+      }
+      function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r); c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h); c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath(); }
+      function drawBumper(c, x, y, r, glow, k) {
+        c.save(); if (!glow) { c.shadowColor = 'rgba(120,40,60,.3)'; c.shadowBlur = 7 * k; c.shadowOffsetY = 3 * k; }
+        c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fillStyle = '#D77F97'; c.fill(); c.restore();
+        c.beginPath(); c.arc(x, y, r * 0.66, 0, 6.2832); c.fillStyle = glow ? 'rgba(255,248,240,1)' : '#FFF4EE'; c.fill();
+        c.beginPath(); c.arc(x - r * 0.25, y - r * 0.28, r * 0.22, 0, 6.2832); c.fillStyle = 'rgba(255,255,255,.9)'; c.fill();
+        c.beginPath(); c.arc(x, y, r - 0.25, 0, 6.2832); c.lineWidth = 0.5; c.strokeStyle = 'rgba(143,47,76,.45)'; c.stroke();
+      }
+
+      /* ----- kreslení snímku ----- */
+      function ease(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
+      function draw(now) {
+        if (!L) return;
+        buildStatic();
+        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+        ctx.drawImage(statCv, 0, 0);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var h = HOLES[disp], s = L.s, M = L.M;
+        /* vlnky na vodě */
+        if (h.water) {
+          ctx.save(); ctx.setTransform(M[0] * dpr, M[1] * dpr, M[2] * dpr, M[3] * dpr, M[4] * dpr, M[5] * dpr);
+          h.water.forEach(function (w, wi) {
+            poly(ctx, w); ctx.save(); ctx.clip();
+            var bx = 1e9, by = 1e9, ex = -1e9, ey = -1e9; w.forEach(function (q) { bx = Math.min(bx, q[0]); by = Math.min(by, q[1]); ex = Math.max(ex, q[0]); ey = Math.max(ey, q[1]); });
+            ctx.lineCap = 'round'; ctx.lineWidth = 0.45;
+            for (var j = 0; j < 16; j++) {
+              var fx1 = (j * 0.618034 + wi * 0.31) % 1, fy1 = (j * 0.7548777 + wi * 0.17) % 1, gx = bx + 3 + fx1 * (ex - bx - 8), gy = by + 3 + fy1 * (ey - by - 6), ph = (now / 3200 + j * 0.37) % 1;
+              ctx.strokeStyle = 'rgba(255,255,255,' + (Math.sin(ph * Math.PI) * 0.38).toFixed(3) + ')';
+              /* vlnka vodorovně na obrazovce i při otočeném hřišti */
+              var ux = L.rot ? 0 : 1, uy = L.rot ? -1 : 0, vx2 = -uy, vy2 = ux, cx2 = gx + ux * ph * 3, cy2 = gy + uy * ph * 3;
+              ctx.beginPath(); ctx.moveTo(cx2 - ux * 2.2, cy2 - uy * 2.2);
+              ctx.quadraticCurveTo(cx2 - ux * 1.1 - vx2 * 0.45, cy2 - uy * 1.1 - vy2 * 0.45, cx2, cy2);
+              ctx.quadraticCurveTo(cx2 + ux * 1.1 + vx2 * 0.45, cy2 + uy * 1.1 + vy2 * 0.45, cx2 + ux * 2.2, cy2 + uy * 2.2); ctx.stroke();
+            }
+            ctx.restore();
+          });
+          ctx.restore();
+        }
+        /* efekty pod míčkem: kruhy na vodě, záblesk bumperu */
+        fx = fx.filter(function (e) { return now - e.t0 < e.d; });
+        fx.forEach(function (e) {
+          var t = (now - e.t0) / e.d, p = P(e.x, e.y);
+          if (t < 0) return;
+          if (e.k === 'ring') { ctx.beginPath(); ctx.arc(p[0], p[1], (RB + 1 + ease(t) * 8) * s, 0, 6.2832); ctx.lineWidth = Math.max(1, 0.6 * s * (1 - t)); ctx.strokeStyle = 'rgba(255,255,255,' + (0.75 * (1 - t)) + ')'; ctx.stroke(); }
+          if (e.k === 'bump') { ctx.beginPath(); ctx.arc(p[0], p[1], (e.r + 0.5 + t * 2.2) * s, 0, 6.2832); ctx.lineWidth = Math.max(1.5, 0.9 * s * (1 - t)); ctx.strokeStyle = 'rgba(232,178,58,' + (0.85 * (1 - t)) + ')'; ctx.stroke(); }
+          if (e.k === 'hit') { ctx.beginPath(); ctx.arc(p[0], p[1], (RB + 0.6 + t * 3.2 * e.st) * s, 0, 6.2832); ctx.lineWidth = Math.max(1, 0.5 * s * (1 - t)); ctx.strokeStyle = 'rgba(255,250,235,' + (0.85 * e.st * (1 - t)) + ')'; ctx.stroke(); }
+        });
+        /* bumpery: pružný puls (překreslený přes statickou vrstvu) */
+        var gc = geo(h).circ;
+        for (var bi in bumpT) {
+          var bt = (now - bumpT[bi]) / 380; if (bt < 0) continue; if (bt >= 1) { delete bumpT[bi]; continue; }
+          var bc = gc[bi], bpp = P(bc[0], bc[1]), sc0 = 1 + 0.22 * Math.sin(bt * Math.PI) * (1 - bt * 0.5);
+          ctx.save(); ctx.translate(bpp[0], bpp[1]); ctx.scale(s * sc0, s * sc0);
+          ctx.beginPath(); ctx.arc(0, 0, bc[2] + 0.6, 0, 6.2832); ctx.fillStyle = 'rgba(232,178,58,' + (0.35 * (1 - bt)) + ')'; ctx.fill();
+          drawBumper(ctx, 0, 0, bc[2], 1, dpr / dpr); ctx.restore();
+        }
+        /* zaměřování */
+        var aimOn = drag && drag.ok && mode === 'aim';
+        if (aimOn) drawAim(now);
+        if (drag && mode === 'aim') drawSling();
+        /* praporek (za míčkem, když míček leží v jamce, je schovaný) */
+        drawFlag(now);
+        /* stopa a míček */
+        if (trail.length > 1) {
+          for (var i = 1; i < trail.length; i++) {
+            var a0 = P(trail[i - 1][0], trail[i - 1][1]), a1 = P(trail[i][0], trail[i][1]), al = i / trail.length;
+            ctx.beginPath(); ctx.moveTo(a0[0], a0[1]); ctx.lineTo(a1[0], a1[1]); ctx.lineCap = 'round';
+            ctx.lineWidth = Math.max(RB * s, 3.8) * 1.5 * al; ctx.strokeStyle = 'rgba(255,255,255,' + (0.38 * al) + ')'; ctx.stroke();
+          }
+        }
+        if (ball.vis && ball.al > 0) {
+          var wob = ball.wob || 0, bp = P(ball.x + (ball.dy || 0) * wob, ball.y - (ball.dx || 0) * wob), r = Math.max(RB * s, 3.8) * ball.sc;
+          ctx.save(); ctx.globalAlpha = ball.al;
+          ctx.beginPath(); ctx.ellipse(bp[0] + r * 0.35, bp[1] + r * 0.5, r * 1.02, r * 0.85, 0, 0, 6.2832); ctx.fillStyle = 'rgba(30,50,30,' + (0.28 * ball.sc) + ')'; ctx.fill();
+          /* tmavší lem, aby byl míček vidět i na malém displeji */
+          ctx.beginPath(); ctx.arc(bp[0], bp[1], r + 1.1, 0, 6.2832); ctx.fillStyle = 'rgba(43,30,34,.22)'; ctx.fill();
+          var g = ctx.createRadialGradient(bp[0] - r * 0.35, bp[1] - r * 0.4, r * 0.1, bp[0], bp[1], r);
+          g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.65, '#F7F2EA'); g.addColorStop(1, '#D9CFC2');
+          ctx.beginPath(); ctx.arc(bp[0], bp[1], r, 0, 6.2832); ctx.fillStyle = g; ctx.fill();
+          /* rotace: důlek, který se odvaluje ve směru pohybu */
+          if (ball.roll && r > 3) {
+            var sd2 = toScreen(ball.dx || 0, ball.dy || 0), ph2 = ball.roll % 6.2832, cs = Math.cos(ph2), sn = Math.sin(ph2);
+            if (cs > -0.2) { ctx.save(); ctx.beginPath(); ctx.arc(bp[0], bp[1], r, 0, 6.2832); ctx.clip();
+              ctx.beginPath(); ctx.ellipse(bp[0] + sd2[0] * sn * r * 0.62, bp[1] + sd2[1] * sn * r * 0.62, r * 0.2 * (0.4 + 0.6 * Math.max(0, cs)), r * 0.2, Math.atan2(sd2[1], sd2[0]), 0, 6.2832);
+              ctx.fillStyle = 'rgba(150,130,110,' + (0.35 * Math.max(0, cs + 0.2)) + ')'; ctx.fill(); ctx.restore(); }
+          }
+          ctx.beginPath(); ctx.arc(bp[0], bp[1], r, 0, 6.2832); ctx.lineWidth = Math.max(1, r * 0.16); ctx.strokeStyle = ball.ring || 'rgba(120,100,80,.45)'; ctx.stroke();
+          ctx.restore();
+          /* jemný puls „jsi na řadě" */
+          if (mode === 'aim' && !drag) {
+            var ph = ((now - (ball.readyT || 0)) % 1600) / 1600;
+            ctx.beginPath(); ctx.arc(bp[0], bp[1], r + 2 + ph * 9, 0, 6.2832); ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(255,255,255,' + (0.55 * (1 - ph)) + ')'; ctx.stroke();
+          }
+        }
+        /* částice (písek, voda, konfety z jamky) — v jednotkách hřiště, s odporem */
+        if (parts.length) {
+          parts = parts.filter(function (q) { return now - q.t0 < q.life; });
+          parts.forEach(function (q) {
+            var tt = (now - q.t0) / 1000; if (tt < 0) return;
+            var k = (1 - Math.exp(-q.drag * tt)) / q.drag, x = q.x + q.vx * k, y = q.y + q.vy * k, pp = P(x, y), al = 1 - (now - q.t0) / q.life, rr = Math.max(1, q.r * s);
+            ctx.globalAlpha = clamp(al * 1.4, 0, 1); ctx.fillStyle = q.c;
+            if (q.sq) { ctx.save(); ctx.translate(pp[0], pp[1]); ctx.rotate(q.rot + tt * 9); ctx.fillRect(-rr, -rr * 0.55, rr * 2, rr * 1.1); ctx.restore(); }
+            else { ctx.beginPath(); ctx.arc(pp[0], pp[1], rr, 0, 6.2832); ctx.fill(); }
+          });
+          ctx.globalAlpha = 1;
+        }
+        if (floats.length) {
+          floats = floats.filter(function (f) { return now - f.t0 < 900; });
+          floats.forEach(function (f) {
+            var tt = (now - f.t0) / 900, pp = P(f.x, f.y);
+            ctx.globalAlpha = 1 - tt * tt; ctx.font = '700 14px ' + F; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(43,30,34,.8)'; ctx.fillStyle = '#FFE08A';
+            ctx.strokeText(f.t, pp[0], pp[1] - 14 - 18 * ease(tt)); ctx.fillText(f.t, pp[0], pp[1] - 14 - 18 * ease(tt));
+          });
+          ctx.globalAlpha = 1;
+        }
+      }
+      function drawFlag(now) {
+        var h = HOLES[disp], cp = P(h.cup[0], h.cup[1]), s = L.s;
+        var wig = now - flagT0 < 1400 ? Math.sin((now - flagT0) / 55) * 0.22 * (1 - (now - flagT0) / 1400) : 0;
+        var len = Math.max(26, 11 * s), fw = Math.max(16, 6.5 * s), fh = Math.max(12, 4.6 * s);
+        ctx.save(); ctx.translate(cp[0], cp[1]); ctx.rotate(wig);
+        /* stín tyčky */
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(len * 0.42, len * 0.12); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(30,50,30,.18)'; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -len); ctx.lineWidth = Math.max(1.6, 0.45 * s); ctx.strokeStyle = '#F6EFE6'; ctx.lineCap = 'round'; ctx.stroke();
+        var wave = Math.sin(now / 420) * 1.2;
+        ctx.beginPath(); ctx.moveTo(0, -len); ctx.quadraticCurveTo(fw * 0.5, -len + wave, fw, -len + fh * 0.5); ctx.quadraticCurveTo(fw * 0.5, -len + fh - wave * 0.5, 0, -len + fh); ctx.closePath();
+        ctx.fillStyle = '#BE4668'; ctx.fill();
+        ctx.fillStyle = '#FFFFFF'; ctx.font = '700 ' + Math.round(fh * 0.72) + 'px ' + F; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(disp + 1), fw * 0.4, -len + fh * 0.53);
+        ctx.restore();
+      }
+      function drawSling() {
+        var r = drag, x0 = r.x0, y0 = r.y0;
+        ctx.save();
+        ctx.beginPath(); ctx.arc(x0, y0, POW_DZ, 0, 6.2832); ctx.setLineDash([3, 4]); ctx.lineWidth = 1.5; ctx.strokeStyle = r.ok ? 'rgba(43,30,34,.25)' : 'rgba(143,47,76,.7)'; ctx.stroke(); ctx.setLineDash([]);
+        if (!r.ok && r.moved) { ctx.fillStyle = 'rgba(143,47,76,.85)'; ctx.font = '600 11px ' + F; ctx.textAlign = 'center'; ctx.fillText('zrušit', x0, y0 - POW_DZ - 6); }
+        if (r.ok) { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(r.x, r.y); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(43,30,34,.22)'; ctx.stroke(); ctx.beginPath(); ctx.arc(r.x, r.y, 5, 0, 6.2832); ctx.fillStyle = 'rgba(43,30,34,.18)'; ctx.fill(); }
+        ctx.restore();
+      }
+      function powCol(u) { return u < 0.5 ? mix([78, 143, 107], [232, 178, 58], u * 2) : mix([232, 178, 58], [190, 70, 104], (u - 0.5) * 2); }
+      function mix(a, b, t) { return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * t) + ',' + Math.round(a[1] + (b[1] - a[1]) * t) + ',' + Math.round(a[2] + (b[2] - a[2]) * t) + ')'; }
+      function drawAim() {
+        var s = L.s, bp = P(ball.x, ball.y), u = drag.u, col = powCol(u);
+        /* směrová šipka: délka = síla */
+        var dir = toScreen(drag.cx, drag.cy), len = (RB + 2.5 + u * 11) * s, x1 = bp[0] + dir[0] * len, y1 = bp[1] + dir[1] * len, x0 = bp[0] + dir[0] * (RB + 0.8) * s, y0 = bp[1] + dir[1] * (RB + 0.8) * s;
+        ctx.save(); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineWidth = Math.max(4, 1.1 * s); ctx.strokeStyle = 'rgba(43,30,34,.16)'; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineWidth = Math.max(2.6, 0.7 * s); ctx.strokeStyle = col; ctx.stroke();
+        var hx = Math.max(6, 1.7 * s), nx = -dir[1], ny = dir[0];
+        ctx.beginPath(); ctx.moveTo(x1 + dir[0] * hx * 0.9, y1 + dir[1] * hx * 0.9); ctx.lineTo(x1 + nx * hx * 0.6, y1 + ny * hx * 0.6); ctx.lineTo(x1 - nx * hx * 0.6, y1 - ny * hx * 0.6); ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+        ctx.restore();
+        /* síla i přímo u šipky (u míčku, tedy nikdy pod palcem, který táhne opačně) */
+        var lx = clamp(x1 + dir[0] * (hx + 14), 22, W - 22), ly = clamp(y1 + dir[1] * (hx + 10), 10, H - 10);
+        if (Math.abs(ly - (y1 + dir[1] * (hx + 10))) > 1) lx = clamp(x1 + 30, 22, W - 22);
+        ctx.save(); ctx.font = '700 12px ' + F; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,.92)';
+        ctx.strokeText(Math.round(u * 100) + ' %', lx, ly); ctx.fillStyle = '#2B1E22'; ctx.fillText(Math.round(u * 100) + ' %', lx, ly); ctx.restore();
+        /* tečkovaná předpověď (jen první čtvrtina dráhy) — přes šipku, aby byla vidět */
+        if (predDirty) { pred = predict(); predDirty = false; }
+        if (pred) {
+          var dr = Math.max(1.6, 0.42 * s);
+          for (var i = 0; i < pred.length; i++) {
+            var q = P(pred[i][0], pred[i][1]), al = 0.95 * (1 - 0.7 * i / Math.max(1, pred.length));
+            ctx.beginPath(); ctx.arc(q[0], q[1], dr, 0, 6.2832); ctx.fillStyle = 'rgba(255,255,255,' + al + ')'; ctx.fill();
+            ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(43,30,34,' + (0.28 * al) + ')'; ctx.stroke();
+          }
+        }
+      }
+      function predict() {
+        if (!drag || !drag.ok) return null;
+        var r = simulate(disp, ball.x, ball.y, drag.a, drag.p, true), pa = r.path, tot = 0, i;
+        for (i = 2; i < pa.length; i += 2) tot += Math.sqrt((pa[i] - pa[i - 2]) * (pa[i] - pa[i - 2]) + (pa[i + 1] - pa[i - 1]) * (pa[i + 1] - pa[i - 1]));
+        var lim = tot * PRED, acc = 0, next = RB + 2.2, out = [];
+        for (i = 2; i < pa.length; i += 2) {
+          acc += Math.sqrt((pa[i] - pa[i - 2]) * (pa[i] - pa[i - 2]) + (pa[i + 1] - pa[i - 1]) * (pa[i + 1] - pa[i - 1]));
+          if (acc > lim) break;
+          if (acc >= next) { out.push([pa[i], pa[i + 1]]); next += 2.6; }
+        }
+        return out;
+      }
+
+      /* ----- smyčka ----- */
+      function active(now) { return !!(anim || drag || fx.length || parts.length || floats.length || timers.length || mode === 'aim' || now - flagT0 < 1500 || (HOLES[disp].water)); }
+      function frame(now) {
+        raf = 0; if (dead) return;
+        var due = timers.filter(function (t) { return t.t <= now; });
+        if (due.length) { timers = timers.filter(function (t) { return t.t > now; }); due.forEach(function (t) { t.f(); }); }
+        try {
+          if (anim) stepAnim(now);
+          /* když se nic nehýbe (jen vlnky / puls), stačí ~20 fps */
+          var lazy = !anim && !drag && !fx.length && !parts.length && !floats.length && now - flagT0 > 1500 && !trail.length;
+          if (!lazy || now - lastFrame > 48) { draw(now); lastFrame = now; }
+        } catch (err) { if (window.console) console.warn('minigolf frame', err); }
+        if (active(now) && !dead && document.visibilityState !== 'hidden') raf = requestAnimationFrame(frame);
+      }
+      function kick() { if (!raf && !dead) raf = requestAnimationFrame(frame); }
+      function later(ms, f) { timers.push({ t: performance.now() + ms, f: f }); kick(); }
+      function onVis() { if (document.visibilityState === 'visible') kick(); }
+      document.addEventListener('visibilitychange', onVis);
+
+      /* ----- animace rány ----- */
+      /* o: { hi, from:[x,y], st:[a,p,X,Y,f], k: rychlost, ring, onEnd } */
+      function playShot(o) {
+        var r = simulate(o.hi, o.from[0], o.from[1], o.st[0], o.st[1], true);
+        anim = { o: o, path: r.path, ev: r.ev, n: r.path.length / 2 - 1, f: o.st[4], t0: performance.now(), last: performance.now(), idx: 0, k: o.k || 1, ei: 0, phase: 'roll', endX: o.st[2] / 10, endY: o.st[3] / 10, inSand: false, lipT: -1e9 };
+        trail = []; ball.vis = true; ball.sc = 1; ball.al = 1; ball.ring = o.ring || null;
+        kick();
+      }
+      function stepAnim(now) {
+        var a = anim, h = HOLES[a.o.hi];
+        if (a.phase === 'roll') {
+          /* vlastní hodiny animace: u jamky se zpomalí (napětí při doťuknutí i vylipnutí) */
+          var dms = clamp(now - a.last, 0, 50); a.last = now;
+          var cdx = ball.x - h.cup[0], cdy = ball.y - h.cup[1], near = cdx * cdx + cdy * cdy < (RC * 2.2) * (RC * 2.2) && a.idx > 3;
+          a.idx += dms / 1000 / DT * a.k * (near ? 0.38 : 1);
+          var idx = a.idx;
+          while (a.ei < a.ev.length && a.ev[a.ei][0] <= idx) { onEvent(a.ev[a.ei], now); a.ei++; }
+          if (idx >= a.n) {
+            var lx = a.path[a.n * 2], ly = a.path[a.n * 2 + 1];
+            if (a.f === 1) { a.phase = 'drop'; a.t1 = now; a.dx = lx; a.dy = ly; dropFx(); }
+            else if (a.f === 2 || a.f === 3) { a.phase = 'sink'; a.t1 = now; ball.x = lx; ball.y = ly; if (a.f === 2) splash(lx, ly, now); }
+            else { a.phase = 'settle'; a.t1 = now; a.sx = lx; a.sy = ly; }
+          } else {
+            var i0 = Math.floor(idx), fr = idx - i0;
+            var nx0 = a.path[i0 * 2] + (a.path[i0 * 2 + 2] - a.path[i0 * 2]) * fr, ny0 = a.path[i0 * 2 + 1] + (a.path[i0 * 2 + 3] - a.path[i0 * 2 + 1]) * fr;
+            var mvx = nx0 - ball.x, mvy = ny0 - ball.y, mv = Math.sqrt(mvx * mvx + mvy * mvy);
+            if (mv > 1e-6 && mv < 20) { ball.roll = (ball.roll || 0) + mv / RB; ball.dx = mvx / mv; ball.dy = mvy / mv; }
+            ball.x = nx0; ball.y = ny0;
+            /* vylipnutí: krátké zachvění kolem hrany */
+            ball.wob = now - a.lipT < 420 ? Math.sin((now - a.lipT) / 26) * 0.35 * (1 - (now - a.lipT) / 420) : 0;
+            /* písek: sprška zrnek při vjezdu a při jízdě */
+            var sd = h.sand, inS = false;
+            if (sd) for (var q = 0; q < sd.length; q++) if (inPoly(sd[q], ball.x, ball.y)) { inS = true; break; }
+            if (inS && mv > 0.02) { var sp = mv / Math.max(dms, 1) * 1000; if (!a.inSand) { spray(ball.x, ball.y, ball.dx || 0, ball.dy || 0, Math.min(14, 5 + sp / 8), now); haptic(6); } else if (Math.random() < 0.35) spray(ball.x, ball.y, ball.dx || 0, ball.dy || 0, 1, now); }
+            a.inSand = inS;
+          }
+          pushTrail();
+          return;
+        }
+        var t;
+        if (a.phase === 'settle') {
+          /* doklouznutí na uložený výsledek (normálně je rozdíl 0, nanejvýš zaokrouhlení) */
+          t = clamp((now - a.t1) / 120, 0, 1);
+          ball.x = a.sx + (a.endX - a.sx) * t; ball.y = a.sy + (a.endY - a.sy) * t; pushTrail();
+          if (t >= 1) finishAnim();
+          return;
+        }
+        if (a.phase === 'drop') {
+          t = clamp((now - a.t1) / 300, 0, 1);
+          ball.x = a.dx + (h.cup[0] - a.dx) * ease(t * 1.3); ball.y = a.dy + (h.cup[1] - a.dy) * ease(t * 1.3);
+          ball.sc = 1 - 0.6 * t * t; ball.al = 1 - Math.max(0, t - 0.6) / 0.4; ball.wob = 0; pushTrail();
+          if (t >= 1) { ball.vis = false; finishAnim(); }
+          return;
+        }
+        if (a.phase === 'sink') {
+          t = clamp((now - a.t1) / 420, 0, 1);
+          ball.sc = 1 - 0.6 * t; ball.al = 1 - t;
+          if (t >= 1) {
+            if (a.f === 2 || a.f === 3) { a.phase = 'pop'; a.t1 = now; ball.x = a.endX; ball.y = a.endY; trail = []; }
+          }
+          return;
+        }
+        if (a.phase === 'pop') {
+          t = clamp((now - a.t1) / 280, 0, 1);
+          ball.al = t; ball.sc = t < 1 ? 1 + 2.70158 * Math.pow(t - 1, 3) + 1.70158 * Math.pow(t - 1, 2) : 1;
+          if (t >= 1) { ball.sc = 1; ball.al = 1; finishAnim(); }
+        }
+      }
+      function pushTrail() { trail.push([ball.x, ball.y]); if (trail.length > 11) trail.shift(); }
+      function finishAnim() {
+        var a = anim; anim = null; trail = [];
+        if (a.f !== 1) { ball.x = a.endX; ball.y = a.endY; ball.vis = true; ball.sc = 1; ball.al = 1; }
+        if (a.o.onEnd) a.o.onEnd();
+        kick();
+      }
+      function onEvent(e, now) {
+        var g = geo(HOLES[anim.o.hi]);
+        if (e[1] === 1) { var c = g.circ[e[3]]; fx.push({ k: 'bump', x: c[0], y: c[1], r: c[2], t0: now, d: 420 }); bumpT[e[3]] = now; haptic(10); }
+        else if (e[1] === 0) { var st = clamp(e[2] / 60, 0.15, 1); fx.push({ k: 'hit', x: ball.x, y: ball.y, t0: now, d: 260, st: st }); if (e[2] > 18) haptic(Math.round(3 + st * 6)); }
+        else if (e[1] === 2 && anim.f !== 1) { anim.lipT = now; floatTxt('Těsně!', HOLES[anim.o.hi].cup[0], HOLES[anim.o.hi].cup[1] - 4, now); haptic(12); }
+      }
+      function spray(x, y, dx, dy, n, now) {
+        for (var i = 0; i < n; i++) { var an = Math.atan2(-dy, -dx) + (Math.random() - 0.5) * 2.4, sp = 6 + Math.random() * 16; parts.push({ x: x, y: y, vx: Math.cos(an) * sp + dx * 6, vy: Math.sin(an) * sp + dy * 6, t0: now, life: 320 + Math.random() * 260, r: 0.28 + Math.random() * 0.3, c: Math.random() < 0.5 ? '#D9BF8C' : '#C9A66B', drag: 5 }); }
+      }
+      function splash(x, y, now) {
+        fx.push({ k: 'ring', x: x, y: y, t0: now, d: 900 }); fx.push({ k: 'ring', x: x, y: y, t0: now + 180, d: 900 }); fx.push({ k: 'ring', x: x, y: y, t0: now + 380, d: 900 });
+        for (var i = 0; i < 16; i++) { var an = Math.random() * 6.2832, sp = 10 + Math.random() * 22; parts.push({ x: x, y: y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, t0: now, life: 380 + Math.random() * 300, r: 0.3 + Math.random() * 0.45, c: i % 3 ? 'rgba(255,255,255,.95)' : '#B9D3E2', drag: 4.5 }); }
+        haptic(22); setTimeout(function () { if (!dead) haptic(10); }, 140);
+      }
+      function confettiCup(now) {
+        var h = HOLES[disp], cols = ['#BE4668', '#3F6C8F', '#E8B23A', '#4E8F6B', '#F2A28B', '#FFFFFF'];
+        for (var i = 0; i < 26; i++) { var an = Math.random() * 6.2832, sp = 14 + Math.random() * 26; parts.push({ x: h.cup[0], y: h.cup[1], vx: Math.cos(an) * sp, vy: Math.sin(an) * sp - 6, t0: now + Math.random() * 90, life: 700 + Math.random() * 500, r: 0.5 + Math.random() * 0.45, c: cols[i % cols.length], drag: 3.2, sq: true, rot: Math.random() * 6 }); }
+      }
+      function floatTxt(t, x, y, now) { floats.push({ t: t, x: x, y: y, t0: now }); }
+      function dropFx() { flagT0 = performance.now(); confettiCup(flagT0); haptic(28); setTimeout(function () { if (!dead) haptic(14); }, 120); }
+      function haptic(ms) { var n = performance.now(); if (n - lastHapt < 60) return; lastHapt = n; api.haptic(ms); }
+
+      /* ----- tah: lokální stav (každá rána se uloží v okamžiku puštění) ----- */
+      function tkey() { return KS + 't:' + v.id + ':' + v.me + ':' + v.rev; }
+      function saveLocal() { if (local) ls(tkey(), JSON.stringify({ base: local.base, hs: local.hs })); }
+      function clearLocal() { ls(tkey(), null); }
+      function cleanOld() {
+        try { var pre = KS + 't:' + v.id + ':' + v.me + ':', cur = tkey(); for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k && k.indexOf(pre) === 0 && k !== cur) localStorage.removeItem(k); } } catch (e) {}
+      }
+      function markSeen(n) { if (n > seen) { seen = n; ls(KS + 'seen:' + v.id + ':' + v.me, String(n)); } }
+      function finishedCount() { var n = 0; if (!local) return 0; local.hs.forEach(function (f) { if (holeInfo(f).done) n++; }); return n; }
+      function curHole() { if (!local) return -1; var n = finishedCount(); return local.base + n; }
+      function curFl() { var n = finishedCount(); return local.hs[n] || null; }
+      function turnDone() { return local && local.base + finishedCount() >= local.target; }
+
+      function initLocal() {
+        var s = v.state;
+        if (local) return;
+        var base = s.s[v.me].length, target = Math.min(NH, s.s[v.other].length + 1);
+        if (base >= target) return;
+        local = { base: base, target: target, hs: [] };
+        cleanOld();
+        var raw = ls(tkey()), d = null; try { d = raw ? JSON.parse(raw) : null; } catch (e) { d = null; }
+        if (d && d.base === base && Array.isArray(d.hs) && d.hs.length <= target - base && d.hs.every(function (f) { return Array.isArray(f) && f.length % 5 === 0; })) local.hs = d.hs;
+        if (turnDone()) { var lastH = base + local.hs.length - 1; setDisp(lastH); ball.vis = false; mode = 'commit'; paintHud(); later(250, tryCommit); return; }
+        var fresh = !(curFl() && curFl().length);
+        startHole(curHole(), fresh);
+      }
+      function startHole(hi, intro) {
+        setDisp(hi);
+        var fl = curFl(), at = ballAt(hi, fl);
+        ball.x = at[0]; ball.y = at[1]; ball.vis = true; ball.sc = 1; ball.al = 1; ball.ring = null; ball.readyT = performance.now();
+        mode = 'aim'; trail = [];
+        if (intro) { showIntro(hi); popBall(); }
+        paintHud(); kick();
+      }
+      function popBall() { anim = { o: { hi: disp }, phase: 'pop', t1: performance.now(), f: 0, endX: ball.x, endY: ball.y }; kick(); }
+      function setDisp(hi) { if (hi !== disp) { disp = hi; flagT0 = -1e9; if (W) layout(); } }
+      function canAim() { return !!(v.myTurn && !v.done && local && mode === 'aim' && !anim && !replay && L && !turnDone()); }
+
+      function shoot(a, p) {
+        if (!canAim()) return;
+        var hi = curHole(), n = finishedCount();
+        if (!local.hs[n]) local.hs[n] = [];
+        var fl = local.hs[n], from = ballAt(hi, fl), st = shotResult(hi, from[0], from[1], a, p);
+        for (var i = 0; i < 5; i++) fl.push(st[i]);
+        saveLocal();                                  // dřív, než se míček rozjede — reload už ránu nevrátí
+        hintN++; ls(KS + 'hint', String(hintN)); hintHide();
+        mode = 'roll'; haptic(8); paintHud();
+        playShot({ hi: hi, from: from, st: st, onEnd: function () { afterShot(hi, fl); } });
+      }
+      function afterShot(hi, fl) {
+        if (dead || !local) return;
+        var q = holeInfo(fl), last = fl[fl.length - 1];
+        if (last === 2) showBanner('Voda!', '+1 trestná rána', 1100);
+        if (!q.done) { mode = 'aim'; ball.readyT = performance.now(); paintHud(); kick(); return; }
+        mode = 'between'; paintHud();
+        var vt = verdict(q.score, HOLES[hi].par, q.holed);
+        showBanner(vt, 'Jamka ' + (hi + 1) + ' · ' + q.score + ' ' + ranW(q.score) + ' · par ' + HOLES[hi].par, 1700);
+        if (q.holed && q.score === 1) { try { api.confetti(); } catch (e) {} }
+        later(1750, function () {
+          if (dead || !local) return;
+          if (turnDone()) { mode = 'commit'; paintHud(); tryCommit(); }
+          else startHole(curHole(), true);
+        });
+      }
+
+      /* ----- odeslání tahu (jediný commit na konci tahu) ----- */
+      function tryCommit() {
+        if (dead || committing || !local || !turnDone() || !v.myTurn) return;
+        committing = true;
+        var hs = local.hs.map(function (f) { return f.slice(); }), base = local.base, key = tkey();
+        Promise.resolve(api.commit(function (s, vw) {
+          var me = vw.me, o = vw.other;
+          if (!s.s || s.s[me].length !== base) return null;
+          var target = Math.min(NH, s.s[o].length + 1);
+          if (base + hs.length !== target) return null;
+          for (var i = 0; i < hs.length; i++) if (!holeInfo(hs[i]).done) return null;
+          s.s[me] = s.s[me].concat(hs); s.n = (s.n || 0) + 1;
+          var idx = []; for (var j = 0; j < hs.length; j++) idx.push(base + j);
+          s.last = { by: me, h: idx };
+          var nm = vw.names[me], g = fem(me) ? 'a' : '';
+          if (s.s[me].length >= NH && s.s[o].length >= NH) {
+            var tm = totalOf(s.s[me]), to = totalOf(s.s[o]), win = tm < to ? me : (tm > to ? o : 'draw');
+            return { turn: o, winner: win, push: nm + ' dohrál' + g + ': ' + tm + ' : ' + to + (win === 'draw' ? ' — remíza' : win === me ? ' a vyhrál' + g : ' — vyhráváš!') };
+          }
+          var lh = base + hs.length - 1, sc = holeInfo(hs[hs.length - 1]).score;
+          return { turn: o, push: nm + ' zahrál' + g + ' jamku ' + (lh + 1) + ' na ' + sc + ' ' + ranA(sc) + ' (par ' + HOLES[lh].par + '). Jsi na řadě.' };
+        })).then(function (r) {
+          committing = false;
+          if (dead) return;
+          if (r) { ls(key, null); markSeen(r.state ? r.state.n : seen); if (!r.done) { cardOpen = true; paintHud(); } return; }
+          if (local && v.myTurn && turnDone()) later(2500, tryCommit);
+        }, function () { committing = false; if (!dead) later(3000, tryCommit); });
+      }
+
+      /* ----- přehrání soupeřových ran na jamce, kterou jdu hrát ----- */
+      function replayTarget() {
+        var s = v.state;
+        if (!s.last || s.last.by !== v.other || s.n <= seen) return null;
+        if (v.done) return s.last.h[s.last.h.length - 1];
+        if (!v.myTurn) return null;
+        var c = s.s[v.me].length;
+        if (s.s[v.other].length > c && s.last.h.indexOf(c) >= 0) {
+          var raw = ls(tkey()); if (raw && raw.indexOf('[[') >= 0) return null;   // rozehraná jamka po reloadu — nic nepřehrávej
+          return c;
+        }
+        return null;
+      }
+      function startReplay(hi) {
+        var s = v.state, o = v.other, fl = s.s[o][hi], n = s.n, nm = v.names[o];
+        replay = { n: n, hi: hi }; local = null; drag = null; cardOpen = false;
+        setDisp(hi); mode = 'replay';
+        var at = HOLES[hi].tee; ball.x = at[0]; ball.y = at[1]; ball.vis = true; ball.sc = 1; ball.al = 1; ball.ring = ui.color(o); trail = [];
+        skip.style.display = 'flex'; hintHide();
+        /* když soupeř nejdřív dohrál jamku, kterou jsem hrál já, řekni výsledek */
+        var ans = s.last.h.filter(function (j) { return j !== hi; })[0];
+        if (ans !== undefined && s.s[o][ans] && s.s[v.me][ans]) {
+          var a1 = holeInfo(s.s[o][ans]).score, a2 = holeInfo(s.s[v.me][ans]).score;
+          setCap(nm + ' dohrál' + (fem(o) ? 'a' : '') + ' jamku ' + (ans + 1) + ' na ' + a1 + ' (ty ' + a2 + '). Teď jamka ' + (hi + 1) + '…');
+        } else setCap(nm + ' hraje jamku ' + (hi + 1) + '…');
+        paintHud();
+        var i = 0, pos = at.slice();
+        var step = function () {
+          if (dead || !replay || replay.n !== n) return;
+          if (i * 5 >= fl.length) {
+            var q = holeInfo(fl);
+            showBanner(nm + ': ' + verdict(q.score, HOLES[hi].par, q.holed), q.score + ' ' + ranW(q.score) + ' · par ' + HOLES[hi].par, 1300);
+            later(1350, function () { if (replay && replay.n === n) endReplay(); });
+            return;
+          }
+          var st = fl.slice(i * 5, i * 5 + 5), from = pos.slice(); i++;
+          pos = [st[2] / 10, st[3] / 10];
+          playShot({ hi: hi, from: from, st: st, k: 1.7, ring: ui.color(o), onEnd: function () { if (st[4] === 2) showBanner('Voda!', '+1', 700); later(st[4] === 2 ? 600 : 260, step); } });
+        };
+        later(650, step); kick();
+      }
+      function endReplay() {
+        if (!replay) return;
+        var n = replay.n; replay = null; anim = null; timers = []; trail = []; fx = [];
+        skip.style.display = 'none'; markSeen(n); setCap('');
+        mode = 'idle'; ball.ring = null; banner.style.opacity = '0';
+        reconcile(true);
+      }
+      skip.addEventListener('click', function (e) { e.preventDefault(); endReplay(); });
+
+      /* ----- klidový pohled (nejsem na tahu / konec) ----- */
+      function showIdle() {
+        var s = v.state, mine = s.s[v.me], hi;
+        if (v.done) hi = NH - 1; else if (mine.length) hi = mine.length - 1; else hi = 0;
+        setDisp(hi);
+        mode = 'idle'; ball.ring = null; trail = [];
+        var fl = mine[hi];
+        if (fl && holeInfo(fl).holed) ball.vis = false; else { var at = ballAt(hi, fl); ball.x = at[0]; ball.y = at[1]; ball.vis = true; ball.sc = 1; ball.al = 1; }
+        if (v.done) cardOpen = true;
+        hintHide(); paintHud(); kick();
+      }
+
+      /* ----- HUD ----- */
+      var capT = 0;
+      function setCap(t) { sideCap.textContent = t || ''; capTxt = t || ''; paintHud(); }
+      var capTxt = '';
+      function showBanner(t, sub, ms) {
+        banT.textContent = t; banS.textContent = sub || ''; banS.style.display = sub ? 'block' : 'none';
+        banner.getAnimations && banner.getAnimations().forEach(function (a) { a.cancel(); });
+        banner.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.7)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.06)', offset: 0.14 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: 0.24 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: 0.85 }, { opacity: 0, transform: 'translate(-50%,-50%) scale(.96)' }], { duration: ms || 1500, easing: 'ease-out' });
+      }
+      function hintShow() {}
+      function hintHide() {}
+      /* jen před úplně první ranou hráče v celé hře (a jen do prvního dotyku) */
+      function firstEver() { return !hintGone && mode === 'aim' && local && local.base === 0 && !v.state.s[v.me].length && !(local.hs[0] && local.hs[0].length); }
+      var hintGone = false;
+      function oppLoc(r) { return r === 'teri' ? 'Teri' : 'Mikim'; }
+      /* vysvětlení netradičního pořadí: co mě v tomhle tahu čeká */
+      function turnText() {
+        if (!local) return '';
+        var b = local.base, t = local.target, o = oppLoc(v.other), cur = curHole();
+        if (t - b === 2) return cur === b ? 'Teď dohraješ jamku ' + (b + 1) + ' po ' + o + ' a pak první rozehraješ jamku ' + (b + 2) + '.' : 'Jamku ' + (b + 2) + ' rozehráváš jako první, ' + v.names[v.other] + ' ji dohraje po tobě.';
+        if (b === 0) return 'Rozehraješ jamku 1, ' + v.names[v.other] + ' ji pak dohraje a rozehraje další.';
+        return 'Poslední jamka — dohraješ jamku ' + (b + 1) + ' po ' + o + '.';
+      }
+      var introT = 0;
+      function showIntro(hi) {
+        var h = HOLES[hi], ex = turnText();
+        inT.textContent = 'Jamka ' + (hi + 1) + ' · ' + h.name; inS.textContent = 'PAR ' + h.par + (h.water ? ' · POZOR NA VODU' : '');
+        inX.textContent = ex; inX.style.display = ex ? 'block' : 'none';
+        var ms = ex ? 3400 : 2000;
+        intro.getAnimations && intro.getAnimations().forEach(function (a) { a.cancel(); });
+        intro.animate([{ opacity: 0, transform: 'translate(-50%,-24px)' }, { opacity: 1, transform: 'translate(-50%,0)', offset: 0.1 }, { opacity: 1, transform: 'translate(-50%,0)', offset: 0.88 }, { opacity: 0, transform: 'translate(-50%,-12px)' }], { duration: ms, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      }
+      function myScores() {
+        /* skóre: potvrzené + rozehrané v tomto tahu */
+        var out = v.state.s[v.me].map(function (f) { return holeInfo(f).score; });
+        if (local) local.hs.forEach(function (f, i) { var q = holeInfo(f); out[local.base + i] = q.done ? q.score : (q.n ? '(' + q.n + ')' : null); });
+        return out;
+      }
+      function tableEl() {
+        var me = v.me, o = v.other, rows = [[me, myScores()], [o, v.state.s[o].map(function (f) { return holeInfo(f).score; })]];
+        var wrapT = el('div');
+        if (v.done) {
+          var a1 = totalOf(v.state.s[me]), a2 = totalOf(v.state.s[o]), dd = Math.abs(a1 - a2);
+          wrapT.appendChild(el('div', { style: 'font:600 17px/1.2 ' + FS + ';padding:2px 4px 6px', text: v.winner === 'draw' ? 'Remíza ' + a1 + ' : ' + a2 : (v.winner === me ? 'Vyhrál' + (fem(me) ? 'a' : '') + ' jsi o ' + dd + ' ' + ranA(dd).replace('ránu', 'ránu') : v.names[o] + ' vyhrál' + (fem(o) ? 'a' : '') + ' o ' + dd + ' ' + ranA(dd)) }));
+        }
+        var tb = el('table', { style: 'width:100%;border-collapse:collapse;font:500 13px/1 ' + F + ';font-variant-numeric:tabular-nums;text-align:center' });
+        var hd = el('tr'); hd.appendChild(el('th', { style: 'text-align:left;padding:5px 4px;font-weight:600;color:#9B868B;font-size:11px', text: 'Jamka' }));
+        for (var i = 0; i < NH; i++) hd.appendChild(el('th', { style: 'padding:5px 0;font-weight:600;font-size:12px;color:' + (i === disp && mode !== 'idle' ? '#BE4668' : '#9B868B') + (i === disp && mode !== 'idle' ? ';background:#FBF0F2;border-radius:8px 8px 0 0' : ''), text: String(i + 1) }));
+        hd.appendChild(el('th', { style: 'padding:5px 4px;font-weight:600;color:#9B868B;font-size:12px', text: 'Σ' }));
+        tb.appendChild(hd);
+        var pr = el('tr'); pr.appendChild(el('td', { style: 'text-align:left;padding:4px;color:#9B868B;font-size:11px', text: 'par' }));
+        for (i = 0; i < NH; i++) pr.appendChild(el('td', { style: 'padding:4px 0;color:#9B868B' + (i === disp && mode !== 'idle' ? ';background:#FBF0F2' : ''), text: String(HOLES[i].par) }));
+        pr.appendChild(el('td', { style: 'padding:4px;color:#9B868B', text: String(parSum(NH)) })); tb.appendChild(pr);
+        rows.forEach(function (rw) {
+          var who = rw[0], sc = rw[1], tr = el('tr', { style: 'border-top:1px solid #F3E9E4' }), tot = 0, np = 0;
+          tr.appendChild(el('td', { style: 'text-align:left;padding:7px 4px;font-weight:600;color:' + ui.color(who) + ';white-space:nowrap', text: (who === me ? 'Ty' : v.names[who]) }));
+          for (var j = 0; j < NH; j++) {
+            var x = sc[j], cell = el('td', { style: 'padding:3px 0' + (j === disp && mode !== 'idle' ? ';background:#FBF0F2' : '') });
+            if (typeof x === 'number') {
+              tot += x; np += HOLES[j].par;
+              var d = x - HOLES[j].par, st = 'display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:12px;font-weight:600;';
+              st += x === 1 ? 'background:#E8B23A;color:#fff' : d < 0 ? 'background:#E4F0E8;color:#2F6B4A' : d === 0 ? 'color:#2B1E22' : 'color:#8F2F4C';
+              cell.appendChild(el('span', { style: st, text: String(x) }));
+            } else cell.appendChild(el('span', { style: 'color:#C9B8BC;font-style:' + (x ? 'italic' : 'normal'), text: x || '·' }));
+            tr.appendChild(cell);
+          }
+          var dd = tot - np;
+          tr.appendChild(el('td', { style: 'padding:3px 4px;font-weight:700;white-space:nowrap' }, [String(tot), np ? el('span', { style: 'font-weight:500;font-size:11px;color:#9B868B;margin-left:3px', text: dd === 0 ? 'E' : (dd > 0 ? '+' + dd : String(dd)) }) : null]));
+          tb.appendChild(tr);
+        });
+        wrapT.appendChild(tb);
+        return wrapT;
+      }
+      var hudSig = '';
+      function paintHud() {
+        if (!L) return;
+        var hi = disp, h = HOLES[hi], q = null;
+        if ((mode === 'aim' || mode === 'roll' || mode === 'between') && local) { var fl = local.hs[curHole() - local.base] || (mode === 'between' ? local.hs[local.hs.length - 1] : null); q = fl ? holeInfo(fl) : null; }
+        var strokes = q ? q.n : 0, txt;
+        if (mode === 'replay') txt = capTxt || (v.names[v.other] + ' · jamka ' + (hi + 1));
+        else if (mode === 'aim' || mode === 'roll' || mode === 'between') txt = 'Jamka ' + (hi + 1) + '/' + NH + ' · par ' + h.par + ' · rány ' + strokes;
+        else { var tm = totalOf(v.state.s[v.me]), to = totalOf(v.state.s[v.other]); txt = 'Skóre · ty ' + tm + ' : ' + to + ' ' + v.names[v.other]; }
+        if (firstEver()) txt = '👆 Zatáhni kamkoli dozadu a pusť';
+        if (briefTxt) txt = briefTxt;
+        var sig = [txt, mode, hi, cardOpen, L.side, v.rev, local ? JSON.stringify(local.hs) : '', capTxt, turnText()].join('|');
+        if (sig === hudSig) return; hudSig = sig;
+        pillTxt.textContent = txt; pillCar.style.transform = cardOpen ? 'rotate(180deg)' : 'none';
+        if (L.side) {
+          sideTitle.textContent = 'Jamka ' + (hi + 1) + ' · ' + h.name;
+          sideSub.textContent = mode === 'replay' ? (v.names[v.other] + ' hraje…') : (mode === 'idle' ? (v.done ? 'Konec hry' : 'Hraje ' + v.names[v.other] + '…') : ('par ' + h.par + ' · rány ' + strokes));
+          sideCard.textContent = ''; sideCard.appendChild(tableEl());
+          sidePow.style.display = mode === 'aim' || mode === 'roll' ? 'flex' : 'none';
+          if (mode !== 'replay' && !capTxt) sideCap.textContent = briefTxt || ((firstEver() ? 'Zatáhni prstem kamkoli dozadu a pusť. Tah zpátky k místu dotyku ránu zruší. ' : '') + (mode !== 'idle' ? turnText() : ''));
+        } else {
+          card.style.display = cardOpen ? 'block' : 'none';
+          if (cardOpen) { card.textContent = ''; card.appendChild(tableEl()); var tt = mode !== 'idle' && mode !== 'replay' ? turnText() : ''; if (tt) card.appendChild(el('div', { style: 'font-size:12.5px;line-height:1.35;color:#6E595F;padding:8px 4px 2px;border-top:1px solid #F3E9E4;margin-top:4px', text: tt })); }
+        }
+      }
+      function setPow(u, on) {
+        var pct = Math.round(u * 100) + ' %';
+        if (L && L.side) { sidePow.style.opacity = on ? '1' : '.35'; sPowFill.style.width = (u * 100) + '%'; sPowFill.style.background = powCol(u); sPowTxt.textContent = on ? 'Síla ' + pct : 'Síla'; return; }
+        if (on) { pillTxt.style.display = 'none'; pillCar.style.display = 'none'; powBox.style.display = 'flex'; powTxt.textContent = 'Síla ' + pct; powFill.style.width = (u * 100) + '%'; powFill.style.background = powCol(u); }
+        else { pillTxt.style.display = ''; pillCar.style.display = ''; powBox.style.display = 'none'; }
+      }
+      pill.addEventListener('click', function (e) { e.preventDefault(); cardOpen = !cardOpen; hudSig = ''; paintHud(); });
+      card.addEventListener('click', function () { cardOpen = false; hudSig = ''; paintHud(); });
+
+      /* ----- vstup: prak — stiskni kdekoli, táhni dozadu, pusť ----- */
+      function ptOf(e) { var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+      function aimFrom(x0, y0, x, y) {
+        var dx = x - x0, dy = y - y0, len = Math.sqrt(dx * dx + dy * dy);
+        if (len < POW_DZ) return { ok: false, len: len };
+        var c = toCourse(-dx / len, -dy / len), u = clamp((len - POW_DZ) / (POW_FULL - POW_DZ), 0, 1);
+        var a = Math.round(Math.atan2(c[1], c[0]) * 1800 / Math.PI); a = ((a % 3600) + 3600) % 3600;
+        var p = Math.max(1, Math.round(1000 * Math.pow(u, POW_EXP)));
+        return { ok: true, len: len, a: a, p: p, u: u, cx: COS[a], cy: SIN[a] };
+      }
+      cv.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        if (cardOpen && !L.side) { cardOpen = false; hudSig = ''; paintHud(); }
+        if (replay) { endReplay(); return; }
+        if (!canAim()) {
+          if (!v.myTurn && !v.done && performance.now() - toastAt > 2500) { toastAt = performance.now(); api.toast('Teď hraje ' + v.names[v.other] + '.'); }
+          return;
+        }
+        if (drag) return;
+        var p = ptOf(e);
+        drag = { id: e.pointerId, x0: p.x, y0: p.y, x: p.x, y: p.y, ok: false, moved: false, u: 0, hist: [{ x: p.x, y: p.y, t: e.timeStamp }] };
+        try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+        if (!hintGone) { hintGone = true; hudSig = ''; paintHud(); }
+        kick();
+      });
+      cv.addEventListener('pointermove', function (e) {
+        if (!drag || e.pointerId !== drag.id) return; e.preventDefault();
+        var p = ptOf(e); drag.x = p.x; drag.y = p.y;
+        drag.hist.push({ x: p.x, y: p.y, t: e.timeStamp }); if (drag.hist.length > 24) drag.hist.shift();
+        var r = aimFrom(drag.x0, drag.y0, p.x, p.y);
+        if (r.ok) { drag.moved = true; if (r.a !== drag.a || r.p !== drag.p) predDirty = true; drag.ok = true; drag.a = r.a; drag.p = r.p; drag.u = r.u; drag.cx = r.cx; drag.cy = r.cy; }
+        else { drag.ok = false; drag.u = 0; }
+        setPow(drag.u, drag.ok); kick();
+      });
+      function endDrag(e, cancel) {
+        if (!drag || e.pointerId !== drag.id) return;
+        var d = drag; drag = null; pred = null; setPow(0, false); kick();
+        if (cancel) return;
+        pill.style.top = '6px';
+        var p = relPoint(d, e), r = aimFrom(d.x0, d.y0, p.x, p.y);
+        lastRel = { raw: aimFrom(d.x0, d.y0, ptOf(e).x, ptOf(e).y), used: r };
+        if (!r.ok) { if (d.moved) setCapBrief('Rána zrušena'); return; }
+        shoot(r.a, r.p);
+      }
+      /* bod puštění: najdi poslední místo, kde prst „stál" (≥ 40 ms v okruhu 2,5 px). Pokud se od něj prst při
+         zvedání posunul o méně než 8 px, je to škubnutí — směr se vezme z klidové polohy (síla z konečné); větší pohyb je záměr. */
+      function relPoint(d, e) {
+        var hs = d.hist, fin = ptOf(e), ref = null;
+        for (var k = hs.length - 1; k >= 1 && !ref; k--) {
+          var ok = true, span = 0;
+          for (var j = k - 1; j >= 0; j--) {
+            var dt = hs[k].t - hs[j].t; if (dt > 90) break;
+            var qx = hs[k].x - hs[j].x, qy = hs[k].y - hs[j].y;
+            if (qx * qx + qy * qy > 6.25) { ok = false; break; }
+            span = dt;
+          }
+          if (ok && span >= 40) ref = hs[k];
+        }
+        if (!ref) return fin;
+        var jx = fin.x - ref.x, jy = fin.y - ref.y;
+        if (jx * jx + jy * jy >= 64) return fin;
+        /* směr z klidové polohy, délka (= síla) z konečné polohy: pomalý dotah podél směru se neztratí */
+        var rx = ref.x - d.x0, ry = ref.y - d.y0, rl = Math.sqrt(rx * rx + ry * ry), fl = Math.sqrt((fin.x - d.x0) * (fin.x - d.x0) + (fin.y - d.y0) * (fin.y - d.y0));
+        if (rl < 1) return fin;
+        return { x: d.x0 + rx / rl * fl, y: d.y0 + ry / rl * fl };
+      }
+      var briefT = 0, lastRel = null;
+      var briefTxt = '';
+      function setCapBrief(t) { briefTxt = t; hudSig = ''; paintHud(); clearTimeout(briefT); briefT = setTimeout(function () { briefTxt = ''; hudSig = ''; paintHud(); }, 1200); }
+      cv.addEventListener('pointerup', function (e) { endDrag(e, false); });
+      cv.addEventListener('pointercancel', function (e) { endDrag(e, true); });
+
+      /* ----- sladění s view ----- */
+      function sig() { var s = v.state; return [v.rev, v.turn, v.done, v.winner, s.n, v.myTurn, s.s.teri.length, s.s.miki.length].join('|'); }
+      function reconcile(force) {
+        var s = v.state;
+        if (local && (s.s[v.me].length !== local.base || !v.myTurn || v.done)) { local = null; if (mode !== 'replay') mode = 'idle'; }
+        if (s.last && s.last.by === v.me) markSeen(s.n);
+        if (replay) return;
+        var rt = replayTarget();
+        if (rt !== null && rt !== undefined) { startReplay(rt); return; }
+        if (v.myTurn && !v.done) {
+          if (!local) initLocal();
+          if (!local) showIdle();
+          else { paintHud(); kick(); }
+        } else if (!anim || force) { anim = null; showIdle(); }
+      }
+
+      /* ----- start ----- */
+      var ro = null;
+      function boot() {
+        if (!layout()) return;
+        if (!ro && window.ResizeObserver) { ro = new ResizeObserver(function () { if (!dead && (stage.clientWidth !== W || stage.clientHeight !== H)) { layout(); hudSig = ''; paintHud(); kick(); draw(performance.now()); } }); ro.observe(stage); }
+        reconcile(); draw(performance.now()); kick();
+      }
+      lastSig = sig();
+      if (!layout()) { var tries = 0, wait = function () { if (dead) return; if (layout()) boot(); else if (tries++ < 40) setTimeout(wait, 50); }; wait(); }
+      else boot();
+
+      /* ----- zkušební háček (hra na něm nezávisí) ----- */
+      if (/[?&]dev\b/.test(location.search)) window.__minigolfTest = {
+        info: function () { return { mode: mode, disp: disp, ball: [ball.x, ball.y, ball.vis], local: local && { base: local.base, target: local.target, hs: local.hs }, replay: !!replay, anim: !!anim, cardOpen: cardOpen, committing: committing, seen: seen, L: L && { rot: L.rot, side: L.side, s: L.s, top: L.top, bot: L.bot, left: L.left, right: L.right }, W: W, H: H, myTurn: v.myTurn, rev: v.rev, done: v.done, key: tkey() }; },
+        /* body pro tažení prstem (souřadnice stránky), které dají ránu (a, p) */
+        dragFor: function (a, p, x0, y0) {
+          var r = cv.getBoundingClientRect(), u = Math.pow(p / 1000, 1 / POW_EXP), len = POW_DZ + u * (POW_FULL - POW_DZ) + 0.0;
+          var d = toScreen(Math.cos(a * Math.PI / 1800), Math.sin(a * Math.PI / 1800));
+          if (x0 === undefined) { x0 = (L.side ? (W - L.SP) / 2 : W / 2); y0 = H * 0.45; }
+          return { sx: r.left + x0, sy: r.top + y0, ex: r.left + x0 - d[0] * len, ey: r.top + y0 - d[1] * len };
+        },
+        aimFrom: aimFrom,
+        lastRelease: function () { return lastRel; },
+        shot: function (a, p) { shoot(a, p); return true; },
+        /* jen pro měření výkonu: přehraje animaci rány z odpaliště zobrazené jamky (stav hry nemění) */
+        play: function (hi, a, p) { setDisp(hi); var t = HOLES[hi].tee, st = shotResult(hi, t[0], t[1], a, p); playShot({ hi: hi, from: t, st: st }); return st; },
+        show: function (hi) { setDisp(hi); var t = HOLES[hi].tee; ball.x = t[0]; ball.y = t[1]; ball.vis = true; hudSig = ''; paintHud(); kick(); return L; },
+        sim: SIM
+      };
+
+      return {
+        update: function (nv) {
+          v = nv; var sg = sig(); if (sg === lastSig) return; lastSig = sg;
+          if (!L) return;
+          reconcile();
+        },
+        destroy: function () {
+          dead = true; if (raf) cancelAnimationFrame(raf); if (ro) ro.disconnect(); timers = [];
+          document.removeEventListener('visibilitychange', onVis);
+          try { delete window.__minigolfTest; } catch (e) { window.__minigolfTest = undefined; }
+        }
+      };
+    }
+  });
+})();
