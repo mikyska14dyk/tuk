@@ -120,6 +120,8 @@
       create: function (id, kind, name, state, turn, stake) { return S().rpc('tuk_game_new', { p_id: id, p_kind: kind, p_name: name, p_state: state, p_turn: turn, p_stake: stake || null }); },
       move: function (id, rev, state, turn, winner, push, note) { return S().rpc('tuk_game_move', { p_id: id, p_rev: rev, p_state: state, p_turn: turn, p_winner: winner || null, p_push: push || null, p_note: note || null }); },
       record: function (kind, name, score) { return S().rpc('tuk_record_put', { p_kind: kind, p_name: name, p_score: score }); },
+      saveGet: function (kind, key) { return S().rpc('tuk_save_get', { p_kind: kind, p_key: key }); },
+      savePut: function (kind, key, value) { return S().rpc('tuk_save_put', { p_kind: kind, p_key: key, p_value: value }); },
       react: function (id, e) { return S().rpc('tuk_game_react', { p_id: id, p_emoji: e }); },
       end: function (id, act) { return S().rpc('tuk_game_end', { p_id: id, p_action: act }); }
     };
@@ -363,6 +365,7 @@
       root.appendChild(el('div', 'h-game', [stage, el('div', 'h-foot h-wrap', [strip])]));
       soloDom = { stage: stage, strip: strip }; gameDom = null; A.instId = 'solo:' + A.sid;
       var api = { toast: toast, haptic: haptic, confetti: confetti, ui: UI, info: function () { return soloInfo(m.id); },
+        store: B.saveGet ? { get: function (key) { return B.saveGet(m.id, key); }, set: function (key, value) { return B.savePut(m.id, key, value); } } : null,
         submit: function (score) {
           score = Math.max(0, Math.round(Number(score) || 0));
           return B.record(m.id, m.name, score).then(function (r) {
