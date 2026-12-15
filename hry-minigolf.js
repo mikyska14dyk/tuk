@@ -6,12 +6,12 @@
 
   /* ======================= FYZIKA (čistá, bez DOM) ======================= */
   var CW = 100, CH = 160;                // logický rozměr hřiště
-  var RB = 1.5, RC = 2.8;                // poloměr míčku, jamky
+  var RB = 1.5, RC = 4.0;                // poloměr míčku, jamky
   var DT = 1 / 120, VMAX = 112;          // krok, rychlost při plné síle (j/s)
   var MU = 24, KL = 0.15;                // valivé tření (j/s²) a lineární odpor (1/s) na plsti
   var MU_S = 120, KL_S = 2.4;            // písek
   var E_WALL = 0.62, T_WALL = 0.96, E_BUMP = 0.9, T_BUMP = 0.98;
-  var VCAP = 15, LIP_G = 50, LIP_K = 0.996; // jamka: max. rychlost zachycení uprostřed, přitažení a brzdění na hraně
+  var VCAP = 46, LIP_G = 70, LIP_K = 0.99, RF = 11, FUN_G = 64; // jamka: max. rychlost zachycení uprostřed, přitažení a brzdění na hraně
   var MAXSTEP = 120 * 25, MAXN = 8;
   var TUNE = { VCAP: VCAP };
 
@@ -90,6 +90,9 @@
       var mu = MU, kl = KL, ax = 0, ay = 0, i, sl = false;
       for (i = 0; i < sand.length; i++) if (inPoly(sand[i], x, y)) { mu = MU_S; kl = KL_S; break; }
       for (i = 0; i < slopes.length; i++) if (inPoly(slopes[i].p, x, y)) { ax += slopes[i].a[0]; ay += slopes[i].a[1]; sl = true; }
+      /* trychtýř kolem jamky: míček blízko jamky to stáhne dovnitř */
+      var fx = cx - x, fy = cy - y, fd2 = fx * fx + fy * fy;
+      if (fd2 < RF * RF && fd2 > 1e-9) { var fd = Math.sqrt(fd2), fg = FUN_G * (1 - fd / RF); ax += fx / fd * fg; ay += fy / fd * fg; }
       vx += ax * DT; vy += ay * DT;
       var sp = Math.sqrt(vx * vx + vy * vy), dec = (mu + kl * sp) * DT;
       if (sp <= dec) { vx = 0; vy = 0; sp = 0; } else { var k = (sp - dec) / sp; vx *= k; vy *= k; sp -= dec; }
@@ -124,7 +127,7 @@
       var jx = x - cx, jy = y - cy, j2 = jx * jx + jy * jy;
       if (j2 < RC * RC) {
         var jd = Math.sqrt(j2), sp2 = Math.sqrt(vx * vx + vy * vy), q = jd / RC;
-        if (sp2 < vcap * (1 - 0.55 * q * q)) { f = 1; break; }
+        if (sp2 < vcap * (1 - 0.4 * q * q)) { f = 1; break; }
         if (jd > 1e-6) { vx -= jx / jd * LIP_G * DT; vy -= jy / jd * LIP_G * DT; }
         vx *= LIP_K; vy *= LIP_K;
         if (ev && (!ev.length || ev[ev.length - 1][1] !== 2 || step - ev[ev.length - 1][0] > 30)) ev.push([step, 2, sp2]);
@@ -176,7 +179,7 @@
   if (typeof module !== 'undefined' && module.exports && typeof TukGames === 'undefined') { module.exports = SIM; return; }
 
   /* ======================= HRA ======================= */
-  var POW_DZ = 22, POW_FULL = 165, POW_EXP = 1.4, PRED = 0.25;   // px: mrtvá zóna = zrušení, plná síla; křivka síly; viditelná část dráhy
+  var POW_DZ = 22, POW_FULL = 165, POW_EXP = 1.4, PRED = 0.6;   // px: mrtvá zóna = zrušení, plná síla; křivka síly; viditelná část dráhy
   var NH = HOLES.length;
   var FELT = '#9CC198', FELT2 = '#A6C9A2', WOOD = '#F0DFC0', WOOD_D = '#D6BC92', SAND = '#ECDAB3', WATER = '#8DB0C5';
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -542,12 +545,7 @@
         var hx = Math.max(6, 1.7 * s), nx = -dir[1], ny = dir[0];
         ctx.beginPath(); ctx.moveTo(x1 + dir[0] * hx * 0.9, y1 + dir[1] * hx * 0.9); ctx.lineTo(x1 + nx * hx * 0.6, y1 + ny * hx * 0.6); ctx.lineTo(x1 - nx * hx * 0.6, y1 - ny * hx * 0.6); ctx.closePath(); ctx.fillStyle = col; ctx.fill();
         ctx.restore();
-        /* síla i přímo u šipky (u míčku, tedy nikdy pod palcem, který táhne opačně) */
-        var lx = clamp(x1 + dir[0] * (hx + 14), 22, W - 22), ly = clamp(y1 + dir[1] * (hx + 10), 10, H - 10);
-        if (Math.abs(ly - (y1 + dir[1] * (hx + 10))) > 1) lx = clamp(x1 + 30, 22, W - 22);
-        ctx.save(); ctx.font = '700 12px ' + F; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,.92)';
-        ctx.strokeText(Math.round(u * 100) + ' %', lx, ly); ctx.fillStyle = '#2B1E22'; ctx.fillText(Math.round(u * 100) + ' %', lx, ly); ctx.restore();
-        /* tečkovaná předpověď (jen první čtvrtina dráhy) — přes šipku, aby byla vidět */
+        /* tečkovaná předpověď (prvních 60 % dráhy) — přes šipku, aby byla vidět */
         if (predDirty) { pred = predict(); predDirty = false; }
         if (pred) {
           var dr = Math.max(1.6, 0.42 * s);
@@ -943,8 +941,8 @@
       }
       function setPow(u, on) {
         var pct = Math.round(u * 100) + ' %';
-        if (L && L.side) { sidePow.style.opacity = on ? '1' : '.35'; sPowFill.style.width = (u * 100) + '%'; sPowFill.style.background = powCol(u); sPowTxt.textContent = on ? 'Síla ' + pct : 'Síla'; return; }
-        if (on) { pillTxt.style.display = 'none'; pillCar.style.display = 'none'; powBox.style.display = 'flex'; powTxt.textContent = 'Síla ' + pct; powFill.style.width = (u * 100) + '%'; powFill.style.background = powCol(u); }
+        if (L && L.side) { sidePow.style.opacity = on ? '1' : '.35'; sPowFill.style.width = (u * 100) + '%'; sPowFill.style.background = powCol(u); sPowTxt.textContent = 'Síla'; return; }
+        if (on) { pillTxt.style.display = 'none'; pillCar.style.display = 'none'; powBox.style.display = 'flex'; powTxt.textContent = 'Síla'; powFill.style.width = (u * 100) + '%'; powFill.style.background = powCol(u); }
         else { pillTxt.style.display = ''; pillCar.style.display = ''; powBox.style.display = 'none'; }
       }
       pill.addEventListener('click', function (e) { e.preventDefault(); cardOpen = !cardOpen; hudSig = ''; paintHud(); });
