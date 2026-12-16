@@ -539,6 +539,21 @@
     for (var i = 0; i <= 14; i++) { var a = i / 14 * 6.2832, k = 0.72 + 0.5 * hash(i % 14, seed), px = Math.cos(a) * rx * k, py = Math.sin(a) * ry * k; var X = x + px * cr - py * sr, Y = y + px * sr + py * cr; if (i) c.lineTo(X, Y); else c.moveTo(X, Y); }
     c.closePath();
   }
+  /* měkký merle „mrak": překrývající se poloprůhledné laloky (světlejší okraj, tmavší jádro) místo jedné vystřižené skvrny */
+  function cloud2(c, x, y, rx, ry, seed, C) {
+    var i, n = 6;
+    c.globalAlpha = 0.45; c.fillStyle = C.merleB; c.beginPath();
+    for (i = 0; i < n; i++) { var a = i / n * 6.2832 + hash(i, seed) * 0.8, d = 0.45 + 0.3 * hash(i, seed + 1); torn2(c, x + Math.cos(a) * rx * d, y + Math.sin(a) * ry * d, rx * (0.45 + 0.2 * hash(i, seed + 2)), ry * (0.45 + 0.2 * hash(i, seed + 3)), a, seed + 10 + i); }
+    c.fill();
+    c.globalAlpha = 0.55; c.fillStyle = C.merleD; c.beginPath();
+    for (i = 0; i < 4; i++) { var a2 = i / 4 * 6.2832 + hash(i, seed + 4), d2 = 0.3 * hash(i, seed + 5); torn2(c, x + Math.cos(a2) * rx * d2, y + Math.sin(a2) * ry * d2, rx * (0.35 + 0.2 * hash(i, seed + 6)), ry * (0.35 + 0.2 * hash(i, seed + 7)), a2, seed + 20 + i); }
+    c.fill(); c.globalAlpha = 1;
+    c.fillStyle = C.merleD; c.beginPath(); flecks2(c, x - rx * 1.1, x + rx * 1.1, y - ry * 1.1, y + ry * 1.1, 10, seed + 40, Math.min(rx, ry) * 0.18); c.fill();
+  }
+  /* mnoho drobných nepravidelných merle teček (přidá cestu; barvu nastaví volající) */
+  function flecks2(c, x0, x1, y0, y1, n, seed, sz) {
+    for (var i = 0; i < n; i++) { var r = sz * (0.35 + 0.65 * hash(i, seed + 2)); torn2(c, x0 + (x1 - x0) * hash(i, seed), y0 + (y1 - y0) * hash(i, seed + 1), r * (0.8 + 0.6 * hash(i, seed + 3)), r * 0.7, hash(i, seed + 4) * 3, seed + 5 + i); }
+  }
   /* póza: všechny klíčové body do jedné struktury (bez alokací při stavbě snímků to nevadí, ale držíme ji sdílenou) */
   var RP2 = { sqh: 1, wx: 0, tailLag: 0, bob: 0, sq: 0, rx: 0, hipY: 0, shY: 0, shW: 0, hx: 0, hy: 0, tilt: 0, legs: [{}, {}], fr: [{}, {}], earL: 0, earR: 0, earLb: 0, earRb: 0, tailA: 0, tailS: 0, tailUp: 0, flat: 0, roll: 0 };
   function pose2(mode, ph, turn) {
@@ -601,14 +616,20 @@
   /* --- části --- */
   function hindLeg2(c, L, sd, P, C) {
     /* dlouhá štíhlá zadní noha: stehno měděné zezadu (béžový okraj z boku), výrazné hlezno, bílá pihovatá spodní část */
-    var topY = P.hipY - 0.1 - P.flat * 0.06, tx = sd * 0.1 + (P.flat ? sd * 0.1 : 0), hx = L.px * 1.04, hy = L.hk + (L.lift ? 0.05 * L.lift : 0), px = L.px, py = L.py;
+    var topY = P.hipY - 0.07 - P.flat * 0.06, tx = sd * 0.075 + (P.flat ? sd * 0.12 : 0), hx = L.px * 1.04, hy = L.hk + (L.lift ? 0.05 * L.lift : 0), px = L.px, py = L.py;
     if (P.flat) { hx = sd * 0.26; hy = 0.08; }
-    c.beginPath(); limb2(c, tx, topY, hx, hy, 0.058, 0.03); ol2(c, C.merle);
-    c.beginPath(); limb2(c, tx - sd * 0.03, topY - 0.02, hx - sd * 0.012, hy + 0.01, 0.026, 0.02); c.fillStyle = C.copper; c.fill();
-    c.fillStyle = C.speck; c.beginPath(); for (var q0 = 0; q0 < 4; q0++) { var uq = 0.25 + q0 * 0.18; ell(c, tx + (hx - tx) * uq + (q0 % 2 ? 0.012 : -0.01) * sd, topY + (hy - topY) * uq, 0.006, 0.006, 0); } c.fill();
+    if (!L.pads && !P.flat) hx = px + sd * 0.004;            /* spodní noha (nárt) svisle */
+    /* úhlení: stehno → koleno (mírně ven) → bérec šikmo dozadu k hleznu */
+    var kx = tx + (hx - tx) * 0.45 + sd * 0.018, ky = topY + (hy - topY) * 0.4;
+    c.beginPath(); limb2(c, tx, topY, kx, ky, 0.054, 0.042); limb2(c, kx, ky, hx, hy, 0.038, 0.024); ol2(c, C.merle);
+    c.fillStyle = C.merle; c.beginPath(); ell(c, kx, ky, 0.038, 0.03, 0); c.fill();
+    /* měď na zadní/vnitřní straně bérce: nepravidelná plocha */
+    c.fillStyle = C.copper; c.beginPath(); blot2(c, [[kx - sd * 0.04, ky + 0.03], [kx - sd * 0.045, ky - 0.02], [hx - sd * 0.026, hy + 0.05], [hx - sd * 0.006, hy + 0.025], [hx - sd * 0.0, hy + 0.07], [kx - sd * 0.012, ky - 0.03], [kx - sd * 0.016, ky + 0.01]], 60 + sd, 0.04); c.fill();
+    c.fillStyle = C.merleD; c.beginPath(); flecks2(c, tx - 0.04, tx + 0.04, ky, topY, 5, 70 + sd * 3, 0.01); c.fill();
+    c.fillStyle = C.speck; c.beginPath(); for (var q0 = 0; q0 < 3; q0++) { var uq = 0.3 + q0 * 0.2; ell(c, kx + (hx - kx) * uq + (q0 % 2 ? 0.01 : -0.008) * sd, ky + (hy - ky) * uq, 0.005, 0.005, 0); } c.fill();
     if (!L.pads) {
       c.beginPath(); limb2(c, hx, hy, px, py + 0.035, 0.03, 0.028); ell(c, px, py + 0.028, 0.046, 0.032, 0); ol2(c, C.white);
-      c.beginPath(); ell(c, hx, hy + 0.006, 0.032, 0.034, 0); c.fillStyle = C.copper; c.fill();
+      c.beginPath(); ell(c, hx - sd * 0.004, hy + 0.012, 0.03, 0.03, 0); c.fillStyle = C.copper; c.fill(); lw2(c, 0.011); c.beginPath(); c.arc(hx - sd * 0.004, hy + 0.012, 0.03, 3.6, 5.8); c.stroke();
       c.fillStyle = C.speck; c.beginPath(); for (var q = 0; q < 6; q++) ell(c, hx + (px - hx) * (0.25 + q * 0.12) + (q % 2 ? 0.01 : -0.01), hy + (py + 0.035 - hy) * (0.25 + q * 0.12), 0.006, 0.006, 0); c.fill();
       c.strokeStyle = C.creamS; c.lineWidth = 0.007; c.beginPath(); c.moveTo(px - 0.014, py + 0.01); c.lineTo(px - 0.014, py + 0.038); c.moveTo(px + 0.014, py + 0.01); c.lineTo(px + 0.014, py + 0.038); c.stroke();
     } else {
@@ -624,16 +645,16 @@
   }
   function torsoPath2(c, P) {
     var hy = P.hipY, sy = P.shY, sw = P.shW, f = P.flat;
-    c.moveTo(-0.2 - f * 0.06, hy + 0.04); c.bezierCurveTo(-0.2 - f * 0.05, hy + 0.16, -0.14 - f * 0.04, (hy + sy) / 2, -sw, sy - 0.04);
+    c.moveTo(-0.14 - f * 0.08, hy + 0.04); c.bezierCurveTo(-0.17 - f * 0.06, hy + 0.14, -0.175 - f * 0.04, (hy + sy) / 2, -sw, sy - 0.04);
     c.quadraticCurveTo(-sw * 0.6, sy + 0.07, 0, sy + 0.075); c.quadraticCurveTo(sw * 0.6, sy + 0.07, sw, sy - 0.04);
-    c.bezierCurveTo(0.14 + f * 0.04, (hy + sy) / 2, 0.2 + f * 0.05, hy + 0.16, 0.2 + f * 0.06, hy + 0.04); c.closePath();
+    c.bezierCurveTo(0.175 + f * 0.04, (hy + sy) / 2, 0.17 + f * 0.06, hy + 0.14, 0.14 + f * 0.08, hy + 0.04); c.closePath();
   }
   function haunchPath2(c, P) {
-    var hy = P.hipY, f = P.flat, sq = P.sqh || 1, rx = (0.135 + f * 0.06) * (1 + (1 - sq) * 0.6), ry = (0.2 - f * 0.06) * sq;
-    c.moveTo(0, hy + ry * 0.62); c.bezierCurveTo(-rx * 0.6, hy + ry * 1.02, -rx * 1.08, hy + ry * 0.55, -rx * 1.12 - 0.06, hy - ry * 0.05);
-    c.bezierCurveTo(-rx * 1.12 - 0.06, hy - ry * 0.6, -rx * 0.6, hy - ry * 1.0, -0.04, hy - ry * 0.85);
+    var hy = P.hipY, f = P.flat, sq = P.sqh || 1, rx = (0.098 + f * 0.06) * (1 + (1 - sq) * 0.6), ry = (0.145 - f * 0.03) * sq;
+    c.moveTo(0, hy + ry * 0.62); c.bezierCurveTo(-rx * 0.6, hy + ry * 1.02, -rx * 1.08, hy + ry * 0.55, -rx * 1.12 - 0.035, hy - ry * 0.05);
+    c.bezierCurveTo(-rx * 1.12 - 0.035, hy - ry * 0.6, -rx * 0.6, hy - ry * 1.0, -0.04, hy - ry * 0.85);
     c.quadraticCurveTo(0, hy - ry * 0.7, 0.04, hy - ry * 0.85);
-    c.bezierCurveTo(rx * 0.6, hy - ry * 1.0, rx * 1.12 + 0.06, hy - ry * 0.6, rx * 1.12 + 0.06, hy - ry * 0.05);
+    c.bezierCurveTo(rx * 0.6, hy - ry * 1.0, rx * 1.12 + 0.035, hy - ry * 0.6, rx * 1.12 + 0.035, hy - ry * 0.05);
     c.bezierCurveTo(rx * 1.08, hy + ry * 0.55, rx * 0.6, hy + ry * 1.02, 0, hy + ry * 0.62); c.closePath();
   }
   function earPath2(c, bx, by, ang, len, wid, sd) {
@@ -641,21 +662,22 @@
     var ux = Math.sin(ang), uy = Math.cos(ang), nx = uy, ny = -ux, tx = bx + ux * len, ty = by + uy * len;
     c.moveTo(bx - nx * wid, by - ny * wid);
     c.bezierCurveTo(bx - nx * wid * 0.95 + ux * len * 0.5, by - ny * wid * 0.95 + uy * len * 0.5, tx - nx * wid * 0.55, ty - ny * wid * 0.55, tx - nx * wid * 0.2 + ux * 0.02, ty - ny * wid * 0.2 + uy * 0.02);
-    c.bezierCurveTo(tx + ux * 0.045 - nx * 0.01, ty + uy * 0.045 - ny * 0.01, tx + ux * 0.04 + nx * wid * 0.45, ty + uy * 0.04 + ny * wid * 0.45, tx + nx * wid * 0.5, ty + ny * wid * 0.5);
+    c.bezierCurveTo(tx + ux * 0.03, ty + uy * 0.03, tx + ux * 0.02 + nx * wid * 0.25, ty + uy * 0.02 + ny * wid * 0.25, tx + nx * wid * 0.42, ty + ny * wid * 0.42);
     c.bezierCurveTo(bx + nx * wid * 0.75 + ux * len * 0.45, by + ny * wid * 0.75 + uy * len * 0.45, bx + nx * wid, by + ny * wid + 0.02, bx + nx * wid, by + ny * wid);
     c.closePath();
   }
   function ears2(c, P, C) {
-    var hx = P.hx, hy = P.hy, L = 0.2;
+    var hx = P.hx, hy = P.hy, L = 0.18;
     for (var sd = -1; sd <= 1; sd += 2) {
       var ang = sd < 0 ? P.earL : P.earR, back = sd < 0 ? P.earLb : P.earRb, len = L * (1 - back * 0.25), bx = hx + sd * 0.095, by = hy + 0.06;
-      c.beginPath(); earPath2(c, bx, by, ang, len, 0.1, sd); ol2(c, C.merleS);
-      c.save(); c.beginPath(); earPath2(c, bx, by, ang, len, 0.1, sd); c.clip();
+      c.beginPath(); earPath2(c, bx, by, ang, len, 0.085, sd); ol2(c, C.merleB);
+      c.save(); c.beginPath(); earPath2(c, bx, by, ang, len, 0.085, sd); c.clip();
       /* vnitřní růžovo-měděný okraj prosvítá na vnější hraně (u vyklopeného levého víc) */
       var ux = Math.sin(ang), uy = Math.cos(ang), nx = uy * -sd, ny = -ux * -sd;
       c.fillStyle = C.earIn; c.beginPath(); ell(c, bx + ux * len * 0.52 - nx * 0.075, by + uy * len * 0.52 - ny * 0.075, 0.016, len * 0.4, -ang); c.fill();
       c.fillStyle = C.merleD; c.beginPath(); ell(c, bx - nx * 0.06, by - ny * 0.06 + 0.01, 0.05, 0.05, -ang); torn2(c, bx + ux * len * 0.55 + nx * 0.02, by + uy * len * 0.55 + ny * 0.02, 0.03, 0.04, -ang, sd + 7); c.fill();
-      c.fillStyle = C.speck; c.beginPath(); for (var e2 = 0; e2 < 7; e2++) ell(c, bx + ux * len * (0.25 + hash(e2, sd + 20) * 0.55) + nx * (hash(e2, sd + 21) - 0.5) * 0.1, by + uy * len * (0.25 + hash(e2, sd + 20) * 0.55) + ny * (hash(e2, sd + 21) - 0.5) * 0.1, 0.008, 0.008, 0); c.fill();
+      c.fillStyle = C.merleD; c.beginPath(); for (var e3 = 0; e3 < 6; e3++) torn2(c, bx + ux * len * (0.2 + hash(e3, sd + 30) * 0.7) + nx * (hash(e3, sd + 31) - 0.5) * 0.09, by + uy * len * (0.2 + hash(e3, sd + 30) * 0.7) + ny * (hash(e3, sd + 31) - 0.5) * 0.09, 0.014, 0.011, 0, 40 + e3 + sd * 7); c.fill();
+      c.fillStyle = C.merleS; c.beginPath(); for (var e2 = 0; e2 < 7; e2++) ell(c, bx + ux * len * (0.25 + hash(e2, sd + 20) * 0.55) + nx * (hash(e2, sd + 21) - 0.5) * 0.1, by + uy * len * (0.25 + hash(e2, sd + 20) * 0.55) + ny * (hash(e2, sd + 21) - 0.5) * 0.1, 0.008, 0.008, 0); c.fill();
       c.restore();
     }
   }
@@ -664,62 +686,68 @@
     /* náznak tlamy a líce při pohledu do strany */
     if (turn) {
       /* pohled do strany: dlouhá úzká bílá tlama s pihami, měděná líc, játrový nos, tmavá skvrna kolem oka k uchu */
-      var mx = hx + turn * 0.16, my = hy - 0.06;
-      c.beginPath(); c.moveTo(hx + turn * 0.06, hy - 0.01); c.quadraticCurveTo(mx + turn * 0.06, my + 0.03, mx + turn * 0.1, my - 0.005); c.quadraticCurveTo(mx + turn * 0.11, my - 0.04, mx + turn * 0.06, my - 0.045); c.quadraticCurveTo(hx + turn * 0.08, my - 0.06, hx + turn * 0.04, hy - 0.09); c.closePath(); ol2(c, C.white);
+      var mx = hx + turn * 0.2, my = hy - 0.07;
+      c.beginPath(); c.moveTo(hx + turn * 0.06, hy - 0.01); c.quadraticCurveTo(mx + turn * 0.08, my + 0.04, mx + turn * 0.13, my - 0.005); c.quadraticCurveTo(mx + turn * 0.14, my - 0.05, mx + turn * 0.07, my - 0.055); c.quadraticCurveTo(hx + turn * 0.08, my - 0.06, hx + turn * 0.04, hy - 0.09); c.closePath(); ol2(c, C.white);
       c.fillStyle = C.speck; c.beginPath(); for (var t3 = 0; t3 < 5; t3++) ell(c, mx + turn * (t3 * 0.015 - 0.02), my - 0.01 - (t3 % 2) * 0.012, 0.005, 0.005, 0); c.fill();
-      c.beginPath(); ell(c, mx + turn * 0.1, my - 0.01, 0.022, 0.018, 0); c.fillStyle = C.nose; c.fill();
+      c.beginPath(); ell(c, mx + turn * 0.13, my - 0.008, 0.03, 0.024, 0); c.fillStyle = C.nose; c.fill();
       c.fillStyle = C.copper; c.beginPath(); ell(c, hx + turn * 0.08, hy - 0.05, 0.045, 0.04, 0); c.fill();
     }
-    c.beginPath(); c.moveTo(hx - 0.145, hy - 0.05); c.bezierCurveTo(hx - 0.13, hy + 0.05, hx - 0.08, hy + 0.12, hx, hy + 0.12); c.bezierCurveTo(hx + 0.08, hy + 0.12, hx + 0.13, hy + 0.05, hx + 0.145, hy - 0.05);
-    c.bezierCurveTo(hx + 0.15, hy - 0.1, hx + 0.07, hy - 0.13, hx, hy - 0.13); c.bezierCurveTo(hx - 0.07, hy - 0.13, hx - 0.15, hy - 0.1, hx - 0.145, hy - 0.05); c.closePath();
+    c.beginPath(); c.moveTo(hx - 0.075, hy - 0.13); c.bezierCurveTo(hx - 0.12, hy - 0.09, hx - 0.15, hy - 0.03, hx - 0.14, hy + 0.03); c.bezierCurveTo(hx - 0.13, hy + 0.1, hx - 0.07, hy + 0.125, hx, hy + 0.125);
+    c.bezierCurveTo(hx + 0.07, hy + 0.125, hx + 0.13, hy + 0.1, hx + 0.14, hy + 0.03); c.bezierCurveTo(hx + 0.15, hy - 0.03, hx + 0.12, hy - 0.09, hx + 0.075, hy - 0.13); c.closePath();
     ol2(c, C.merle);
     c.save(); c.clip();
-        c.fillStyle = C.merleD; c.beginPath(); torn2(c, hx + 0.07, hy + 0.0, 0.06, 0.07, 0.6, 3); torn2(c, hx - 0.08, hy + 0.07, 0.03, 0.025, -0.2, 4); c.fill();
-    c.fillStyle = C.merleL; c.beginPath(); torn2(c, hx - 0.06, hy - 0.02, 0.05, 0.04, 0, 6); c.fill();
-    if (turn) { c.fillStyle = C.merleD; c.beginPath(); torn2(c, hx + turn * 0.11, hy + 0.01, 0.045, 0.05, 0.4, 8); c.fill(); }
+    cloud2(c, hx + 0.08, hy + 0.0, 0.05, 0.06, 3, C); cloud2(c, hx - 0.09, hy + 0.06, 0.035, 0.03, 4, C);
+    c.fillStyle = C.merleL; c.beginPath(); flecks2(c, hx - 0.12, hx + 0.12, hy - 0.08, hy + 0.11, 10, 210, 0.014); c.fill();
+    c.fillStyle = C.merleD; c.beginPath(); flecks2(c, hx - 0.13, hx + 0.13, hy - 0.1, hy + 0.11, 22, 200, 0.011); c.fill();
+    /* týl: lehký stín, kde se lebka zužuje do krku */
+    c.globalAlpha = 0.18; c.fillStyle = C.line; c.beginPath(); ell(c, hx, hy - 0.13, 0.09, 0.04, 0); c.fill(); c.globalAlpha = 1;
+    if (turn) { cloud2(c, hx + turn * 0.11, hy + 0.01, 0.04, 0.045, 8, C); c.fillStyle = C.white; c.beginPath(); ell(c, hx + turn * 0.14, hy - 0.06, 0.025, 0.05, turn * 0.3); c.fill(); }
     /* bílá lysina sahá přes čelo až na temeno */
     c.fillStyle = C.white; c.beginPath(); c.moveTo(hx - 0.022, hy + 0.135); c.quadraticCurveTo(hx - 0.02, hy + 0.08, hx - 0.012, hy + 0.04); c.lineTo(hx + 0.012, hy + 0.04); c.quadraticCurveTo(hx + 0.022, hy + 0.08, hx + 0.026, hy + 0.135); c.closePath(); c.fill();
     c.restore();
   }
   function mane2(c, P, C) {
     /* bílý límec kolem celého krku (krátká srst): pás mezi týlem a lopatkami, po stranách krku čokoládová skvrna pod uchem */
-    var sy = P.shY, hx = P.hx * 0.7, hy = P.hy, w = P.shW + 0.015 + P.flat * 0.02, i, top = hy - 0.075;
+    var sy = P.shY, hx = P.hx * 0.7, hy = P.hy, w = P.shW - 0.012 + P.flat * 0.02, i, top = hy - 0.075;
     function shape() {
       c.moveTo(hx - w * 0.82, top + 0.01); c.quadraticCurveTo(hx, top - 0.04, hx + w * 0.82, top + 0.01);
-      c.quadraticCurveTo(hx + w + 0.01, (top + sy) / 2, hx + w, sy - 0.02);
-      for (i = 6; i >= 0; i--) { var u = i / 6, x = hx - w + 2 * w * u, d = 0.025 + 0.03 * Math.sin(u * 3.1416) + (i % 2) * 0.012; c.quadraticCurveTo(x + w / 6, sy - 0.02 - d * 0.6, x, sy - 0.02 - d); }
-      c.quadraticCurveTo(hx - w - 0.01, (top + sy) / 2, hx - w * 0.82, top + 0.01); c.closePath();
+      c.quadraticCurveTo(hx + w + 0.006, (top + sy) / 2, hx + w, sy - 0.02);
+      c.quadraticCurveTo(hx + w * 0.5, sy - 0.08, hx, sy - 0.075); c.quadraticCurveTo(hx - w * 0.5, sy - 0.08, hx - w, sy - 0.02);
+      c.quadraticCurveTo(hx - w - 0.006, (top + sy) / 2, hx - w * 0.82, top + 0.01); c.closePath();
     }
     c.beginPath(); shape(); c.fillStyle = C.white; c.fill();
-    lw2(c, 0.012); c.strokeStyle = C.creamS; c.beginPath(); c.moveTo(hx + w, sy - 0.02); c.quadraticCurveTo(hx + w + 0.01, (top + sy) / 2, hx + w * 0.82, top + 0.01); c.moveTo(hx - w * 0.82, top + 0.01); c.quadraticCurveTo(hx - w - 0.01, (top + sy) / 2, hx - w, sy - 0.02); c.stroke();
+    lw2(c, 0.01); c.strokeStyle = C.line; c.beginPath(); c.moveTo(hx + w, sy - 0.02); c.quadraticCurveTo(hx + w + 0.006, (top + sy) / 2, hx + w * 0.82, top + 0.01); c.moveTo(hx - w * 0.82, top + 0.01); c.quadraticCurveTo(hx - w - 0.006, (top + sy) / 2, hx - w, sy - 0.02); c.stroke();
     /* čokoládová skvrna na boku krku pod levým uchem (jako na fotkách) */
     c.fillStyle = C.merleD; c.beginPath(); torn2(c, hx - w * 0.78, (top + sy) / 2 + 0.01, 0.03, 0.045, 0.2, 51); c.fill();
-    c.strokeStyle = C.creamS; c.lineWidth = 0.008; c.beginPath();
-    for (i = 0; i < 6; i++) { var x2 = hx - w * 0.6 + i * w * 0.24; c.moveTo(x2, sy + 0.01); c.lineTo(x2 + (x2 < hx ? -0.006 : 0.006), sy - 0.035); }
-    c.stroke();
   }
   function tail2(c, P, C) {
-    /* z vršku zádi esovitě nahoru do strany; chlupatý chochol, bílá špička */
-    /* kořen = vršek zádi uprostřed mezi stehny; chochol stoupá nahoru-dozadu a esovitě se ohýbá do strany s = −1..1 */
-    var bx = 0, by = P.hipY + 0.17, s = P.tailS, sL = P.tailLag === undefined ? P.tailS : P.tailLag, up = P.tailUp, wv = Math.sin(P.tailA * 2) * 0.02, X = [], Y = [], Wd = [], N = 12;
+    /* chochol z vršku zádi: stoupá do strany (nikdy přes krk/hlavu), měkký roztřepený okraj, velká bílá špička (poslední třetina) */
+    var bx = 0, by = P.hipY + 0.14, s = P.tailS, sL = P.tailLag === undefined ? P.tailS : P.tailLag, up = P.tailUp, wv = Math.sin(P.tailA * 2) * 0.02, X = [], Y = [], Wd = [], N = 16, sg = s >= 0 ? 1 : -1;
+    var sT = s + (sL - s) * 0.7, aT = Math.abs(sT), xTop = aT * 0.44, hMax = (P.shY - 0.04 - by) + Math.max(0, xTop - 0.14) * 2.2;
     for (var i = 0; i <= N; i++) {
-      var u = i / N, sU = s + (sL - s) * u * u * 0.7, x = bx + sU * (0.34 * Math.pow(u, 1.3) - 0.04 * Math.sin(u * 6.2832) * (1 - u)) + wv * u, y = by + (0.2 + up) * (0.45 + 0.55 * Math.abs(sU)) * Math.sin(u * 1.5708) - 0.06 * Math.abs(sU) * u * u + (P.flat ? -0.18 * u : 0);
-      X.push(x); Y.push(y); Wd.push(0.014 + 0.044 * Math.pow(Math.sin(Math.min(1, u * 0.9 + 0.1) * 3.1416), 0.7));
+      var u = i / N, sU = s + (sL - s) * u * u * 0.7, aS = Math.abs(sU);
+      var x = bx + sU * (0.4 * Math.pow(u, 1.15) - 0.03 * Math.sin(u * 6.2832) * (1 - u)) + wv * u;
+      var h = Math.min((0.18 + up) * (0.3 + 0.7 * aS), hMax);
+      var y = by + h * Math.sin(u * 1.5708) - 0.08 * aS * u * u + (P.flat ? -0.18 * u : 0);
+      X.push(x); Y.push(y); Wd.push(0.016 + 0.05 * Math.pow(Math.sin(Math.min(1, u * 0.88 + 0.12) * 3.1416), 0.65));
     }
-    function path(from, g) {
-      var k, nx, ny, dx, dy, d;
-      for (k = from; k <= N; k++) { var a = Math.max(1, k); dx = X[a] - X[a - 1]; dy = Y[a] - Y[a - 1]; d = Math.sqrt(dx * dx + dy * dy) || 1e-5; nx = -dy / d; ny = dx / d; if (k === from) c.moveTo(X[k] + nx * (Wd[k] + g), Y[k] + ny * (Wd[k] + g)); else c.lineTo(X[k] + nx * (Wd[k] + g), Y[k] + ny * (Wd[k] + g)); }
-      dx = X[N] - X[N - 1]; dy = Y[N] - Y[N - 1]; d = Math.sqrt(dx * dx + dy * dy) || 1e-5; c.lineTo(X[N] + dx / d * 0.03, Y[N] + dy / d * 0.03);
-      for (k = N; k >= from; k--) { var a2 = Math.max(1, k); dx = X[a2] - X[a2 - 1]; dy = Y[a2] - Y[a2 - 1]; d = Math.sqrt(dx * dx + dy * dy) || 1e-5; nx = -dy / d; ny = dx / d; c.lineTo(X[k] - nx * (Wd[k] + g), Y[k] - ny * (Wd[k] + g)); }
+    function path(from, g, tuft) {
+      var k, nx, ny, dx, dy, d, w;
+      for (k = from; k <= N; k++) { var a = Math.max(1, k); dx = X[a] - X[a - 1]; dy = Y[a] - Y[a - 1]; d = Math.sqrt(dx * dx + dy * dy) || 1e-5; nx = -dy / d; ny = dx / d; w = Wd[k] + g; if (k === from) c.moveTo(X[k] + nx * w, Y[k] + ny * w); else c.lineTo(X[k] + nx * w, Y[k] + ny * w); }
+      dx = X[N] - X[N - 1]; dy = Y[N] - Y[N - 1]; d = Math.sqrt(dx * dx + dy * dy) || 1e-5; c.lineTo(X[N] + dx / d * 0.035, Y[N] + dy / d * 0.035);
+      for (k = N; k >= from; k--) {
+        var a2 = Math.max(1, k); dx = X[a2] - X[a2 - 1]; dy = Y[a2] - Y[a2 - 1]; d = Math.sqrt(dx * dx + dy * dy) || 1e-5; nx = -dy / d; ny = dx / d;
+        w = (Wd[k] + g) * (tuft && k > 2 && k < N ? (k % 2 ? 1.18 : 0.94) : 1);   /* spodní okraj: chomáčky */
+        c.lineTo(X[k] - nx * w, Y[k] - ny * w);
+      }
       c.closePath();
     }
-    c.beginPath(); path(0, 0); ol2(c, C.merle);
-    c.beginPath(); for (var q0 = 3; q0 < N - 1; q0++) { var dx1 = X[q0 + 1] - X[q0 - 1], dy1 = Y[q0 + 1] - Y[q0 - 1], d1 = Math.sqrt(dx1 * dx1 + dy1 * dy1) || 1e-5, sg1 = s >= 0 ? -1 : 1, gx = X[q0] + (-dy1 / d1) * Wd[q0] * sg1 * 0.9, gy = Y[q0] + (dx1 / d1) * Wd[q0] * sg1 * 0.9; c.moveTo(gx + Wd[q0] * 0.32, gy); c.ellipse(gx, gy, Wd[q0] * 0.32, Wd[q0] * 0.26, 0, 0, 6.2832); }
-    c.fillStyle = C.merleL; c.globalAlpha = 0.6; c.fill(); c.globalAlpha = 1;
-    c.save(); c.beginPath(); path(0, 0); c.clip();
-    c.fillStyle = C.merleD; c.beginPath(); torn2(c, X[3], Y[3], 0.04, 0.03, 0.4, 11); c.fill();
-    c.fillStyle = C.merleL; c.beginPath(); for (var q = 2; q < N - 2; q++) ell(c, X[q] + 0.01, Y[q] - Wd[q] * 0.45, Wd[q] * 0.5, Wd[q] * 0.22, Math.atan2(Y[q + 1] - Y[q], X[q + 1] - X[q])); c.fill();
-    c.fillStyle = C.white; c.beginPath(); path(N - 4, 0.012); c.fill();
+    c.beginPath(); path(0, 0, true); ol2(c, C.merle);
+    c.save(); c.beginPath(); path(0, 0, true); c.clip();
+    c.fillStyle = C.merleD; c.beginPath(); torn2(c, X[3], Y[3], 0.045, 0.032, 0.4, 11); torn2(c, X[7], Y[7], 0.03, 0.025, 0, 12); for (var q2 = 1; q2 < N - 5; q2++) torn2(c, X[q2] + (hash(q2, 15) - 0.5) * 0.05, Y[q2] + (hash(q2, 16) - 0.5) * 0.05, 0.012, 0.01, 0, 17 + q2); c.fill();
+    c.fillStyle = C.speck; c.beginPath(); for (var q = 2; q < N - 5; q++) ell(c, X[q] + (hash(q, 13) - 0.5) * 0.04, Y[q] + (hash(q, 14) - 0.5) * 0.04, 0.007, 0.007, 0); c.fill();
+    c.fillStyle = C.white; c.beginPath(); path(N - 5, 0.02, true); c.fill();
+    c.strokeStyle = C.creamS; c.lineWidth = 0.006; c.beginPath(); for (q = N - 4; q < N; q++) { c.moveTo(X[q], Y[q]); c.lineTo(X[q + 1] + 0.01, Y[q + 1] - 0.01); } c.stroke();
     c.restore();
   }
   /* celé: mode/ph/u v RS, turn −1/0/1, outfit */
@@ -737,11 +765,14 @@
     c.save(); c.beginPath(); torsoPath2(c, P); c.clip();
     c.fillStyle = C.merleL; c.beginPath(); c.moveTo(-0.06, P.hipY + 0.12); c.quadraticCurveTo(-0.1, (P.hipY + P.shY) / 2, -0.05, P.shY + 0.06); c.lineTo(0.05, P.shY + 0.06); c.quadraticCurveTo(0.1, (P.hipY + P.shY) / 2, 0.06, P.hipY + 0.12); c.closePath(); c.fill();
     var my2 = (P.hipY + P.shY) / 2;
-    c.fillStyle = C.merleD; c.beginPath(); torn2(c, -0.15, my2 + 0.04, 0.09, 0.06, 0.5, 21); torn2(c, 0.16, P.shY - 0.05, 0.07, 0.05, -0.3, 22);
+    cloud2(c, -0.12, my2 + 0.06, 0.1, 0.09, 21, C); cloud2(c, 0.13, P.shY - 0.06, 0.08, 0.07, 22, C); cloud2(c, 0.04, my2 - 0.06, 0.06, 0.05, 23, C);
+    c.fillStyle = C.merleD; c.beginPath(); flecks2(c, -0.2, 0.2, P.hipY + 0.1, P.shY + 0.04, 34, 120, 0.016);
     torn2(c, -0.05, P.shY - 0.02, 0.03, 0.022, 0.2, 24); torn2(c, 0.2, my2 - 0.05, 0.025, 0.035, 0.1, 25); torn2(c, -0.22, P.hipY + 0.13, 0.02, 0.03, 0, 26); torn2(c, 0.04, my2 + 0.07, 0.018, 0.014, 0, 27); c.fill();
-    c.fillStyle = C.speck; c.beginPath(); for (var pk = 0; pk < 9; pk++) ell(c, (hash(pk, 91) - 0.5) * 0.44, P.hipY + 0.12 + hash(pk, 92) * (P.shY - P.hipY - 0.1), 0.008 + 0.006 * hash(pk, 93), 0.007, 0); c.fill();
+    c.fillStyle = C.speck; c.beginPath(); for (var pk = 0; pk < 22; pk++) ell(c, (hash(pk, 91) - 0.5) * 0.36, P.hipY + 0.12 + hash(pk, 92) * (P.shY - P.hipY - 0.1), 0.005 + 0.005 * hash(pk, 93), 0.005, 0); c.fill();
     c.fillStyle = C.merleB; c.beginPath(); torn2(c, 0.1, (P.hipY + P.shY) / 2 - 0.02, 0.05, 0.035, 0.2, 23); c.fill();
-    c.globalAlpha = 0.18; c.fillStyle = C.line; c.beginPath(); ell(c, -0.3, P.hipY + 0.1, 0.08, 0.2, 0.2); ell(c, 0.3, P.hipY + 0.1, 0.08, 0.2, -0.2); c.fill(); c.globalAlpha = 1;
+    c.fillStyle = C.merleB; c.beginPath(); flecks2(c, -0.2, 0.2, P.hipY + 0.1, P.shY + 0.04, 22, 240, 0.016); c.fill();
+    c.fillStyle = C.merleL; c.beginPath(); flecks2(c, -0.2, 0.2, P.hipY + 0.1, P.shY + 0.04, 14, 320, 0.012); c.fill();
+    c.globalAlpha = 0.18; c.fillStyle = C.line; c.beginPath(); ell(c, -0.23, P.hipY + 0.12, 0.06, 0.18, 0.2); ell(c, 0.23, P.hipY + 0.12, 0.06, 0.18, -0.2); c.fill(); c.globalAlpha = 1;
     c.restore();
     /* hlava, uši, hříva */
     c.save(); c.translate(P.hx, P.hy); c.scale(0.8, 0.8); c.translate(-P.hx, -P.hy);
@@ -756,15 +787,17 @@
     for (i = 0; i < 2; i++) if (!P.legs[i].pads || P.flat) hindLeg2(c, P.legs[i], i ? 1 : -1, P, C);
     c.beginPath(); haunchPath2(c, P); ol2(c, C.merle);
     c.save(); c.beginPath(); haunchPath2(c, P); c.clip();
-    c.fillStyle = C.merleD; c.beginPath(); torn2(c, -0.17, P.hipY + 0.06, 0.09, 0.07, 0.3, 31); torn2(c, 0.2, P.hipY - 0.06, 0.06, 0.08, -0.4, 32);
-    torn2(c, 0.05, P.hipY + 0.16, 0.03, 0.022, 0.4, 34); torn2(c, -0.26, P.hipY - 0.08, 0.025, 0.035, 0, 35); torn2(c, 0.28, P.hipY + 0.1, 0.02, 0.028, 0, 36); torn2(c, -0.06, P.hipY - 0.02, 0.022, 0.018, 0, 37); c.fill();
-    c.fillStyle = C.speck; c.beginPath(); for (var pk2 = 0; pk2 < 10; pk2++) ell(c, (hash(pk2, 95) - 0.5) * 0.5, P.hipY - 0.12 + hash(pk2, 96) * 0.3, 0.008 + 0.006 * hash(pk2, 97), 0.007, 0); c.fill();
-    c.fillStyle = C.merleB; c.beginPath(); torn2(c, 0.12, P.hipY + 0.12, 0.05, 0.04, 0, 33); c.fill();
+    cloud2(c, -0.1, P.hipY + 0.05, 0.06, 0.055, 31, C); cloud2(c, 0.12, P.hipY - 0.03, 0.045, 0.055, 32, C);
+    c.fillStyle = C.merleD; c.beginPath(); flecks2(c, -0.22, 0.22, P.hipY - 0.12, P.hipY + 0.14, 40, 160, 0.013);
+    c.fill();
+    c.fillStyle = C.speck; c.beginPath(); for (var pk2 = 0; pk2 < 24; pk2++) ell(c, (hash(pk2, 95) - 0.5) * 0.28, P.hipY - 0.1 + hash(pk2, 96) * 0.22, 0.004 + 0.004 * hash(pk2, 97), 0.004, 0); c.fill();
+    c.fillStyle = C.merleB; c.beginPath(); torn2(c, 0.09, P.hipY + 0.09, 0.035, 0.028, 0, 33); flecks2(c, -0.22, 0.22, P.hipY - 0.12, P.hipY + 0.14, 20, 280, 0.015); c.fill();
+    c.fillStyle = C.merleL; c.beginPath(); flecks2(c, -0.22, 0.22, P.hipY - 0.12, P.hipY + 0.14, 14, 300, 0.012); c.fill();
     /* měď na vnitřní zadní straně stehen (dolní část zádi u rýhy), jinak merle */
-    c.fillStyle = C.copper; c.beginPath(); c.moveTo(-0.012, P.hipY - 0.04); c.quadraticCurveTo(-0.075, P.hipY - 0.09, -0.07, P.hipY - 0.22); c.lineTo(0.07, P.hipY - 0.22); c.quadraticCurveTo(0.075, P.hipY - 0.09, 0.012, P.hipY - 0.04); c.closePath(); c.fill();
+    c.fillStyle = C.copper; c.beginPath(); c.moveTo(-0.01, P.hipY - 0.03); c.quadraticCurveTo(-0.055, P.hipY - 0.07, -0.055, P.hipY - 0.17); c.lineTo(0.055, P.hipY - 0.17); c.quadraticCurveTo(0.055, P.hipY - 0.07, 0.01, P.hipY - 0.03); c.closePath(); c.fill();
     c.restore();
     /* rýha mezi stehny */
-    lw2(c, 0.01); c.beginPath(); c.moveTo(0, P.hipY + 0.06); c.quadraticCurveTo(-0.008, P.hipY - 0.04, 0, P.hipY - 0.14); c.stroke();
+    lw2(c, 0.009); c.beginPath(); c.moveTo(0, P.hipY + 0.04); c.quadraticCurveTo(-0.006, P.hipY - 0.03, 0, P.hipY - 0.11); c.stroke();
     if (outfit && outfit.body === 'raincoat') coatRear2(c, P, C);
     if (outfit && outfit.body === 'cape') capeRear2(c, P, C, 1);
     for (i = 0; i < 2; i++) if (P.legs[i].pads && !P.flat) hindLeg2(c, P.legs[i], i ? 1 : -1, P, C);
@@ -809,24 +842,24 @@
   function bandRear2(c, P, C, kind) {
     var B = BAND[kind]; if (!B) return;
     var sy = P.shY + 0.05, hx = P.hx * 0.6;
-    c.beginPath(); c.moveTo(hx - 0.23, sy + 0.02); c.quadraticCurveTo(hx, sy - 0.05, hx + 0.23, sy + 0.02); c.lineTo(hx + 0.22, sy + 0.07); c.quadraticCurveTo(hx, sy + 0.0, hx - 0.22, sy + 0.07); c.closePath(); ol2(c, B[0]);
+    c.beginPath(); c.moveTo(hx - 0.175, sy + 0.02); c.quadraticCurveTo(hx, sy - 0.05, hx + 0.175, sy + 0.02); c.lineTo(hx + 0.165, sy + 0.07); c.quadraticCurveTo(hx, sy + 0.0, hx - 0.165, sy + 0.07); c.closePath(); ol2(c, B[0]);
     c.beginPath(); c.moveTo(hx - 0.02, sy); c.lineTo(hx - 0.1, sy - 0.12); c.lineTo(hx - 0.04, sy - 0.13); c.closePath(); c.moveTo(hx + 0.02, sy); c.lineTo(hx + 0.09, sy - 0.13); c.lineTo(hx + 0.03, sy - 0.12); c.closePath(); ol2(c, B[0]);
     c.beginPath(); ell(c, hx, sy + 0.0, 0.032, 0.026, 0); ol2(c, B[1]);
-    c.fillStyle = '#FFFFFF'; c.beginPath(); for (var i = 0; i < 6; i++) ell(c, hx - 0.18 + i * 0.07, sy + 0.035 - Math.abs(i - 2.5) * 0.008, 0.008, 0.008, 0); c.fill();
+    c.fillStyle = '#FFFFFF'; c.beginPath(); for (var i = 0; i < 6; i++) ell(c, hx - 0.14 + i * 0.056, sy + 0.035 - Math.abs(i - 2.5) * 0.008, 0.008, 0.008, 0); c.fill();
   }
   function coatRear2(c, P, C) {
     /* pláštěnka: kryje hřbet i horní polovinu zádi, lem v oblouku nad stehny, reflexní pruh, šev uprostřed; kapuce shrnutá na krku */
     var hy = P.hipY, sy = P.shY, wx = P.wx || 0;
     c.beginPath(); c.moveTo(-0.22 + wx, sy + 0.02);
     c.quadraticCurveTo(0 + wx, sy + 0.1, 0.22 + wx, sy + 0.02);
-    c.bezierCurveTo(0.28, (hy + sy) / 2, 0.34, hy + 0.12, 0.33, hy + 0.02);
-    c.quadraticCurveTo(0.27, hy - 0.05, 0.17, hy - 0.02); c.quadraticCurveTo(0.08, hy + 0.03, 0, hy + 0.0);
-    c.quadraticCurveTo(-0.08, hy + 0.03, -0.17, hy - 0.02); c.quadraticCurveTo(-0.27, hy - 0.05, -0.33, hy + 0.02);
-    c.bezierCurveTo(-0.34, hy + 0.12, -0.28, (hy + sy) / 2, -0.22 + wx, sy + 0.02); c.closePath(); ol2(c, OC.coat);
+    c.bezierCurveTo(0.25, (hy + sy) / 2, 0.26, hy + 0.12, 0.25, hy + 0.04);
+    c.quadraticCurveTo(0.2, hy - 0.02, 0.13, hy + 0.0); c.quadraticCurveTo(0.06, hy + 0.04, 0, hy + 0.02);
+    c.quadraticCurveTo(-0.06, hy + 0.04, -0.13, hy + 0.0); c.quadraticCurveTo(-0.2, hy - 0.02, -0.25, hy + 0.04);
+    c.bezierCurveTo(-0.26, hy + 0.12, -0.25, (hy + sy) / 2, -0.22 + wx, sy + 0.02); c.closePath(); ol2(c, OC.coat);
     c.save(); c.clip();
-    c.fillStyle = OC.coatD; c.globalAlpha = 0.35; c.beginPath(); ell(c, -0.3, hy + 0.08, 0.08, 0.2, 0.2); ell(c, 0.3, hy + 0.08, 0.08, 0.2, -0.2); c.fill(); c.globalAlpha = 1;
+    c.fillStyle = OC.coatD; c.globalAlpha = 0.35; c.beginPath(); ell(c, -0.23, hy + 0.1, 0.06, 0.18, 0.2); ell(c, 0.23, hy + 0.1, 0.06, 0.18, -0.2); c.fill(); c.globalAlpha = 1;
     c.fillStyle = OC.coatL; c.beginPath(); ell(c, -0.08 + wx, (hy + sy) / 2 + 0.06, 0.05, 0.11, 0.15); c.fill();
-    lw2(c, 0.026); c.strokeStyle = '#E8ECEF'; c.beginPath(); c.moveTo(-0.34, hy + 0.08); c.quadraticCurveTo(0, hy + 0.12, 0.34, hy + 0.08); c.stroke();
+    lw2(c, 0.026); c.strokeStyle = '#E8ECEF'; c.beginPath(); c.moveTo(-0.26, hy + 0.09); c.quadraticCurveTo(0, hy + 0.13, 0.26, hy + 0.09); c.stroke();
     c.restore();
     lw2(c, 0.008); c.strokeStyle = OC.coatD; c.beginPath(); c.moveTo(wx, sy + 0.08); c.quadraticCurveTo(wx * 0.5, (hy + sy) / 2, 0, hy + 0.02); c.stroke();
     /* shrnutá kapuce za krkem (přes spodek hřívy) */
@@ -839,10 +872,10 @@
     var hy = P.hipY, sy = P.shY, fl = Math.sin(RS.ph * 6.2832 * 2) * 0.025;
     if (part !== 2) {
     c.beginPath(); c.moveTo(-0.16, sy + 0.04); c.quadraticCurveTo(0, sy + 0.08, 0.16, sy + 0.04);
-    c.bezierCurveTo(0.26, sy - 0.1, 0.33 + fl, hy + 0.1, 0.34 + fl, hy - 0.02);
-    c.quadraticCurveTo(0.17, hy + 0.03 - fl, 0, hy - 0.01); c.quadraticCurveTo(-0.17, hy + 0.03 + fl, -0.34 - fl, hy - 0.02);
-    c.bezierCurveTo(-0.33 - fl, hy + 0.1, -0.26, sy - 0.1, -0.16, sy + 0.04); c.closePath(); ol2(c, OC.cape);
-    lw2(c, 0.012); c.strokeStyle = OC.capeD; c.beginPath(); c.moveTo(-0.08, sy + 0.02); c.lineTo(-0.16 - fl, hy + 0.02); c.moveTo(0.08, sy + 0.02); c.lineTo(0.16 + fl, hy + 0.02); c.stroke();
+    c.bezierCurveTo(0.24, sy - 0.1, 0.27 + fl, hy + 0.1, 0.27 + fl, hy - 0.01);
+    c.quadraticCurveTo(0.13, hy + 0.04 - fl, 0, hy); c.quadraticCurveTo(-0.13, hy + 0.04 + fl, -0.27 - fl, hy - 0.01);
+    c.bezierCurveTo(-0.27 - fl, hy + 0.1, -0.24, sy - 0.1, -0.16, sy + 0.04); c.closePath(); ol2(c, OC.cape);
+    lw2(c, 0.012); c.strokeStyle = OC.capeD; c.beginPath(); c.moveTo(-0.08, sy + 0.02); c.lineTo(-0.13 - fl, hy + 0.03); c.moveTo(0.08, sy + 0.02); c.lineTo(0.13 + fl, hy + 0.03); c.stroke();
     }
     if (part === 1) return;
     var ex = 0, ey = (hy + sy) / 2 + 0.05;
@@ -886,13 +919,14 @@
     c.fillStyle = '#FFFFFF'; c.beginPath(); for (var i = 0; i < 9; i++) { var u = hash(i, 61), v = hash(i, 62); var y = ny - 0.02 - v * 0.14, half = 0.09 * (1 - v * 1.05); ell(c, nx + (u - 0.5) * 2 * Math.max(0.005, half), y, 0.008, 0.008, 0); } c.fill();
   }
   function frontHead(c, P, MC, o) {
+    TH = 0; ct0 = 1;   /* čelní pohled (nová tvář face2 nenastavuje natočení koule) */
     var L = MC.line;
     if (o.face === 'glasses') {
-      var z1 = pj(0.42, 0.15, 0.97), ax = PR.x, ay = PR.y; pj(-0.42, 0.15, 0.97); var bx = PR.x, by = PR.y;
-      c.lineWidth = 0.07; c.strokeStyle = OC.glass; c.beginPath(); c.moveTo(ax - 0.16, ay + 0.06); c.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 + 0.14, bx + 0.16, by + 0.06); c.stroke();
-      c.fillStyle = OC.glass; c.beginPath(); ell(c, ax, ay, 0.27, 0.23, 0); ell(c, bx, by, 0.27, 0.23, 0); c.fill();
+      var ax = 0.4, ay = 0.15, bx = -0.4, by = 0.15;   /* oči tváře face2 */
+      c.lineWidth = 0.07; c.strokeStyle = OC.glass; c.beginPath(); c.moveTo(ax - 0.14, ay + 0.06); c.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 + 0.12, bx + 0.14, by + 0.06); c.stroke();
+      c.fillStyle = OC.glass; c.beginPath(); ell(c, ax, ay, 0.23, 0.2, 0); ell(c, bx, by, 0.23, 0.2, 0); c.fill();
       c.fillStyle = OC.glassL; c.globalAlpha = 0.8; c.beginPath(); ell(c, ax - 0.07, ay + 0.07, 0.07, 0.04, -0.5); ell(c, bx - 0.07, by + 0.07, 0.07, 0.04, -0.5); c.fill(); c.globalAlpha = 1;
-      c.lineWidth = 0.05; c.strokeStyle = OC.glass; c.beginPath(); c.moveTo(ax + 0.22, ay + 0.05); c.lineTo(ax + 0.55, ay + 0.2); c.moveTo(bx - 0.22, by + 0.05); c.lineTo(bx - 0.55, by + 0.2); c.stroke();
+      c.lineWidth = 0.05; c.strokeStyle = OC.glass; c.beginPath(); c.moveTo(ax + 0.2, ay + 0.05); c.lineTo(ax + 0.54, ay + 0.2); c.moveTo(bx - 0.2, by + 0.05); c.lineTo(bx - 0.54, by + 0.2); c.stroke();
     }
     if (o.head === 'bow') {
       pj(-0.55, 0.9, 1.0); var X = PR.x - 0.05, Y = PR.y + 0.28;
@@ -903,7 +937,7 @@
       c.beginPath(); ell(c, 0, 0.03, 0.13, 0.16, 0); c.stroke(); c.fillStyle = OC.bowD; c.fill();
       c.restore();
     } else if (o.head === 'santa') {
-      c.save(); c.translate(0.05, 0.78); c.rotate(-0.18);
+      c.save(); c.translate(0.05, 0.84); c.rotate(-0.18);
       c.lineWidth = 0.08; c.strokeStyle = L;
       c.beginPath(); c.moveTo(-0.62, 0.05); c.quadraticCurveTo(-0.3, 1.0, 0.25, 1.15); c.quadraticCurveTo(0.9, 1.1, 1.05, 0.55); c.quadraticCurveTo(0.6, 0.85, 0.62, 0.05); c.closePath(); c.stroke(); c.fillStyle = OC.santa; c.fill();
       c.beginPath(); c.moveTo(0.2, 0.95); c.quadraticCurveTo(0.6, 1.0, 0.9, 0.62); c.lineWidth = 0.06; c.strokeStyle = OC.santaD; c.stroke();
@@ -1302,10 +1336,266 @@
     c.beginPath(); ell(c, cx - 0.05 * st, cy - drop - 0.02, 0.3 + 0.1 * ct, 0.13, 0); c.fillStyle = MC.white; c.fill();
   }
 
+  /* ======================================================================
+     7b) MISSI ZEPŘEDU — sdílená tvář (r8) podle fotek 06/08 a portrétu zepředu (2D, jednotky ≈ lebka, y nahoru, střed 0,0)
+         obrys obkreslený z fotky 08: jeden souvislý klín — plošší temeno mezi ušima, nejširší v lícních kostech těsně pod očima,
+         pak skoro rovné boky k široké, tupé tlamě (konec tlamy ≈ 45 % šířky lící), žádný pas mezi lebkou a tlamou.
+         Uši: tlusté chlupaté kořeny vyrůstající z rohů hlavy (zakryté chomáči), vypouklé vnější hrany, měkké kulaté špičky,
+         uvnitř hnědo-měděná srst a růžová jen uprostřed, tmavý pihovatý okraj; její levé (vpravo na obrázku) se ve třetině měkce překlápí.
+         Oči větší s tmavým okrajem a světlým prstencem („vyjukaný pohled"), modré vlevo na obrázku, jantarové vpravo.
+         Kresba skvrn: čokoládová maska kolem modrého oka k uchu a po vnější líci, měděné obočí a líce, béžové temeno s tečkami,
+         tmavá skvrna na začátku lysiny, bílá pihovatá tlama (pihy hustší po stranách), menší srdčitý játrový nos, rty šedorůžové.
+     ====================================================================== */
+  var FC = { merle: '#AE988B', merleL: '#C9B9AD', merleM: '#9C8476', choc: '#5E3B2D', chocD: '#46291F', chocM: '#7A5242', chocE: '#86604F', copper: '#AE6B3B', copperL: '#C68650', copperE: '#BE7C48', white: '#FAF5EE', whiteS: '#E3D6C8',
+    earIn: '#E0A99A', earTan: '#A9724A', earTanL: '#C79368', earFur: '#ECD6C2', earBack: '#6A4637', earBackL: '#8C6556', blue: '#BCDDEE', blueD: '#4F86AD', amber: '#C98A2E', amberL: '#E0AE55', amberD: '#73461C', ring: '#F4EFE7', pupil: '#1E1411',
+    nose: '#64392E', noseL: '#8E5E4F', lip: '#B99593', mouth: '#5C2730', tongue: '#E9798C', tongueD: '#C45569', speck: '#8A5541', line: '#3B2A25' };
+  function fol(c, f, w) { c.lineWidth = w || 0.05; c.strokeStyle = FC.line; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke(); if (f) { c.fillStyle = f; c.fill(); } }
+  /* obrys hlavy (obkreslený z fotky 08, mřížka 0,1 jednotky) */
+  var SKR = [[0, 0.92], [0.26, 0.93], [0.48, 0.9], [0.62, 0.8], [0.8, 0.68], [0.91, 0.42], [0.95, 0.14], [0.97, -0.02], [0.96, -0.1], [0.91, -0.22],
+    [0.76, -0.44], [0.58, -0.66], [0.46, -0.84], [0.37, -0.97], [0.22, -1.05], [0, -1.05]];
+  function face2Skull(c) {
+    var R = SKR;
+    c.moveTo(R[0][0], R[0][1]);
+    c.bezierCurveTo(R[1][0], R[1][1], R[2][0], R[2][1], R[3][0], R[3][1]);
+    c.bezierCurveTo(R[4][0], R[4][1], R[5][0], R[5][1], R[6][0], R[6][1]);
+    c.bezierCurveTo(R[7][0], R[7][1], R[8][0], R[8][1], R[9][0], R[9][1]);
+    c.lineTo(R[10][0], R[10][1]); c.lineTo(R[11][0], R[11][1]);
+    c.quadraticCurveTo(R[12][0] + 0.02, R[12][1], R[13][0], R[13][1]);
+    c.quadraticCurveTo(R[14][0] + 0.06, R[14][1] - 0.02, R[15][0], R[15][1]);
+    c.quadraticCurveTo(-R[14][0] - 0.06, R[14][1] - 0.02, -R[13][0], R[13][1]);
+    c.quadraticCurveTo(-R[12][0] - 0.02, R[12][1], -R[11][0], R[11][1]);
+    c.lineTo(-R[10][0], R[10][1]); c.lineTo(-R[9][0], R[9][1]);
+    c.bezierCurveTo(-R[8][0], R[8][1], -R[7][0], R[7][1], -R[6][0], R[6][1]);
+    c.bezierCurveTo(-R[5][0], R[5][1], -R[4][0], R[4][1], -R[3][0], R[3][1]);
+    c.bezierCurveTo(-R[2][0], R[2][1], -R[1][0], R[1][1], R[0][0], R[0][1]); c.closePath();
+  }
+  /* geometrie ucha (sdílená s chomáči u kořene) */
+  var EG = { Ax: 0, Ay: 0, Bx: 0, By: 0, Tx: 0, Ty: 0, ux: 0, uy: 0, nx: 0, ny: 0 };
+  function earGeom(sd, raise, out) {
+    var Ax = sd * 0.4, Ay = 0.92, Bx = sd * 0.92, By = 0.38, Mx = (Ax + Bx) / 2, My = (Ay + By) / 2;
+    var ang = sd * (0.42 + out - 0.05 * raise), L = 1.18 + 0.07 * raise;
+    var ux = Math.sin(ang), uy = Math.cos(ang);
+    EG.Ax = Ax; EG.Ay = Ay; EG.Bx = Bx; EG.By = By; EG.Tx = Mx + ux * L; EG.Ty = My + uy * L; EG.ux = ux; EG.uy = uy; EG.L = L; EG.ang = ang;
+    EG.nx = sd * uy; EG.ny = -sd * ux;      /* kolmice ven (od vnitřní hrany k vnější) */
+  }
+  /* bod na hraně ucha: side -1 vnitřní, +1 vnější; t 0 kořen .. 1 špička; vypouklost bul */
+  function earPt(side, t, bul) {
+    var E = EG, sx = side < 0 ? E.Ax : E.Bx, sy = side < 0 ? E.Ay : E.By, b = (bul || 0) * Math.sin(Math.min(1, t) * 2.7) * side;
+    return [sx + (E.Tx - sx) * t + E.nx * b, sy + (E.Ty - sy) * t + E.ny * b];
+  }
+  function face2Ear(c, sd, raise, fold, out) {
+    earGeom(sd, raise, out);
+    var E = EG, q = fold > 0.04 ? 0.64 : 1, i, t;
+    function edge(side, t0, t1, n) { for (var k = 0; k <= n; k++) { var p = earPt(side, t0 + (t1 - t0) * k / n, side < 0 ? 0.08 : 0.15); c.lineTo(p[0], p[1]); } }
+    function lower() {
+      c.moveTo(E.Ax, E.Ay); edge(-1, 0, q < 1 ? q : 0.9, 10);
+      if (q < 1) { var a = earPt(-1, q, 0.08), b = earPt(1, q, 0.15); c.quadraticCurveTo((a[0] + b[0]) / 2 + E.ux * 0.04, (a[1] + b[1]) / 2 + E.uy * 0.04, b[0], b[1]); }
+      else { var p1 = earPt(-1, 0.9, 0.08), p2 = earPt(1, 0.9, 0.15); c.bezierCurveTo(p1[0] + E.ux * 0.1, p1[1] + E.uy * 0.1, p2[0] + E.ux * 0.1, p2[1] + E.uy * 0.1, p2[0], p2[1]); }
+      for (var k = 10; k >= 0; k--) { var p = earPt(1, (q < 1 ? q : 0.9) * k / 10, 0.15); c.lineTo(p[0], p[1]); }
+      c.quadraticCurveTo(sd * 0.6, 0.6, E.Ax, E.Ay); c.closePath();
+    }
+    /* hřbet a okraj: tmavě hnědý */
+    c.beginPath(); lower(); fol(c, FC.earBack, 0.05);
+    c.save(); c.beginPath(); lower(); c.clip();
+    /* vnitřek: hnědo-měděná srst, odsazená od okrajů (vnější okraj širší tmavý) */
+    var qq = q < 1 ? q : 0.92, P1 = [], P2 = [];
+    for (t = 0; t <= 1.0001; t += 0.1) { var a1 = earPt(-1, t * qq, 0.08), b1 = earPt(1, t * qq, 0.15); P1.push([a1[0] + (b1[0] - a1[0]) * 0.08, a1[1] + (b1[1] - a1[1]) * 0.08]); P2.push([a1[0] + (b1[0] - a1[0]) * (0.8 - 0.12 * t), a1[1] + (b1[1] - a1[1]) * (0.8 - 0.12 * t)]); }
+    c.beginPath(); c.moveTo(P1[0][0], P1[0][1] - 0.12); for (t = 0; t < P1.length; t++) c.lineTo(P1[t][0], P1[t][1]);
+    for (t = P2.length - 1; t >= 0; t--) c.lineTo(P2[t][0], P2[t][1]); c.lineTo(P2[0][0], P2[0][1] - 0.12); c.closePath();
+    c.fillStyle = FC.earTan; c.fill();
+    /* růžová jen uprostřed */
+    var cx0 = (E.Ax + E.Bx) / 2, cy0 = (E.Ay + E.By) / 2;
+    c.fillStyle = FC.earIn; c.beginPath(); ell(c, cx0 + E.ux * E.L * 0.42 - E.nx * 0.02, cy0 + E.uy * E.L * 0.42 - E.ny * 0.02, 0.09, E.L * 0.24 * qq, -E.ang); c.fill();
+    c.fillStyle = FC.earTanL; c.globalAlpha = 0.5; c.beginPath(); ell(c, cx0 + E.ux * 0.2 - E.nx * 0.04, cy0 + E.uy * 0.2 - E.ny * 0.04, 0.12, 0.2, -E.ang); c.fill(); c.globalAlpha = 1;
+    /* srst z vnitřní hrany přes růžovou (světlé chomáčky) */
+    c.strokeStyle = FC.earFur; c.lineWidth = 0.016; c.globalAlpha = 0.5; c.beginPath();
+    for (i = 0; i < 3; i++) { var p = earPt(-1, (0.08 + i * 0.1 + hash(i, 160 + sd) * 0.04) * qq, 0.08), fl = 0.1 + 0.09 * hash(i, 162 + sd), x0 = p[0] + E.nx * 0.04, y0 = p[1] + E.ny * 0.04; c.moveTo(x0, y0); c.quadraticCurveTo(x0 + E.nx * fl * 0.6, y0 + E.ny * fl * 0.6 + 0.02, x0 + E.nx * fl + E.ux * fl * 0.5, y0 + E.ny * fl + E.uy * fl * 0.5); }
+    c.stroke(); c.globalAlpha = 1;
+    c.strokeStyle = FC.earTan; c.lineWidth = 0.016; c.beginPath();
+    for (i = 0; i < 0; i++) { p = earPt(1, (0.2 + i * 0.12) * qq, 0.15); x0 = p[0] - E.nx * 0.1; y0 = p[1] - E.ny * 0.1; c.moveTo(x0, y0); c.lineTo(x0 - E.nx * 0.08 + E.ux * 0.05, y0 - E.ny * 0.08 + E.uy * 0.05); }
+    c.stroke();
+    /* pihy na tmavém okraji */
+    c.fillStyle = FC.earBackL; c.beginPath(); for (i = 0; i < 12; i++) { var pq = earPt(1, (0.1 + hash(i, 90 + sd) * 0.85) * qq, 0.15); ell(c, pq[0] - E.nx * 0.04, pq[1] - E.ny * 0.04, 0.018, 0.016, 0); } c.fill();
+    c.restore();
+    if (q < 1) {
+      /* měkce překlopená horní třetina: zakulacený lalok, vidíme pihovatý hřbet ucha */
+      var b2 = earPt(-1, q, 0.08), d2 = earPt(1, q, 0.15), fmx = (b2[0] + d2[0]) / 2, fmy = (b2[1] + d2[1]) / 2;
+      var rot = -sd * (1.5 + fold * 0.9), rl = E.L * (1 - q) * 0.95, vx = E.ux * Math.cos(rot) - E.uy * Math.sin(rot), vy = E.ux * Math.sin(rot) + E.uy * Math.cos(rot);
+      var T2x = fmx + vx * rl, T2y = fmy + vy * rl, wx = -vy * sd, wy = vx * sd;
+      var Wx = d2[0] - b2[0], Wy = d2[1] - b2[1], dvw = Wx * vx + Wy * vy, px2 = Wx - dvw * vx, py2 = Wy - dvw * vy, pl = Math.sqrt(px2 * px2 + py2 * py2) || 1, Wl = Math.sqrt(Wx * Wx + Wy * Wy);
+      px2 /= pl; py2 /= pl; var hw2 = Wl * 0.62;
+      c.beginPath(); c.moveTo(b2[0], b2[1]);
+      var Mx2 = fmx + vx * rl * 1.15, My2 = fmy + vy * rl * 1.15;
+      c.quadraticCurveTo(b2[0] + vx * rl * 1.15, b2[1] + vy * rl * 1.15, Mx2, My2);
+      c.quadraticCurveTo(d2[0] + vx * rl * 1.15, d2[1] + vy * rl * 1.15, d2[0], d2[1]);
+      T2x = Mx2; T2y = My2;
+      c.quadraticCurveTo(fmx + E.ux * 0.06, fmy + E.uy * 0.06, b2[0], b2[1]); c.closePath(); fol(c, FC.earBack, 0.045);
+      c.fillStyle = FC.earBackL; c.beginPath(); for (i = 0; i < 7; i++) { var w = 0.15 + hash(i, 95) * 0.7, w2 = (hash(i, 96) - 0.5) * 0.12; ell(c, fmx + (T2x - fmx) * w + wx * w2, fmy + (T2y - fmy) * w + wy * w2, 0.02, 0.017, 0); } c.fill();
+      c.strokeStyle = FC.chocD; c.lineWidth = 0.02; c.beginPath(); c.moveTo(fmx + E.ux * 0.03 - (d2[0] - b2[0]) * 0.3, fmy + E.uy * 0.03 - (d2[1] - b2[1]) * 0.3); c.quadraticCurveTo(fmx + E.ux * 0.07, fmy + E.uy * 0.07, fmx + E.ux * 0.03 + (d2[0] - b2[0]) * 0.3, fmy + E.uy * 0.03 + (d2[1] - b2[1]) * 0.3); c.stroke();
+    }
+  }
+  /* chomáč srsti vyčnívající z obrysu: p bod obrysu, (nx,ny) ven, (tx,ty) podél, h výška, col barva srsti */
+  function tuft(c, px, py, nx, ny, tx, ty, h, w, col) {
+    var kx = px + nx * h + tx * w * 0.5, ky = py + ny * h + ty * w * 0.5;
+    c.beginPath(); c.moveTo(px - tx * w * 1.1 - nx * 0.045, py - ty * w * 1.1 - ny * 0.045); c.lineTo(px - tx * w, py - ty * w);
+    c.quadraticCurveTo(px - tx * w * 0.2 + nx * h * 0.5, py - ty * w * 0.2 + ny * h * 0.5, kx, ky);
+    c.quadraticCurveTo(px + tx * w * 0.5 + nx * h * 0.3, py + ty * w * 0.5 + ny * h * 0.3, px + tx * w, py + ty * w);
+    c.lineTo(px + tx * w * 1.1 - nx * 0.045, py + ty * w * 1.1 - ny * 0.045); c.closePath(); c.fillStyle = col; c.fill();
+    c.beginPath(); c.moveTo(px - tx * w, py - ty * w); c.quadraticCurveTo(px - tx * w * 0.2 + nx * h * 0.5, py - ty * w * 0.2 + ny * h * 0.5, kx, ky);
+    c.quadraticCurveTo(px + tx * w * 0.5 + nx * h * 0.3, py + ty * w * 0.5 + ny * h * 0.3, px + tx * w, py + ty * w);
+    c.lineWidth = 0.05; c.strokeStyle = FC.line; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke();
+  }
+  /* chomáče na kořenech uší a na lících (srst, ne plast) */
+  function faceTufts(c) {
+    var T = [ /* x, y, úhel normály, výška, šířka, barva vlevo, vpravo */
+      [0.56, 0.86, 0.55, 0.14, 0.08, FC.choc, FC.merle], [0.74, 0.72, 0.75, 0.13, 0.08, FC.choc, FC.chocM], [0.86, 0.54, 0.9, 0.1, 0.07, FC.choc, FC.chocM],
+      [0.95, -0.1, 1.95, 0.09, 0.07, FC.choc, FC.copper], [0.82, -0.34, 2.2, 0.08, 0.06, FC.copper, FC.copper]];
+    for (var i = 0; i < T.length; i++) for (var sd = -1; sd <= 1; sd += 2) {
+      var a = T[i][2], nx = sd * Math.sin(a), ny = Math.cos(a), tx = -ny * sd, ty = nx * sd;
+      tuft(c, sd * T[i][0], T[i][1], nx, ny, tx * -1, ty * -1, T[i][3], T[i][4], sd < 0 ? T[i][5] : T[i][6]);
+    }
+  }
+  /* nepravidelná skvrna z bodů (roztřepený okraj) */
+  function blot2(c, pts, seed, j) {
+    var n = pts.length, i, k;
+    for (i = 0; i < n; i++) {
+      var a = pts[i], b = pts[(i + 1) % n];
+      if (!i) c.moveTo(a[0], a[1]);
+      for (k = 1; k <= 3; k++) { var t = k / 4, dx = b[0] - a[0], dy = b[1] - a[1], r = (hash(i * 4 + k, seed) - 0.5) * (j || 0.06); c.lineTo(a[0] + dx * t - dy * r * 2, a[1] + dy * t + dx * r * 2); }
+      c.lineTo(b[0], b[1]);
+    }
+    c.closePath();
+  }
+  /* měkká skvrna: tenký světlejší okraj + tmavé jádro + světlejší vnitřní tón (ne „vystřižený papír") */
+  function softBlot(c, pts, seed, j, col, edge, inner) {
+    c.beginPath(); blot2(c, pts, seed, j); c.fillStyle = col; c.fill();
+    c.lineWidth = 0.035; c.strokeStyle = edge; c.lineJoin = 'round'; c.stroke();
+    if (inner) {
+      var cx = 0, cy = 0, n = pts.length, i, P = [];
+      for (i = 0; i < n; i++) { cx += pts[i][0] / n; cy += pts[i][1] / n; }
+      for (i = 0; i < n; i++) P.push([cx + (pts[i][0] - cx) * 0.5 + (hash(i, seed + 3) - 0.5) * 0.04, cy + (pts[i][1] - cy) * 0.45]);
+      c.globalAlpha = 0.35; c.beginPath(); blot2(c, P, seed + 7, j); c.fillStyle = inner; c.fill(); c.globalAlpha = 1;
+    }
+  }
+  var SMALL = false;
+  function face2(c, P, MC) {
+    var tongue = P.tongue || 0, pp = P.puppy || 0, eye = P.eye === undefined ? 1 : P.eye, i, x, y, u, v;
+    var happy = (P.mouth || 0) > 0.2;
+    var TM0 = c.getTransform ? c.getTransform() : null, UPX = TM0 ? Math.sqrt(TM0.a * TM0.a + TM0.b * TM0.b) : 100; SMALL = UPX < 45;
+    var twL = P.earF || 0, twR = P.earN || 0;
+    /* uši (za hlavou): obě se mírně kloní ven; její levé (vpravo na obrázku) se ve třetině překlápí; psí oči = uši níž a do stran */
+    face2Ear(c, -1, twR * 0.8 - pp * 0.6, 0, -0.02 + pp * 0.28);
+    face2Ear(c, 1, twL * 0.8 - pp * 0.6, Math.max(0, 0.6 - twL * 0.6) + pp * 0.15, 0.06 + pp * 0.24);
+    /* lebka */
+    c.beginPath(); face2Skull(c); fol(c, FC.merle, 0.06);
+    c.save(); c.beginPath(); face2Skull(c); c.clip();
+    /* světlejší a tmavší merle tečky po celé béžové hlavě */
+    c.fillStyle = FC.merleL; c.beginPath(); for (i = 0; i < 16; i++) torn2(c, (hash(i, 50) - 0.5) * 1.7, -0.1 + hash(i, 51) * 0.95, 0.03 + 0.04 * hash(i, 52), 0.025, hash(i, 53) * 3, 54 + i); c.fill();
+    c.fillStyle = FC.merleM; c.beginPath(); for (i = 0; i < 20; i++) torn2(c, (hash(i, 150) - 0.5) * 1.7, -0.1 + hash(i, 151) * 0.95, 0.025 + 0.03 * hash(i, 152), 0.02, hash(i, 153) * 3, 154 + i); c.fill();
+    c.fillStyle = FC.chocM; c.beginPath(); for (i = 0; i < 30; i++) { x = (hash(i, 55) - 0.5) * 1.8; y = -0.2 + hash(i, 56) * 1.05; torn2(c, x, y, 0.018 + 0.026 * hash(i, 57), 0.014 + 0.014 * hash(i, 58), hash(i, 59) * 3, 60 + i); } c.fill();
+    c.fillStyle = FC.choc; c.beginPath(); for (i = 0; i < 44; i++) { x = (hash(i, 61) - 0.5) * 1.8; y = -0.1 + hash(i, 62) * 0.95; ell(c, x, y, 0.012 + 0.014 * hash(i, 63), 0.01 + 0.011 * hash(i, 64), hash(i, 65) * 3); } c.fill();
+    if (!SMALL) { c.globalAlpha = 0.7; c.fillStyle = FC.chocM; c.beginPath(); for (i = 0; i < 60; i++) ell(c, (hash(i, 180) - 0.5) * 1.9, -0.25 + hash(i, 181) * 1.15, 0.009 + 0.01 * hash(i, 182), 0.008 + 0.007 * hash(i, 183), hash(i, 184) * 3); c.fill();
+    c.fillStyle = FC.merleL; c.beginPath(); for (i = 0; i < 40; i++) ell(c, (hash(i, 185) - 0.5) * 1.9, -0.25 + hash(i, 186) * 1.15, 0.008 + 0.008 * hash(i, 187), 0.007, hash(i, 188) * 3); c.fill(); c.globalAlpha = 1; }
+    /* tmavší merle na spánku a vnější líci u jantarového oka */
+    c.globalAlpha = 0.5; c.fillStyle = FC.merleM; c.beginPath(); blot2(c, [[0.56, 0.66], [0.78, 0.62], [0.94, 0.3], [0.94, -0.06], [0.8, -0.04], [0.6, 0.12], [0.54, 0.36]], 105, 0.08); c.fill(); c.globalAlpha = 1;
+    if (!SMALL) { c.fillStyle = FC.chocM; c.beginPath(); for (i = 0; i < 46; i++) { var tq = hash(i, 190), tr = hash(i, 191); torn2(c, 0.56 + tq * 0.38, -0.06 + tr * 0.7 - tq * 0.1, 0.014 + 0.02 * hash(i, 192), 0.012 + 0.014 * hash(i, 193), hash(i, 194) * 3, 195 + i); } c.fill();
+      c.fillStyle = FC.choc; c.beginPath(); for (i = 0; i < 18; i++) ell(c, 0.6 + hash(i, 240) * 0.32, 0.0 + hash(i, 241) * 0.6, 0.01 + 0.008 * hash(i, 242), 0.009, hash(i, 243) * 3); c.fill(); }
+    else { c.fillStyle = FC.chocM; c.beginPath(); blot2(c, [[0.6, 0.6], [0.86, 0.5], [0.92, 0.1], [0.72, 0.0], [0.6, 0.3]], 106, 0.1); c.fill(); }
+    c.fillStyle = FC.merleL; c.beginPath(); for (i = 0; i < 8; i++) torn2(c, 0.62 + hash(i, 106) * 0.28, 0.0 + hash(i, 107) * 0.55, 0.025, 0.02, 0, 108 + i); c.fill();
+    /* menší čokoládové skvrny: temeno a u jantarového oka (tmavé čárky pod okem) */
+    softBlot(c, [[0.3, 0.9], [0.5, 0.9], [0.55, 0.76], [0.4, 0.74]], 70, 0.08, FC.choc, FC.chocE, FC.chocM);
+    softBlot(c, [[0.7, 0.52], [0.86, 0.5], [0.92, 0.28], [0.8, 0.24]], 71, 0.08, FC.choc, FC.chocE, null);
+    c.fillStyle = FC.choc; c.beginPath();
+    for (i = 0; i < 4; i++) blot2(c, [[0.24 + i * 0.07, 0.03 - hash(i, 79) * 0.04], [0.28 + i * 0.07, 0.04], [0.24 + i * 0.07, -0.12 - hash(i, 78) * 0.1], [0.22 + i * 0.07, -0.1]], 100 + i, 0.03);
+    c.fill();
+    /* čokoládová maska kolem jejího pravého (modrého) oka: od kořene ucha přes oko dolů po vnější líci */
+    var mx = -0.4, my = 0.15;
+    softBlot(c, [[-0.17, 0.92], [-0.48, 0.96], [-0.82, 0.72], [-0.98, 0.36], [-0.98, -0.02], [-0.9, -0.3], [-0.78, -0.28], [-0.64, -0.08], [-0.5, 0.0], [-0.28, 0.0], [-0.2, 0.12], [-0.22, 0.3], [-0.17, 0.52]], 73, 0.11, FC.choc, FC.chocE, FC.chocM);
+    c.fillStyle = FC.chocD; c.beginPath(); blot2(c, [[mx - 0.2, my + 0.2], [mx + 0.13, my + 0.17], [mx + 0.16, my - 0.1], [mx - 0.05, my - 0.17], [mx - 0.24, my - 0.04]], 74, 0.08); blot2(c, [[-0.32, 0.9], [-0.62, 0.9], [-0.72, 0.66], [-0.48, 0.64]], 75, 0.08); c.fill();
+    c.fillStyle = FC.merle; c.beginPath(); torn2(c, -0.66, 0.5, 0.06, 0.04, 0.4, 76); torn2(c, -0.86, 0.12, 0.04, 0.06, 0, 77); torn2(c, -0.52, 0.76, 0.045, 0.03, 0, 78); torn2(c, -0.76, 0.32, 0.03, 0.03, 0, 79); c.fill();
+    c.fillStyle = FC.merleL; c.beginPath(); for (i = 0; i < 12; i++) ell(c, -0.52 - hash(i, 66) * 0.42, 0.02 + hash(i, 67) * 0.78, 0.011 + 0.006 * hash(i, 68), 0.01, 0); c.fill();
+    c.fillStyle = FC.choc; c.beginPath(); for (i = 0; i < 14; i++) torn2(c, -0.12 - hash(i, 110) * 0.5, 0.45 + hash(i, 111) * 0.42, 0.018 + 0.018 * hash(i, 112), 0.016, 0, 113 + i); c.fill();
+    /* měděné skvrny nad očima (obočí): od lysiny šikmo nad oko */
+    softBlot(c, [[-0.11, 0.48], [-0.22, 0.55], [-0.4, 0.46], [-0.47, 0.32], [-0.3, 0.29], [-0.12, 0.32]], 80, 0.04, FC.copper, FC.copperE, FC.copperL);
+    softBlot(c, [[0.11, 0.5], [0.24, 0.57], [0.44, 0.47], [0.5, 0.32], [0.32, 0.29], [0.12, 0.32]], 81, 0.04, FC.copper, FC.copperE, FC.copperL);
+    /* měděné líce: od oka dolů a ven až k obrysu, vedle bílé tlamy */
+    softBlot(c, [[-0.16, 0.0], [-0.5, 0.0], [-0.66, -0.1], [-0.88, -0.24], [-0.8, -0.5], [-0.58, -0.78], [-0.4, -0.9], [-0.32, -0.6], [-0.24, -0.36]], 82, 0.05, FC.copper, FC.copperE, FC.copperL);
+    softBlot(c, [[0.18, 0.0], [0.52, 0.02], [0.76, -0.06], [0.92, -0.18], [0.82, -0.48], [0.6, -0.78], [0.42, -0.9], [0.34, -0.6], [0.26, -0.36]], 83, 0.05, FC.copper, FC.copperE, FC.copperL);
+    /* druhý, tmavší pruhovaný tón mědi na lících (srst směřuje dolů a ven) */
+    c.strokeStyle = '#8F5530'; c.lineCap = 'round'; c.globalAlpha = 0.7;
+    for (i = 0; i < (SMALL ? 0 : 22); i++) {
+      var sg = i % 2 ? 1 : -1, t0 = hash(i, 170), xs = sg * (0.3 + t0 * 0.5), ys = -0.08 - hash(i, 171) * 0.66;
+      if (Math.abs(xs) < 0.3 + (-ys) * 0.12) continue;
+      c.lineWidth = 0.022 + 0.022 * hash(i, 172); c.beginPath(); c.moveTo(xs, ys); c.quadraticCurveTo(xs + sg * 0.03, ys - 0.06, xs + sg * 0.02 - sg * 0.04 * (ys < -0.4 ? 1 : 0), ys - 0.13 - 0.06 * hash(i, 173)); c.stroke();
+    }
+    c.globalAlpha = 1;
+    c.fillStyle = FC.choc; c.beginPath(); for (i = 0; i < 12; i++) { var s3 = hash(i, 86) < 0.5 ? -1 : 1; ell(c, s3 * (0.42 + hash(i, 87) * 0.36), -0.1 - hash(i, 88) * 0.55, 0.013, 0.011, 0); } c.fill();
+    /* lysina: tmavá skvrna nahoře, úzký pruh mezi očima, pak bílá tupá tlama */
+    c.fillStyle = FC.white; c.beginPath();
+    c.moveTo(-0.11, 0.95); c.quadraticCurveTo(-0.1, 0.58, -0.07, 0.36); c.quadraticCurveTo(-0.06, 0.14, -0.1, 0.0);
+    c.bezierCurveTo(-0.2, -0.16, -0.3, -0.3, -0.33, -0.5); c.quadraticCurveTo(-0.37, -0.74, -0.46, -0.86); c.lineTo(-0.52, -1.2); c.lineTo(0.52, -1.2); c.lineTo(0.48, -0.86);
+    c.quadraticCurveTo(0.39, -0.74, 0.35, -0.5); c.bezierCurveTo(0.32, -0.3, 0.22, -0.16, 0.12, 0.0); c.quadraticCurveTo(0.08, 0.14, 0.09, 0.36); c.quadraticCurveTo(0.12, 0.58, 0.12, 0.95); c.closePath(); c.fill();
+    c.strokeStyle = FC.whiteS; c.lineWidth = 0.02; c.stroke();
+    softBlot(c, [[-0.16, 0.95], [0.16, 0.95], [0.14, 0.8], [0.02, 0.74], [-0.12, 0.8]], 89, 0.1, FC.chocD, FC.chocE, null);
+    c.fillStyle = FC.choc; c.beginPath(); torn2(c, 0.05, 0.62, 0.03, 0.025, 0, 90); torn2(c, -0.02, 0.48, 0.022, 0.02, 0, 91); c.fill();
+    /* pihy na bílé tlamě: husté po stranách tlamy, řidší k hřbetu nosu */
+    c.fillStyle = FC.speck; c.beginPath();
+    for (i = 0; i < (SMALL ? 70 : 190); i++) {
+      u = hash(i, 92); v = Math.sqrt(hash(i, 93)); y = 0.3 - v * 1.38; var hw = y > 0 ? 0.08 : Math.min(0.46, 0.1 + (-y) * 0.52); x = (u - 0.5) * 2 * hw;
+      var side = Math.abs(x) / hw; if (hash(i, 97) > 0.25 + 0.75 * side) continue;
+      if (Math.abs(x) < 0.23 && y < -0.42 && y > -0.8) continue;
+      if (y < -0.86 && Math.abs(x) < 0.26) continue;
+      var rr = 0.007 + 0.013 * hash(i, 94) * hash(i, 95) * (0.6 + side * 0.6); ell(c, x, y, rr * 1.2, rr, hash(i, 96) * 3);
+    }
+    c.fill();
+    c.fillStyle = FC.whiteS; c.globalAlpha = 0.7; c.beginPath(); ell(c, 0, -1.0, 0.24, 0.07, 0); c.fill(); c.globalAlpha = 1;
+    c.restore();
+    /* chomáče srsti: kořeny uší a lícní kosti (aby nebyla „plastová") */
+    /* oči: kulaté, doširoka otevřené, tmavý okraj a jasný světlý prstenec; modré (vlevo na obrázku), jantarové */
+    /* malé velikosti (start, šatník): oči o něco větší a sytější, aby modrá vs. jantarová zůstala čitelná */
+    var TM = c.getTransform ? c.getTransform() : null, upx = TM ? Math.sqrt(TM.a * TM.a + TM.b * TM.b) : 100, sm = Math.max(0, Math.min(1, (70 - upx) / 40));
+    for (var sd = -1; sd <= 1; sd += 2) {
+      var ex = sd * 0.4, ey = 0.15, r = 0.12 * (1 + 0.08 * pp) * (1 + 0.28 * sm), blue = sd < 0, op = eye * (P.happy > 0.5 ? 0.15 : 1);
+      if (op < 0.2) { c.beginPath(); c.moveTo(ex - r, ey); c.quadraticCurveTo(ex, ey - (P.happy > 0.5 ? -0.07 : 0.05), ex + r, ey); fol(c, null, 0.045); continue; }
+      c.save(); c.translate(ex, ey); c.scale(1, op);
+      c.beginPath(); ell(c, 0, 0, r + 0.034, r + 0.034, 0); c.fillStyle = FC.pupil; c.fill();
+      c.beginPath(); ell(c, 0, 0, r, r, 0); c.fillStyle = FC.ring; c.fill();
+      var ir = r * (0.66 + 0.06 * sm);
+      c.beginPath(); ell(c, 0.006 * sd, -0.004, ir, ir, 0); c.fillStyle = blue ? (sm > 0.3 ? '#9FCDEB' : FC.blue) : (sm > 0.3 ? '#D9891C' : FC.amber); c.fill(); c.lineWidth = 0.018; c.strokeStyle = blue ? FC.blueD : FC.amberD; c.stroke();
+      if (!blue) { c.fillStyle = FC.amberL; c.beginPath(); ell(c, 0.006 * sd, -0.035, ir * 0.62, ir * 0.36, 0); c.fill(); }
+      c.beginPath(); ell(c, 0.006 * sd, -0.004, r * (0.28 + 0.18 * pp), r * (0.28 + 0.18 * pp), 0); c.fillStyle = FC.pupil; c.fill();
+      c.fillStyle = '#FFFFFF'; c.beginPath(); ell(c, -r * 0.22, r * 0.22, r * (0.12 + 0.07 * pp), r * (0.12 + 0.07 * pp), 0); if (pp > 0.3) ell(c, r * 0.26, -r * 0.22, r * 0.07, r * 0.07, 0); c.fill();
+      c.restore();
+      /* obočí jen jako výraz: psí oči = vnitřní konce nahoru */
+      if (pp > 0.05) { c.globalAlpha = Math.min(1, pp * 1.5); c.beginPath(); c.moveTo(ex - sd * 0.13, ey + 0.22 + 0.08 * pp); c.quadraticCurveTo(ex, ey + 0.22 + 0.02 * pp, ex + sd * 0.13, ey + 0.19 - 0.03 * pp); fol(c, null, 0.03); c.globalAlpha = 1; }
+    }
+    /* nos: menší, srdčitý, s nosními dírkami */
+    c.beginPath(); c.moveTo(0, -0.47); c.bezierCurveTo(-0.06, -0.43, -0.2, -0.43, -0.2, -0.53); c.bezierCurveTo(-0.2, -0.64, -0.08, -0.72, 0, -0.75);
+    c.bezierCurveTo(0.08, -0.72, 0.2, -0.64, 0.2, -0.53); c.bezierCurveTo(0.2, -0.43, 0.06, -0.43, 0, -0.47); c.closePath(); fol(c, FC.nose, 0.038);
+    c.fillStyle = FC.noseL; c.beginPath(); ell(c, -0.1, -0.49, 0.05, 0.022, 0.15); ell(c, 0.08, -0.49, 0.035, 0.018, -0.15); c.fill();
+    c.fillStyle = FC.pupil; c.beginPath(); c.moveTo(-0.03, -0.6); c.quadraticCurveTo(-0.1, -0.56, -0.13, -0.6); c.quadraticCurveTo(-0.1, -0.64, -0.03, -0.62); c.closePath();
+    c.moveTo(0.03, -0.6); c.quadraticCurveTo(0.1, -0.56, 0.13, -0.6); c.quadraticCurveTo(0.1, -0.64, 0.03, -0.62); c.closePath(); c.fill();
+    /* tlama */
+    if (happy) {
+      var o2 = Math.min(1, (P.mouth - 0.2) * 2.5);
+      c.beginPath(); c.moveTo(0, -0.75); c.lineTo(0, -0.8); fol(c, null, 0.03);
+      c.beginPath(); c.moveTo(-0.42, -0.76); c.quadraticCurveTo(-0.3, -0.98 - 0.12 * o2, 0, -1.01 - 0.14 * o2); c.quadraticCurveTo(0.3, -0.98 - 0.12 * o2, 0.42, -0.76); c.quadraticCurveTo(0.16, -0.86, 0, -0.8); c.quadraticCurveTo(-0.16, -0.86, -0.42, -0.76); c.closePath(); fol(c, FC.mouth, 0.04);
+      if (tongue > 0.1) {
+        var tl = 0.16 + tongue * 0.4;
+        c.beginPath(); c.moveTo(-0.15, -0.86); c.bezierCurveTo(-0.21, -0.98 - tl * 0.6, -0.17, -1.0 - tl, 0, -1.0 - tl); c.bezierCurveTo(0.17, -1.0 - tl, 0.21, -0.98 - tl * 0.6, 0.15, -0.86); c.closePath(); fol(c, FC.tongue, 0.035);
+        c.beginPath(); c.moveTo(0, -0.9); c.lineTo(0, -0.92 - tl * 0.7); c.lineWidth = 0.022; c.strokeStyle = FC.tongueD; c.stroke();
+      }
+    } else {
+      /* zavřená: šedorůžový spodní ret, koutky mírně dolů, filtrum */
+      c.fillStyle = FC.lip; c.globalAlpha = 0.75; c.beginPath(); c.moveTo(-0.18, -0.9); c.quadraticCurveTo(-0.1, -0.88, 0, -0.878); c.quadraticCurveTo(0.1, -0.88, 0.18, -0.9); c.quadraticCurveTo(0.1, -0.955, 0, -0.96); c.quadraticCurveTo(-0.1, -0.955, -0.18, -0.9); c.closePath(); c.fill(); c.globalAlpha = 1;
+      c.beginPath(); c.moveTo(0, -0.75); c.lineTo(0, -0.875); c.moveTo(-0.25, -0.91); c.quadraticCurveTo(-0.13, -0.87, 0, -0.875); c.quadraticCurveTo(0.13, -0.87, 0.25, -0.91); fol(c, null, 0.032);
+    }
+  }
+
   /* ---------- Missi sedí čelem k nám (portrét: úvod, výsledek, šatník, konec s babičkou) — 2D kresba ----------
      y nahoru, 0 = zem. Bílá náprsenka a hříva, přední nohy s pihovatými ponožkami stojí vpředu, stehna po stranách,
      ocas stočený u tlapky; hlava = schválená headDraw ze hry Missi běží. */
-  var FHS = 0.215, FHY = 0.76;
+  var FHS = 0.2, FHY = 0.92;
   function drawFrontSit(c, P, C, MC, outfit, t) {
     /* podle fotek 06/08: štíhlá, vzpřímená, velká bílá hruď, přední nohy rovně u sebe, stehno vidět z jedné strany s mědí */
     var C2 = MC2, wag = Math.sin(t * 9) * 0.05, i, sd;
@@ -1316,41 +1606,61 @@
     var X = [], Y = [], Wd = [], N = 10;
     for (i = 0; i <= N; i++) { var u = i / N; X.push(0.2 - 0.16 * u + (u > 0.65 ? wag * (u - 0.65) * 3 : 0)); Y.push(0.16 - 0.13 * Math.sin(u * 2.0) + 0.0 * u); Wd.push(0.015 + 0.035 * Math.sin(Math.min(1, u * 0.9 + 0.1) * 3.1416)); }
     function tp(from, g) { for (var k = from; k <= N; k++) { c.moveTo(X[k] + Wd[k] + g, Y[k]); c.ellipse(X[k], Y[k], Wd[k] + g, Wd[k] * 0.85 + g, 0, 0, 6.2832); } }
-    /* pravé stehno (jen kousek za tělem) a levé stehno výrazně */
-    c.beginPath(); ell(c, 0.15, 0.12, 0.075, 0.11, 0); ol2(c, C2.merle);
-    c.beginPath(); ell(c, -0.17, 0.15, 0.115, 0.14, 0.1); ol2(c, C2.merle);
-    c.save(); c.clip(); c.fillStyle = C2.copper; c.beginPath(); ell(c, -0.12, 0.07, 0.07, 0.06, 0); c.fill();
-    c.fillStyle = C2.merleD; c.beginPath(); torn2(c, -0.2, 0.22, 0.05, 0.045, 0.3, 40); torn2(c, -0.25, 0.1, 0.025, 0.02, 0, 41); c.fill(); c.restore();
-    /* trup */
-    c.beginPath(); c.moveTo(-0.13, 0.05); c.bezierCurveTo(-0.17, 0.25, -0.16, 0.46, -0.12, 0.6); c.quadraticCurveTo(0, 0.66, 0.12, 0.6); c.bezierCurveTo(0.16, 0.46, 0.17, 0.25, 0.13, 0.05); c.closePath(); ol2(c, C2.merle);
+    /* stehna: levé (vlevo na obrázku) velké kulaté s měděnou skvrnou a čokoládou, pravé jen kousek za tělem */
+    c.beginPath(); ell(c, 0.16, 0.12, 0.08, 0.11, 0); ol2(c, C2.merle);
+    c.save(); c.clip(); c.fillStyle = C2.merleD; c.beginPath(); torn2(c, 0.19, 0.16, 0.05, 0.05, 0, 39); c.fill(); c.restore();
+    c.beginPath(); ell(c, -0.2, 0.14, 0.12, 0.14, 0.15); ol2(c, C2.merle);
     c.save(); c.clip();
-    c.fillStyle = C2.merleD; c.beginPath(); torn2(c, -0.14, 0.44, 0.05, 0.08, 0.2, 44); torn2(c, 0.14, 0.32, 0.04, 0.06, 0, 46); torn2(c, 0.13, 0.5, 0.025, 0.03, 0, 47); c.fill();
-    c.fillStyle = C2.speck; c.beginPath(); for (i = 0; i < 10; i++) ell(c, (hash(i, 81) - 0.5) * 0.28, 0.1 + hash(i, 82) * 0.45, 0.006, 0.006, 0); c.fill();
-    /* velká bílá hruď až k tlapkám */
-    c.fillStyle = C2.white; c.beginPath(); c.moveTo(-0.12, 0.64); c.bezierCurveTo(-0.135, 0.45, -0.08, 0.25, -0.06, 0.03); c.lineTo(0.06, 0.03); c.bezierCurveTo(0.08, 0.25, 0.135, 0.45, 0.12, 0.64); c.closePath(); c.fill();
-    lw2(c, 0.008); c.strokeStyle = C2.creamS; c.beginPath(); for (i = 0; i < 5; i++) { var yy = 0.34 + i * 0.06; c.moveTo(-0.03 + (i % 2) * 0.05, yy + 0.025); c.quadraticCurveTo(-0.02 + (i % 2) * 0.05, yy, -0.025 + (i % 2) * 0.05, yy - 0.025); } c.stroke();
+    cloud2(c, -0.23, 0.22, 0.07, 0.06, 40, C2);
+    c.fillStyle = C2.copper; c.beginPath(); blot2(c, [[-0.22, 0.2], [-0.13, 0.14], [-0.14, 0.02], [-0.26, 0.0], [-0.31, 0.08]], 41, 0.05); c.fill();
+    c.fillStyle = C2.merleD; c.beginPath(); for (i = 0; i < 9; i++) ell(c, -0.27 + hash(i, 42) * 0.16, 0.03 + hash(i, 43) * 0.24, 0.006 + 0.006 * hash(i, 44), 0.005, 0); c.fill();
+    lw2(c, 0.008); c.strokeStyle = 'rgba(59,42,37,0.4)'; c.beginPath(); c.moveTo(-0.08, 0.26); c.quadraticCurveTo(-0.2, 0.25, -0.26, 0.12); c.stroke();
+    c.restore();
+    /* trup: štíhlý, vzpřímený, hluboká hruď */
+    c.beginPath(); c.moveTo(-0.13, 0.04); c.bezierCurveTo(-0.17, 0.2, -0.22, 0.36, -0.205, 0.47); c.bezierCurveTo(-0.19, 0.56, -0.13, 0.6, -0.12, 0.7); c.quadraticCurveTo(-0.11, 0.8, -0.115, 0.88); c.lineTo(0.115, 0.88); c.quadraticCurveTo(0.11, 0.8, 0.12, 0.7); c.bezierCurveTo(0.13, 0.6, 0.19, 0.56, 0.205, 0.47); c.bezierCurveTo(0.22, 0.36, 0.17, 0.2, 0.13, 0.04); c.closePath(); ol2(c, C2.merle);
+    c.save(); c.clip();
+    /* boky: měkký přechod hnědá (vnější okraj, hřbet) → taupe (ke hrudi), pár měkkých skvrn a jemné tečky */
+    var gL = c.createLinearGradient(-0.22, 0, -0.08, 0); gL.addColorStop(0, '#6E4838'); gL.addColorStop(0.5, '#8C6858'); gL.addColorStop(1, 'rgba(185,164,152,0)');
+    c.fillStyle = gL; c.fillRect(-0.3, 0, 0.24, 0.8);
+    var gR = c.createLinearGradient(0.22, 0, 0.1, 0); gR.addColorStop(0, '#7A5646'); gR.addColorStop(0.6, 'rgba(185,164,152,0)'); gR.addColorStop(1, 'rgba(185,164,152,0)');
+    c.fillStyle = gR; c.fillRect(0.06, 0, 0.24, 0.8);
+    cloud2(c, -0.17, 0.52, 0.045, 0.07, 44, C2); cloud2(c, 0.18, 0.48, 0.035, 0.05, 45, C2); cloud2(c, 0.17, 0.24, 0.03, 0.04, 46, C2); cloud2(c, -0.17, 0.3, 0.03, 0.04, 43, C2);
+    c.fillStyle = C2.merleL; c.beginPath(); torn2(c, -0.18, 0.44, 0.02, 0.03, 0, 47); torn2(c, -0.16, 0.58, 0.015, 0.02, 0, 48); c.fill();
+    c.fillStyle = C2.merleD; c.beginPath(); for (i = 0; i < 26; i++) { var fx = (hash(i, 81) < 0.5 ? -1 : 1) * (0.11 + hash(i, 82) * 0.11); ell(c, fx, 0.12 + hash(i, 83) * 0.55, 0.006 + 0.007 * hash(i, 84), 0.005 + 0.005 * hash(i, 85), hash(i, 86) * 3); } c.fill();
+    /* velká bílá náprsenka: od brady široce přes krk, dolů mezi přední nohy */
+    c.fillStyle = C2.white; c.beginPath(); c.moveTo(-0.105, 0.9); c.quadraticCurveTo(-0.1, 0.74, -0.115, 0.66);
+    c.bezierCurveTo(-0.17, 0.6, -0.13, 0.5, -0.125, 0.42); c.bezierCurveTo(-0.12, 0.35, -0.06, 0.3, 0, 0.3);
+    c.bezierCurveTo(0.06, 0.3, 0.12, 0.35, 0.125, 0.42); c.bezierCurveTo(0.13, 0.5, 0.17, 0.6, 0.115, 0.66); c.quadraticCurveTo(0.1, 0.74, 0.105, 0.9); c.closePath(); c.fill();
     c.restore();
     if (outfit && outfit.body === 'raincoat') frontCoat2(c);
-    /* tlapky zadní: levá vidět */
-    c.beginPath(); ell(c, -0.23, 0.028, 0.06, 0.032, 0); ol2(c, C2.white);
-    c.fillStyle = C2.speck; c.beginPath(); ell(c, -0.21, 0.035, 0.006, 0.006, 0); ell(c, -0.25, 0.03, 0.006, 0.006, 0); c.fill();
-    /* přední nohy: rovně, u sebe, bílé s rezavými pihami, měď nahoře z boku */
+    /* tlapka levé zadní nohy: vidět, bílá s pihami */
+    c.beginPath(); ell(c, -0.22, 0.026, 0.065, 0.03, 0); ol2(c, C2.white);
+    c.fillStyle = C2.speck; c.beginPath(); ell(c, -0.2, 0.034, 0.006, 0.006, 0); ell(c, -0.245, 0.03, 0.006, 0.006, 0); ell(c, -0.23, 0.045, 0.005, 0.005, 0); c.fill();
+    /* přední nohy: lokty přitažené u hrudi, mírně zúžené k zápěstí, prstíky, mezera se stínem */
+    c.fillStyle = 'rgba(70,45,38,0.16)'; c.beginPath(); ell(c, 0, 0.17, 0.018, 0.13, 0); c.fill();
     for (sd = -1; sd <= 1; sd += 2) {
-      var lx = sd * 0.048;
-      c.beginPath(); c.moveTo(lx - 0.03, 0.34); c.quadraticCurveTo(lx - 0.033, 0.2, lx - 0.027, 0.05); c.lineTo(lx + 0.027, 0.05); c.quadraticCurveTo(lx + 0.033, 0.2, lx + 0.03, 0.34); c.closePath(); ol2(c, C2.white);
-      c.fillStyle = C2.copper; c.beginPath(); c.moveTo(lx + sd * 0.03, 0.34); c.lineTo(lx + sd * 0.029, 0.24); c.quadraticCurveTo(lx + sd * 0.012, 0.28, lx + sd * 0.008, 0.34); c.closePath(); c.fill();
-      c.fillStyle = C2.speck; c.beginPath(); for (i = 0; i < 8; i++) ell(c, lx + (hash(i, 70 + sd) - 0.5) * 0.036, 0.07 + hash(i, 72 + sd) * 0.2, 0.0055, 0.0055, 0); c.fill();
-      c.beginPath(); ell(c, lx, 0.032, 0.042, 0.03, 0); ol2(c, C2.white);
-      lw2(c, 0.006); c.strokeStyle = C2.creamS; c.beginPath(); c.moveTo(lx - 0.012, 0.012); c.lineTo(lx - 0.012, 0.04); c.moveTo(lx + 0.012, 0.012); c.lineTo(lx + 0.012, 0.04); c.stroke();
+      var lx = sd * 0.058;
+      function legP() { c.moveTo(lx + sd * 0.05, 0.46); c.bezierCurveTo(lx + sd * 0.052, 0.34, lx + sd * 0.03, 0.2, lx + sd * 0.024, 0.1); c.quadraticCurveTo(lx + sd * 0.03, 0.06, lx + sd * 0.03, 0.045);
+        c.lineTo(lx - sd * 0.026, 0.045); c.quadraticCurveTo(lx - sd * 0.023, 0.08, lx - sd * 0.021, 0.11); c.bezierCurveTo(lx - sd * 0.02, 0.2, lx - sd * 0.024, 0.32, lx - sd * 0.024, 0.46); c.closePath(); }
+      c.fillStyle = C2.white; c.beginPath(); legP(); c.fill();
+      lw2(c, 0.015); c.beginPath(); c.moveTo(lx + sd * 0.056, 0.42); c.bezierCurveTo(lx + sd * 0.05, 0.3, lx + sd * 0.03, 0.2, lx + sd * 0.024, 0.1); c.quadraticCurveTo(lx + sd * 0.03, 0.06, lx + sd * 0.03, 0.045);
+      c.moveTo(lx - sd * 0.022, 0.3); c.bezierCurveTo(lx - sd * 0.024, 0.24, lx - sd * 0.02, 0.18, lx - sd * 0.021, 0.11); c.quadraticCurveTo(lx - sd * 0.023, 0.08, lx - sd * 0.026, 0.045); c.stroke();
+      /* zápěstí: drobný ohyb */
+      lw2(c, 0.007); c.strokeStyle = C2.creamS; c.beginPath(); c.moveTo(lx - 0.014, 0.105); c.quadraticCurveTo(lx, 0.095, lx + 0.014, 0.105); c.stroke();
+      c.fillStyle = C2.speck; c.beginPath(); for (i = 0; i < 18; i++) ell(c, lx + (hash(i, 70 + sd) - 0.5) * 0.045, 0.06 + hash(i, 72 + sd) * 0.36, 0.0035 + 0.004 * hash(i, 74 + sd), 0.0045 + 0.004 * hash(i, 76 + sd), 0); c.fill();
+      /* tlapka s prstíky */
+      c.beginPath(); c.moveTo(lx - 0.045, 0.018); c.quadraticCurveTo(lx - 0.048, 0.055, lx - 0.02, 0.058); c.lineTo(lx + 0.02, 0.058); c.quadraticCurveTo(lx + 0.048, 0.055, lx + 0.045, 0.018); c.quadraticCurveTo(lx, 0.002, lx - 0.045, 0.018); c.closePath(); ol2(c, C2.white, 0.015);
+      lw2(c, 0.007); c.beginPath(); c.moveTo(lx - 0.016, 0.01); c.lineTo(lx - 0.014, 0.034); c.moveTo(lx + 0.016, 0.01); c.lineTo(lx + 0.014, 0.034); c.moveTo(lx, 0.006); c.lineTo(lx, 0.03); c.stroke();
+      c.fillStyle = C2.speck; c.beginPath(); ell(c, lx + 0.026, 0.04, 0.004, 0.004, 0); ell(c, lx - 0.024, 0.044, 0.004, 0.004, 0); c.fill();
     }
     c.beginPath(); tp(0, 0.012); c.fillStyle = C2.line; c.fill();
-    c.beginPath(); tp(0, 0); c.fillStyle = C2.merle; c.fill(); c.beginPath(); tp(N - 3, 0); c.fillStyle = C2.white; c.fill();
+    c.beginPath(); tp(0, 0); c.fillStyle = C2.merle; c.fill(); c.fillStyle = C2.merleD; c.beginPath(); for (i = 1; i < N - 3; i += 2) torn2(c, X[i] + (hash(i, 31) - 0.5) * 0.02, Y[i], Wd[i] * 0.55, Wd[i] * 0.45, 0, 32 + i); c.fill(); c.beginPath(); tp(N - 3, 0); c.fillStyle = C2.white; c.fill();
     /* hlava (schválená tvář, barvy podle fotek) */
     c.save(); c.translate(0, FHY); c.rotate(P.tilt || 0); c.scale(FHS, FHS);
-    headDraw(c, P, MC, 0); headDraw(c, P, MC, 1);
+    face2(c, P, MC);
     if (outfit) frontHead(c, P, MC, outfit);
     c.restore();
-    if (outfit && outfit.neck) frontNeck(c, C2, outfit.neck, 0, 0.49);
+    if (outfit && outfit.neck) frontNeck(c, C2, outfit.neck, 0, 0.665);
   }
   function frontCape2(c, t) {
     var fl = Math.sin(t * 5) * 0.02;
@@ -2028,7 +2338,7 @@
   var DZM = 5.0;                                   /* hloubka Missi před kamerou (m) */
   var DZB = [4.2, 5.4, 7, 9, 11.7, 15.2, 19.8, 25.7, 33.4, 43.4, 56, 72];   /* hloubky košů velikostí spritů */
   var SNOW = new Date().getMonth() === 11;
-  var JUMP_VIS = 0.72, GBANDS = 6, GBE = [0, 0.24, 0.44, 0.61, 0.76, 0.89, 1];
+  var DC = [0, 0, 0], DCM = [0, 0, 0, 0, 0, 0], DRAW_CAP = 50, JUMP_VIS = 0.72, GBANDS = 5, GBE = [0, 0.28, 0.5, 0.69, 0.86, 1];
   var DRAW_FAR = 62, ITEM_FAR = 27, RUN_N = 18, JUMP_N = 12, SLIDE_N = 6, STUM_N = 8, STAND_N = 6, CROUCH_N = 2, GK_N = 24;
   var FAIL_LINES = ['Babička tě chytila!', 'Mám tě, ty jedna!', 'A je to — chycená!'];
   function nf(n) { n = Math.max(0, Math.floor(n)); var s = String(n); return s.length > 3 ? s.slice(0, s.length - 3) + ' ' + s.slice(s.length - 3) : s; }
@@ -2084,8 +2394,9 @@
       var powRow = el('div', { style: 'display:flex;flex-direction:column;gap:4px' });
       var POWS = [['mag', '🧲', '#E25A5A'], ['shield', '🛡️', '#E8B23A'], ['x2', '✨', '#4E8F6B'], ['zoom', '⚡', '#3F78B8'], ['sq', '🔔', '#F07AA0']].map(function (p) {
         var bar = el('div', { style: 'position:absolute;left:0;top:0;bottom:0;width:100%;background:' + p[2] + ';opacity:.85;transform-origin:left center' });
-        var box = el('div', { 'data-pow': p[0], style: 'display:none;align-items:center;gap:6px;font:600 12px/1 ' + F_SANS + ';' + pill + 'padding:3px 8px 3px 5px' }, [el('span', { style: 'font-size:14px', text: p[1] }), el('div', { style: 'position:relative;width:54px;height:6px;border-radius:3px;background:#EFE2DC;overflow:hidden' }, [bar])]);
-        powRow.appendChild(box); return { id: p[0], box: box, bar: bar, q: -1, on: false };
+        var sec = el('span', { style: 'min-width:22px;text-align:right;font:700 12px/1 ' + F_SANS + ';color:#2B1E22;font-variant-numeric:tabular-nums', text: '' });
+        var box = el('div', { 'data-pow': p[0], style: 'display:none;align-items:center;gap:6px;font:600 12px/1 ' + F_SANS + ';' + pill + 'padding:4px 9px 4px 6px;border-color:' + p[2] }, [el('span', { style: 'font-size:16px', text: p[1] }), el('div', { style: 'position:relative;width:64px;height:8px;border-radius:4px;background:#EFE2DC;overflow:hidden' }, [bar]), sec]);
+        powRow.appendChild(box); return { id: p[0], box: box, bar: bar, sec: sec, s: -1, q: -1, on: false };
       });
       distBox.appendChild(distEl); distBox.appendChild(lootRow); distBox.appendChild(powRow);
       var recBox = el('div', { style: 'display:flex;flex-direction:column;align-items:flex-end;gap:5px' }), recChips = {};
@@ -2101,8 +2412,8 @@
         '.ut-btn{all:unset;box-sizing:border-box;cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:16px;font:600 15px ' + F_SANS + ';padding:0 14px;text-align:center;line-height:1.15}.ut-btn.p{background:#BE4668;color:#fff;box-shadow:0 10px 22px -12px rgba(143,47,76,.85)}.ut-btn.s{background:#fff;color:#8F2F4C;border:1px solid #EFE2DC}.ut-btn[disabled]{opacity:.45;cursor:default}' +
         '.ut-card{pointer-events:auto;box-sizing:border-box;background:#FAF5EF;border:1px solid #EFE2DC;border-radius:22px;box-shadow:0 18px 40px -18px rgba(43,30,34,.55);cursor:default;animation:utUp .3s cubic-bezier(.2,.8,.2,1)}' +
         '.ut-g{display:flex;align-items:center;gap:8px;font:500 12.5px/1.25 ' + F_SANS + ';color:#2B1E22}.ut-g .bar{flex:none;width:52px;height:6px;border-radius:3px;background:#EFE2DC;overflow:hidden}.ut-g .bar i{display:block;height:100%;background:#4E8F6B}' });
-      var hintArrow = el('div', { style: 'font:700 34px/1 ' + F_SANS + ';color:#BE4668;animation:utPulse .8s ease-in-out infinite', text: '↑' }), hintTxt = el('div', { style: 'font:600 14px ' + F_SANS + ';color:#2B1E22', text: '' });
-      var hintEl = el('div', { 'data-hint': '', style: 'position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);display:none;flex-direction:column;align-items:center;gap:4px;pointer-events:none;' + pill + 'border-radius:18px;padding:8px 14px' }, [hintArrow, hintTxt]);
+      var hintArrow = el('div', { style: 'font:700 26px/1 ' + F_SANS + ';color:#BE4668;animation:utPulse .8s ease-in-out infinite', text: '↑' }), hintTxt = el('div', { style: 'font:600 14px ' + F_SANS + ';color:#2B1E22', text: '' });
+      var hintEl = el('div', { 'data-hint': '', style: 'position:absolute;left:50%;bottom:8px;transform:translate(-50%,0);display:none;flex-direction:row;align-items:center;gap:8px;white-space:nowrap;pointer-events:none;' + pill + 'border-radius:16px;padding:6px 12px' }, [hintArrow, hintTxt]);
       root.appendChild(styleEl); root.appendChild(cv); root.appendChild(hud); root.appendChild(banner); root.appendChild(countEl); root.appendChild(skipEl); root.appendChild(hintEl);
       var startWrap = el('div', { style: 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;pointer-events:none' });
       var cardWrap = el('div', { style: 'position:absolute;inset:0;display:none;align-items:flex-end;justify-content:center;padding:10px;box-sizing:border-box;pointer-events:none' });
@@ -2157,7 +2468,7 @@
         Object.keys(KIND).forEach(function (k) { jobs.push(buildObs.bind(null, k, 0)); jobs.push(buildObs.bind(null, k, 1)); });
         Object.keys(BB).forEach(function (k) { jobs.push(buildBill.bind(null, k)); });
         Object.keys(ITEMS).forEach(function (k) { jobs.push(buildItem.bind(null, k)); });
-        jobs.push(buildCat); jobs.push(buildLady);
+        jobs.push(buildCat); jobs.push(buildLady); jobs.push(buildPairs);
       }
       function queueMissi() { for (var i = 0; i < MS_TOTAL; i += 3) { var f = buildMs.bind(null, i, Math.min(MS_TOTAL, i + 3)); f.isMs = true; jobs.push(f); } missiGen = sizeGen * 100 + outfitGen; }
       function pump(budget) {
@@ -2359,6 +2670,23 @@
           for (var p = 0; p < nph; p++) arr[b][p] = mkSpr(arr[b][p], -r, r, -r, r, k, function (q) { drawItem(q, kind, p / nph); });
         }
       }
+      /* páry míčků (dva po sobě v pruhu) jako jeden sprite pro vzdálené řady — šetří kreslení */
+      var PAIR_G = [1.5, 1.6, 1.7, 1.8], PAIR_MIN = 10, PAIRS = [];
+      function buildPairs() {
+        var r = ITEMS.ball + 0.05;
+        for (var b = bucketOf(PAIR_MIN); b < DZB.length; b++) {
+          PAIRS[b] = PAIRS[b] || [[], []];
+          for (var side = 0; side < 2; side++) for (var g = 0; g < PAIR_G.length; g++) (function (b, side, g) {
+            var dz = DZB[b], G = PAIR_G[g], shx = side ? 1 / dz : 0, shy = LP.camH / dz, k = Math.min(LP.F / dz * dpr0, 400), s2 = dz / (dz + G);
+            /* kotva = bližší míček (0,0,0); vzdálenější v (0,0,G) zmenšený podle hloubky */
+            PAIRS[b][side][g] = mkSpr(PAIRS[b][side][g], -r, r + shx * G * 1.1, -r, r + shy * G * 1.1, k, function (q) {
+              var fx = shx * G * s2 * 0 + (side ? G / (dz + G) : 0), fy = LP.camH * G / (dz + G);
+              q.save(); q.translate(fx, fy); q.scale(s2, s2); drawItem(q, 'ball', 0); q.restore();
+              drawItem(q, 'ball', 0.25);
+            });
+          })(b, side, g);
+        }
+      }
       var CAT_B = [3.5, 6, 10, 16, 26, 42], CATSC = 1.3;
       function buildCat() {
         for (var b = 0; b < CAT_B.length; b++) {
@@ -2378,7 +2706,7 @@
       var Wd = null, G = null, b = new Body(), cfg = cfgNow(), seed = 0, nextSeed = null, runId = '', runT = 0;
       var submitted = false, submits = 0, result = null, finalScore = 0, failLine = '', overT = 0, earnSaved = 0, goalsDone = [];
       var gait = 0, turnT = 9, turnDir = 0, lean = 0, stumT = 9, landT = 9, jumpT = 9, catPh = 0, catGap = 26, catX = 0, catY = 0, catJump = -1, catLane = 1, ladyGap = 14, shake = 0, zoomFx = 0, camPan = 0;
-      var snowOn = SNOW, slowAt = -9, slowT = 0, flashT = 0, speedCue = 0, combo = 0, hintOn = '', hintObs = null;
+      var FX = { wide: 1, tint: 1, bills: 1, ground: 1, back: 1 }, hintT = 0, snowOn = SNOW, slowAt = -9, slowT = 0, flashT = 0, speedCue = 0, combo = 0, hintOn = '', hintObs = null;
       var markers = [], celebrations = 0, introT = 0, introDone = false, endT = 0, countT = 0, nextMile = 250, lastBank = 0;
       function newRun() {
         seed = nextSeed !== null ? nextSeed : ((Math.random() * 2147483647) | 0); nextSeed = null;
@@ -2479,11 +2807,11 @@
         if (autoOn) { if (!bot || bot.W !== Wd) bot = new Bot(Wd); var a = bot.act(b); if (a) act(a); }
         var wasSl = b.slide > 0 && !b.air;
         var ev = step(b, Wd, M_GAME, cfg);
-        if (wasSl && b.slide <= 0 && !b.air) landT = 0;   /* konec podklouznutí → přechodová póza */
+        if (wasSl && b.slide <= 0 && !b.air) { landT = 0; gait = Math.floor(gait) + 0.04; }   /* konec podklouznutí → přechodová póza */
         runT += DT; turnT += DT; stumT += DT; landT += DT; jumpT += DT;
         var v = speedAt(b.z) * b.vm;
         if (!b.air && b.slide <= 0) { var g0 = gait; gait += DT * (2.1 + 0.075 * v); if (Math.floor(g0 * 2) !== Math.floor(gait * 2) && Math.random() < 0.7) dust(b.x, 1); }
-        if (ev & EV_LAND) { landT = 0; dust(b.x, 5); gait = Math.floor(gait) + 0.3; }   /* fáze cvalu navazuje na pózu dopadu (ocas vpravo) */
+        if (ev & EV_LAND) { landT = 0; dust(b.x, 5); gait = Math.floor(gait) + 0.04; }   /* fáze cvalu navazuje na pózu dopadu (ocas vpravo) */
         if (ev & EV_JUMP) jumpT = 0;
         if (ev & EV_HIT) {
           if (ev & EV_CAUGHT) { startCaught(); return; }
@@ -2547,11 +2875,11 @@
       var HINTS = { 1: ['low', '↑', 'Táhni nahoru — přeskoč'], 2: ['high', '↓', 'Táhni dolů — podklouzni'], 3: ['block', '← →', 'Táhni do strany — uhni'] };
       function hintCheck() {
         if (!save.hints) save.hints = {};
-        if (hintObs) { if (hintObs.passed || hintObs.hit || hintObs.z < b.z - 0.5 || (hintOn === 'block' && b.lane !== hintObs.lane)) { save.hints[hintOn] = 1; hintHide(); } return; }
+        if (hintObs) { if (hintObs.passed || hintObs.hit || hintObs.z < b.z - 0.5 || T - hintT > 3.5 || (hintOn === 'block' && b.lane !== hintObs.lane)) { save.hints[hintOn] = 1; hintHide(); } return; }
         var O = Wd.obs;
         for (var i = b.i0; i < O.length; i++) { var o = O[i]; if (o.z > b.z + 18) break; if (o.z < b.z + 5 || o.lane !== b.lane || o.hit) continue;
           var Hh = HINTS[o.c]; if (!Hh || save.hints[Hh[0]]) continue;
-          hintObs = o; hintOn = Hh[0]; hintArrow.textContent = Hh[1]; hintTxt.textContent = Hh[2]; hintEl.style.display = 'flex'; return; }
+          hintObs = o; hintT = T; hintOn = Hh[0]; hintArrow.textContent = Hh[1]; hintTxt.textContent = Hh[2]; hintEl.style.display = 'flex'; return; }
       }
       function hintHide() { hintObs = null; hintOn = ''; if (hintEl) hintEl.style.display = 'none'; }
       function banner0(text, col, dur) {
@@ -2624,7 +2952,7 @@
         c.drawImage(GFAR.cv, sx(LP.gx0), sy(LP.hz), Math.round(gw * Zf * dpr), sy(H + 1) - sy(LP.hz)); draws++;
         /* detail země: snímek fáze + přesný posun o zbytek fáze po pásech (svisle i vodorovně podle skutečné perspektivy) */
         var ph = (((camZ % GPZ) + GPZ) % GPZ) / GPZ * GK_N, g0 = Math.floor(ph), dl = (ph - g0) * GPZ / GK_N, gc = GFR[g0 % GK_N].cv, gk = GFR[0].k, cH = LP.camH * LP.F;
-        for (var bi = 0; bi < GBANDS; bi++) {
+        for (var bi = 0; bi < (FX.ground ? GBANDS : 0); bi++) {
           var ya = LP.yNear + (H + 1 - LP.yNear) * GBE[bi], yb = LP.yNear + (H + 1 - LP.yNear) * GBE[bi + 1];
           var dzA = cH / (ya - LP.hz), dzB = cH / (yb - LP.hz), dzC = cH / ((ya + yb) / 2 - LP.hz);
           var ya2 = LP.hz + cH / (dzA - dl), yb2 = LP.hz + cH / (dzB - dl), scx = dzC / (dzC - dl);
@@ -2633,11 +2961,11 @@
           c.drawImage(gc, 0, sr0, gc.width, sr1 - sr0, X0, Y0, X1 - X0, Y1 - Y0); draws++;
         }
         /* kulisy (daleko → blízko), pak cesta s překážkami, předměty, kočkou a Missi */
-        drawBills();
-        drawRoad(run);
+        DC[0] = draws; if (FX.bills) drawBills();
+        DC[1] = draws; drawRoad(run); DC[2] = draws;
         /* tónování podle denní doby */
         var warm = sA === 2 ? 1 - sT : sB === 2 ? sT : 0, cool = sA === 0 ? 1 - sT : sB === 0 ? sT : 0;
-        if (warm > 0.02) { c.globalAlpha = warm * 0.13; c.drawImage(MISC.tintW.cv, 0, 0, cv.width, cv.height); draws++; }
+        if (warm > 0.02 && FX.tint) { c.globalAlpha = warm * 0.13; c.drawImage(MISC.tintW.cv, 0, 0, cv.width, cv.height); draws++; }
                 c.globalAlpha = 1;
         if (run) drawLady();
         drawParticles(); if (mode === 'run' || mode === 'pause' || mode === 'count') drawFlyUps();
@@ -2647,6 +2975,7 @@
         if (speedCue > 0 && mode === 'run') { zoomFx = Math.max(zoomFx, speedCue * 0.6); speedCue -= lastDt; }
         if (zoomFx > 0.01) drawStreaks();
         if (b.close > 0 && mode === 'run') { c.globalAlpha = Math.min(1, b.close / 1.5) * (0.35 + 0.15 * Math.sin(T * 8)); c.drawImage(MISC.vig.cv, 0, 0, cv.width, cv.height); c.globalAlpha = 1; draws++; }
+        if (draws > DCM[5] && mode === 'run') { DCM[0] = DC[0]; DCM[1] = DC[1] - DC[0]; DCM[2] = DC[2] - DC[1]; DCM[3] = draws - DC[2]; DCM[5] = draws; }
         if (mode === 'intro') drawIntro();
         if (mode === 'caught' || mode === 'over') drawEnding();
       }
@@ -2658,9 +2987,9 @@
       function drawBills() {
         var th = 0, i, j, z, dz;
         /* blízké kulisy střídavě vlevo/vpravo po 6 m, vzdálené po 9 m na každé straně; od nejvzdálenějších */
-        var zFar = camZ + (LP.wide ? 44 : 52), zNear = camZ + 2.2;
+        var zFar = camZ + (LP.wide ? 38 : 52), zNear = camZ + 2.2;
         var jn1 = Math.floor((zFar) / 6), jn0 = Math.ceil(zNear / 6), jf1 = Math.floor(zFar / 9), jf0 = Math.ceil(zNear / 9);
-        if (LP.wide) wideRow();   /* dál od cesty → kreslí se první */
+        if (LP.wide && FX.wide) wideRow();   /* dál od cesty → kreslí se první */
         var a = jn1, f = jf1;
         while (a >= jn0 || f >= jf0) {
           var za = a >= jn0 ? a * 6 : -1e9, zf = f >= jf0 ? f * 9 + 4.5 : -1e9;
@@ -2670,9 +2999,9 @@
       /* na šířku (iPad): souvislá řada stromů, živých plotů a domků dál od cesty, ať boky nejsou prázdné */
       var WIDE_K = [['appleT', 'hedge', 'appleT', 'shed', 'hedge', 'pearT'], ['linden', 'house', 'hedge', 'linden', 'house', 'hedge'], ['appleT', 'pearT', 'hay', 'appleT', 'hedge', 'pearT']];
       function wideRow() {
-        var j1 = Math.floor((camZ + 32) / 8), j0 = Math.ceil((camZ + 3) / 8);
+        var j1 = Math.floor((camZ + 28) / 10), j0 = Math.ceil((camZ + 3) / 10);
         for (var j = j1; j >= j0; j--) {
-          var z = j * 8 + 3, dz = z - camZ, lst = WIDE_K[themeAt(z)];
+          var z = j * 10 + 3, dz = z - camZ, lst = WIDE_K[themeAt(z)];
           for (var sd = -1; sd <= 1; sd += 2) {
             if (hash(j, 500 + sd) < 0.15) continue;
             var kk = lst[Math.floor(hash(j, 510 + sd) * lst.length)], lat = 7.2 + hash(j, 520 + sd) * 2.5;
@@ -2683,6 +3012,7 @@
       function billSlot(j, z, near) {
         var dz = z - camZ; if (dz < 1.5 || dz > DRAW_FAR) return;
         var hsh = hash(j, near ? 101 : 202); if (hsh < (near ? 0.2 : 0.12)) return;
+        if (dz > 30 && hash(j, 207) < 0.35) return;   /* v dálce řidčeji (méně kreseb, nepoznat) */
         var th = themeAt(z), T2 = THEMES[th], list = near ? T2.near : T2.far, kind = list[Math.floor(hash(j, near ? 103 : 204) * list.length)];
         if (kind === 'mill' && hash(j, 9) > 0.35) kind = 'appleT';
         for (var side = 0; side < (near ? 1 : 2); side++) {
@@ -2693,7 +3023,7 @@
           proj(sd * lat, 0, dz);
           blit(sp, PX, PY, PK, sd > 0);
           /* na šířku: další řada kulis dál od cesty, ať boky nejsou prázdné */
-          if (!near && LP.wide && dz < 34 && hash(j, 400 + side) > 0.45) {
+          if (false) {
             var k2 = T2.far[Math.floor(hash(j, 401 + side) * T2.far.length)]; if (k2 === 'mill') k2 = 'appleT';
             proj(sd * (BB[k2][0] + 4.2 + hash(j, 402) * 1.5), 0, dz + 2.5); if (dz + 2.5 < DRAW_FAR) blit(BILL[k2][bucketOf(dz + 2.5)], PX, PY, PK, sd > 0);
           }
@@ -2711,7 +3041,15 @@
           if (mx === zm) { drawMissi(); missiDone = true; }
           else if (mx === zc) { drawCatW(catZ); catDone = true; }
           else if (mx === zo) { drawObsW(O[oi]); oi--; }
-          else { drawItemW(I[ii]); ii--; }
+          else {
+            /* pár míčků: tento (vzdálenější) a předchozí v poli (bližší) ve stejném pruhu */
+            var it1 = I[ii], it0 = ii > 0 ? I[ii - 1] : null, pg = -1;
+            if (it0 && it1.k === 'ball' && it0.k === 'ball' && !it1.got && !it0.got && it0.lane === it1.lane && it0.y === it1.y && it0.z - camZ > PAIR_MIN) {
+              var gz = it1.z - it0.z; for (var gi = 0; gi < PAIR_G.length; gi++) if (Math.abs(gz - PAIR_G[gi]) < 0.03) pg = gi;
+            }
+            if (pg >= 0 && it0.z - camZ < ITEM_FAR - 5) { drawPairW(it0, pg); ii -= 2; }
+            else { drawItemW(it1); ii--; }
+          }
         }
         if (!missiDone) drawMissi();
       }
@@ -2724,6 +3062,11 @@
           if (t2 > 0) { c.globalAlpha = Math.max(0, 1 - t2); proj(lx + (o.lane === 0 ? -1 : o.lane === 2 ? 1 : (o.seed & 1 ? 1 : -1)) * t2 * 2.5, t2 * 1.2, dz); blit(sp, PX, PY, PK, lx > 0); c.globalAlpha = 1; return; }
         }
         proj(lx, 0, dz); blit(sp, PX, PY, PK, lx > 0);
+      }
+      function drawPairW(it, g) {
+        var dz = it.z - camZ, lx = it.lane - 1, bk = bucketOf(dz), sp = PAIRS[bk] && PAIRS[bk][lx !== 0 ? 1 : 0][g];
+        if (!sp) { drawItemW(it); return; }
+        proj(lx, it.y + Math.sin(T * 3.2 + it.z) * 0.05, dz); blit(sp, PX, PY, PK, lx > 0);
       }
       function drawItemW(it) {
         var dz, x, y, a = 1, sc = 1;
@@ -2807,6 +3150,7 @@
       function drawParticles() {
         for (var i = 0; i < PN; i++) {
           if (pl[i] <= 0) continue;
+          if (draws >= DRAW_CAP) break;   /* strop kreseb: efekty se ořežou, hra ne */
           var a = pl[i] / pm[i], k = pk[i];
           if (k === 3) { c.globalAlpha = Math.min(1, a * 2); var sp = MISC.conf[pcol[i]], w = ps[i] * dpr * (0.4 + 0.6 * Math.abs(Math.cos(pz[i]))); c.drawImage(sp.cv, Math.round(px[i] * dpr), Math.round(py[i] * dpr), w, ps[i] * 0.6 * dpr); draws++; continue; }
           var dz = pz[i] - camZ; if (dz < 1) continue;
@@ -2819,7 +3163,7 @@
       }
       function drawFlyUps() {
         for (var i = 0; i < FU.length; i++) {
-          var o = FU[i]; if (o.t > 0.7) continue; o.t += lastDt;
+          var o = FU[i]; if (o.t > 0.7) continue; o.t += lastDt; if (draws >= DRAW_CAP + 2) continue;
           var dz = o.z - camZ; if (dz < 1.5) dz = 1.5; proj(o.x, o.y + o.t * 1.2, dz);
           var tx = MISC.txt[o.txt]; if (!tx) continue;
           c.globalAlpha = Math.min(1, (0.7 - o.t) * 4); var s2 = o.t < 0.08 ? 0.6 + o.t * 5 : 1;
@@ -2828,7 +3172,7 @@
         c.globalAlpha = 1;
       }
       function drawStreaks() {
-        var sp = MISC.streak, n = 10;
+        var sp = MISC.streak, n = Math.min(8, Math.max(0, 58 - draws));
         for (var i = 0; i < n; i++) {
           var side = i % 2 ? 1 : -1, u = ((T * 2.6 + hash(i, 33)) % 1), y = H * (0.22 + hash(i, 34) * 0.7), x = side < 0 ? W * (0.03 + hash(i, 35) * 0.16) : W * (0.81 + hash(i, 35) * 0.16);
           /* čáry míří od úběžníku ven (rychlost) */
@@ -3061,11 +3405,12 @@
           });
         }
         /* časovače vylepšení (aktualizace jen při změně kroku) */
-        var vals = [b.mag / cfg.mag, b.shield / cfg.shield, b.x2 / cfg.x2, b.zoom / cfg.zoom, b.sq / cfg.sq];
+        var vals = [b.mag / cfg.mag, b.shield / cfg.shield, b.x2 / cfg.x2, b.zoom / cfg.zoom, b.sq / cfg.sq], secs = [b.mag, b.shield, b.x2, b.zoom, b.sq];
         for (var i = 0; i < POWS.length; i++) {
           var p = POWS[i], v2 = mode === 'run' || mode === 'pause' || mode === 'count' ? vals[i] : 0, on = v2 > 0, q = on ? Math.ceil(v2 * 40) : -1;
           if (on !== p.on) { p.on = on; p.box.style.display = on ? 'flex' : 'none'; }
           if (on && q !== p.q) { p.q = q; p.bar.style.transform = 'scaleX(' + (q / 40) + ')'; }
+          var sc2 = on ? Math.ceil(secs[i]) : -1; if (on && sc2 !== p.s) { p.s = sc2; p.sec.textContent = sc2 + ' s'; p.box.style.opacity = secs[i] < 1.5 ? '.6' : '1'; }
         }
       }
       /* ---------------- výsledková karta ---------------- */
@@ -3181,8 +3526,8 @@
         var sum = 0; for (var i = 0; i < aqN; i++) sum += AQ[i];
         if (sum < 2000) return;
         var srt = Array.prototype.slice.call(AQ, 0, aqN).sort(function (x, y) { return x - y; }), med = srt[aqN >> 1], wkm = aqW / aqN;
-        var in30 = 0; for (i = 0; i < aqN; i++) if (AQ[i] > 29 && AQ[i] < 38) in30++;
-        if (in30 > aqN * 0.85 && wkm < 10) cap30 = true;
+        var in30 = 0, slow = 0; for (i = 0; i < aqN; i++) { if (AQ[i] > 29 && AQ[i] < 38) in30++; if (AQ[i] > 40) slow++; }
+        if (wkm < 10 && ((in30 > aqN * 0.92 && slow === 0) || (in30 > aqN * 0.85 && slow < aqN * 0.02 && dprK < 1))) cap30 = true;   /* ustálených 30 fps i po snížení rozlišení = úsporný režim */
         else if ((sum / aqN > 20 || med > 19.5) && dprK > 0.6) { dprK = dprK > 0.9 ? 0.75 : 0.6; qDrops++; layoutCanvasOnly(); }
         aqN = 0; aqW = 0; aqWin++;
       }
@@ -3204,7 +3549,7 @@
               balls: b.balls, bones: b.bones, bonus: b.bonus, jumps: b.jumps, slides: b.slides, near: b.near, cats: b.cats, powers: b.powers, mag: b.mag, shield: b.shield, zoom: b.zoom, x2: b.x2,
               submitted: submitted, submits: submits, result: result, cardShown: cardWrap.style.display !== 'none' && !!cardWrap.firstChild, ready: ready, jobs: jobs.length, builds: builds, buildsRun: buildsRun,
               W: W, H: H, dpr: dpr, lanePx: LP.lane, hz: LP.hz, feet: LP.feet, seed: seed, T: T, runT: runT, raf: !!raf, saves: saves, storeWrites: storeWrites, earnSaved: earnSaved, acts: acts,
-              wallet: { balls: save.balls, bones: save.bones }, eq: save.eq, owned: save.owned, up: save.up, goals: save.goals, catGap: catGap, ladyGap: ladyGap, introT: introT, qDrops: qDrops, cap30: cap30, draws: draws, outfit: outfit };
+              hints: save.hints, hintOn: hintOn, hintT: hintT, wallet: { balls: save.balls, bones: save.bones }, eq: save.eq, owned: save.owned, up: save.up, goals: save.goals, catGap: catGap, ladyGap: ladyGap, introT: introT, qDrops: qDrops, cap30: cap30, draws: draws, outfit: outfit };
           },
           manual: function (on) { manual = !!on; },
           step: function (n) { for (var i = 0; i < n; i++) advance(DT); render(mode === 'run' ? acc / DT : 1); return mode; },
@@ -3226,7 +3571,9 @@
           dprK: function (k) { dprK = k; layoutCanvasOnly(); },
           outfit: function (o) { save.eq = { head: o.head || '', face: o.face || '', neck: o.neck || '', body: o.body || '' }; applyOutfit(); },
           obs: function (ahead) { return Wd.obs.filter(function (o) { return o.z > b.z - 1 && o.z < b.z + (ahead || 30); }).map(function (o) { return [o.k, o.lane, +o.z.toFixed(1)]; }); },
+          dcm: function () { return DCM.slice(); },
           snow: function (on) { snowOn = !!on; },
+          fx: function (o) { for (var k in o) FX[k] = o[k]; },
           goalNear: function () { goals = checkDay(); for (var i = 0; i < 3; i++) save.goals.p[i] = goals[i].n; return goals.map(function (g) { return [g.id, g.n, g.rb, g.rk]; }); },
           power: function (k) { b[k] = cfg[k]; if (k === 'zoom') b.vm = 1.2; },
           bot: function () { return bot ? { plan: bot.plan, ri: bot.ri } : null; },
