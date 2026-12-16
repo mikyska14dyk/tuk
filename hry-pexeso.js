@@ -475,7 +475,7 @@
         enqueue(); restore(); paint();
       }
       sync();
-      window.__pexesoTest = { again: function () { sync(); }, modes: function () { return cards.map(function (c) { return c.mode; }); }, flags: function () { return { first: first, pend: pend, show: show, att: !!att, playing: playing, rq: rq.length, seen: seen }; }, layout: function () { return lay; } };
+      if (/[?&]dev(=|&|$)/.test(location.search)) window.__pexesoTest = { again: function () { sync(); }, modes: function () { return cards.map(function (c) { return c.mode; }); }, flags: function () { return { first: first, pend: pend, show: show, att: !!att, playing: playing, rq: rq.length, seen: seen }; }, layout: function () { return lay; } };
       return {
         update: function (nv) { v = nv; sync(); },
         destroy: function () { destroyed = true; token++; clearTimers(); if (ro) ro.disconnect(); try { delete window.__pexesoTest; } catch (e) {} }

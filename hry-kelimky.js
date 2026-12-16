@@ -634,7 +634,7 @@
       else boot();
 
       /* ----- zkušební háček (hra na něm nezávisí) ----- */
-      window.__kelimkyTest = {
+      if (/[?&]dev(=|&|$)/.test(location.search)) window.__kelimkyTest = {
         info: function () { return { mode: mode, th: local ? local.th : null, vis: { teri: vis.teri, miki: vis.miki }, ballReady: ballReady, busy: !!actor, replay: !!replay, finished: local ? local.finished : null, committing: committing, W: W, H: H, Ly: Ly, seen: seen, myTurn: v.myTurn, turn: v.turn, rev: v.rev, n: v.state.n, last: v.state.last && [v.state.last.by, v.state.last.n], ln: local && local.n, role: v.me, done: v.done }; },
         cup: function (i) { return CUPS[i]; },
         tune: function (o) { for (var k in o) TUNE[k] = o[k]; return TUNE; },

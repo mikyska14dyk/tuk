@@ -138,8 +138,9 @@
   function solveCached(g) { if (solveCache.g !== g) { solveCache.list = solve(g); solveCache.g = g; } return solveCache.list; }
 
   function anySt(s) { return !!(s.st && (s.st.teri || s.st.miki)); }
-  function SEC() { var h = window.__slovaTest; return Math.max(1, Math.min(600, Number(h && h.roundSec) || 90)); }
-  function LEAD() { var h = window.__slovaTest; return h && h.lead != null ? Math.max(0, Number(h.lead)) : 2400; }   /* odpočet 3-2-1 před odkrytím písmen */
+  var IS_DEV = /[?&]dev(=|&|$)/.test(location.search);
+  function SEC() { var h = IS_DEV ? window.__slovaTest : null; return Math.max(1, Math.min(600, Number(h && h.roundSec) || 90)); }
+  function LEAD() { var h = IS_DEV ? window.__slovaTest : null; return h && h.lead != null ? Math.max(0, Number(h.lead)) : 2400; }   /* odpočet 3-2-1 před odkrytím písmen */
   var REDUCED = false; try { REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
 
   /* ---------- modul ---------- */

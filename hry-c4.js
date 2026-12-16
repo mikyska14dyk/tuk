@@ -19,9 +19,14 @@
     rules: 'Střídáte se. Žeton spadne na dno sloupce.\nVyhrává, kdo první spojí čtyři své žetony v řadě — vodorovně, svisle nebo šikmo.',
     create: function () { var b = []; for (var c = 0; c < W; c++) b.push([]); return { b: b, last: null, n: 0 }; },
     mount: function (stage, api, view) {
-      var ui = api.ui, el = ui.el, cells = [], shownN = -1, v = view;
-      var wrap = el('div', { style: 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px 16px 14px;box-sizing:border-box' });
-      var board = el('div', { style: 'position:relative;width:min(100cqw - 32px, (100cqh - 24px) * 7 / 6, 620px);aspect-ratio:7/6;background:#2B1E22;border-radius:22px;padding:2.2%;box-sizing:border-box;display:grid;grid-template-columns:repeat(7,1fr);gap:2%;box-shadow:0 18px 36px -20px rgba(43,30,34,.7)' });
+      var ui = api.ui, el = ui.el, cells = [], shownN = -1, v = view, wonShown = false;
+      /* naposledy ukázaný tah na tomto zařízení: po otevření hry se přehraje jen tah soupeře, který jsem ještě neviděl */
+      var seenKey = 'tuk:c4:seen:' + view.id + ':' + view.me;
+      function readSeen() { try { var n = parseInt(localStorage.getItem(seenKey), 10); return isNaN(n) ? -1 : n; } catch (e) { return -1; } }
+      function writeSeen(n) { try { localStorage.setItem(seenKey, String(n)); } catch (e) {} }
+      var seenN = readSeen(), seenT = 0;
+      var wrap = el('div', { style: 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:10px 8px 14px;box-sizing:border-box' });
+      var board = el('div', { style: 'position:relative;width:min(100cqw - 16px, (100cqh - 24px) * 7 / 6, 620px);aspect-ratio:7/6;background:#2B1E22;border-radius:22px;padding:2.2%;box-sizing:border-box;display:grid;grid-template-columns:repeat(7,1fr);gap:1.2%;box-shadow:0 18px 36px -20px rgba(43,30,34,.7)' });
       for (var c = 0; c < W; c++) {
         var col = el('button', { style: 'all:unset;cursor:pointer;display:grid;grid-template-rows:repeat(6,1fr);gap:4%;border-radius:999px;transition:background .15s', 'aria-label': 'Sloupec ' + (c + 1), 'data-col': c });
         col.addEventListener('click', drop.bind(null, c));
@@ -50,7 +55,8 @@
           if (!disc) {
             disc = el('div', { style: 'position:absolute;inset:0;border-radius:50%;background:' + ui.color(who) + ';box-shadow:inset 0 -6% 0 rgba(0,0,0,.18), inset 0 6% 0 rgba(255,255,255,.25)' });
             hole.appendChild(disc);
-            if (shownN >= 0 && s.last && s.last[0] === c && s.last[1] === r) {
+            var fresh = shownN >= 0 || (seenN < s.n && who !== v.me && !v.done);
+            if (fresh && s.last && s.last[0] === c && s.last[1] === r) {
               var rows = H - r;
               disc.animate([{ transform: 'translateY(' + (-rows * 112) + '%)' }, { transform: 'translateY(0)', offset: 0.8 }, { transform: 'translateY(-7%)', offset: 0.9 }, { transform: 'translateY(0)' }], { duration: 260 + rows * 55, easing: 'cubic-bezier(.4,0,.9,.6)' });
             }
@@ -61,10 +67,14 @@
           disc.style.outlineOffset = isWin ? '-7px' : '-6px';
           disc.style.opacity = win && !isWin ? '.45' : '1';
         }
-        shownN = s.n;
+        if (win && !wonShown) {
+          wonShown = true;
+          win.forEach(function (x, k) { var d = cells[x[0]][x[1]].firstChild; if (d) try { d.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.16)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 420, delay: 380 + k * 90 }); } catch (e) {} });
+        }
+        shownN = s.n; var sn = s.n; clearTimeout(seenT); seenT = setTimeout(function () { writeSeen(sn); }, 1600);
       }
       paint();
-      return { update: function (nv) { v = nv; paint(); }, destroy: function () {} };
+      return { update: function (nv) { v = nv; paint(); }, destroy: function () { clearTimeout(seenT); } };
     }
   });
 })();

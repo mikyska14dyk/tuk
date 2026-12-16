@@ -686,7 +686,7 @@
       layout(); sync();
 
       /* zkušební háček (hra na něm nezávisí) */
-      window.__sipkyTest = {
+      if (/[?&]dev(=|&|$)/.test(location.search)) window.__sipkyTest = {
         hit: hit, turnResult: turnResult, flickOffsets: flickOffsets, flickVelocity: flickVelocity, checkoutHint: checkoutHint,
         aimAtMs: function (ms) { return aimAt((ms - T0) / 1000); }, t0: function () { return T0; }, params: function () { return { NEUTRAL: NEUTRAL, BAND: BAND, KNEE: KNEE, SLOPE: SLOPE, WIN: WIN, ANGLE_BAND: ANGLE_BAND, ANGLE_SLOPE: ANGLE_SLOPE, AIM: AIM }; },
         freeze: function (x, y) { frozen = x === null ? null : { x: x, y: y }; ensureLoop(); },
