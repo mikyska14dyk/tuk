@@ -654,9 +654,13 @@
       c.fillStyle = C.pad; c.beginPath(); ell(c, px, py - 0.006, 0.022, 0.017, 0); ell(c, px - 0.029, py + 0.017, 0.01, 0.01, 0); ell(c, px - 0.01, py + 0.031, 0.01, 0.01, 0); ell(c, px + 0.01, py + 0.031, 0.01, 0.01, 0); ell(c, px + 0.029, py + 0.017, 0.01, 0.01, 0); c.fill();
     }
   }
-  function frontPaw2(c, F2, C) {
+  function frontPaw2(c, F2, C, topY) {
     if (!F2.vis) return;
-    c.beginPath(); limb2(c, F2.x, F2.y + 0.2, F2.x, F2.y + 0.03, 0.026, 0.025); ell(c, F2.x, F2.y + 0.025, 0.036, 0.024, 0); ol2(c, C.white);
+    /* přední noha vede až nahoru pod tělo (horní konec schová záď a stehna) — nesmí viset ve vzduchu */
+    var ty = Math.max(F2.y + 0.2, topY || 0), tx = F2.x * 0.72;
+    c.beginPath(); limb2(c, tx, ty, F2.x, F2.y + 0.03, 0.032, 0.025); ell(c, F2.x, F2.y + 0.025, 0.036, 0.024, 0); ol2(c, C.white);
+    /* horní část nohy měděná jako u zadních, dole bílá s tečkami */
+    var mx = tx + (F2.x - tx) * 0.45, my = ty + (F2.y + 0.03 - ty) * 0.45; c.beginPath(); limb2(c, tx, ty, mx, my, 0.022, 0.017); c.fillStyle = C.copper; c.fill();
     c.fillStyle = C.speck; c.beginPath(); ell(c, F2.x - 0.01, F2.y + 0.09, 0.006, 0.006, 0); ell(c, F2.x + 0.008, F2.y + 0.12, 0.006, 0.006, 0); c.fill();
   }
   function torsoPath2(c, P) {
@@ -773,7 +777,7 @@
     c.save();
     if (P.roll) c.rotate(P.roll);
     /* přední tlapky (nejdál, mezi zadníma) */
-    frontPaw2(c, P.fr[0], C); frontPaw2(c, P.fr[1], C);
+    frontPaw2(c, P.fr[0], C, P.hipY - 0.06); frontPaw2(c, P.fr[1], C, P.hipY - 0.06);
     /* horní tělo (hřbet, hlava, hříva) se kývá s přenosem váhy */
     c.save(); if (P.wx) c.translate(P.wx, 0);
     /* hřbet */
