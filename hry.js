@@ -140,11 +140,15 @@
     return { state: g.state, me: A.role, other: other(A.role), turn: g.turn, myTurn: g.status === 'live' && (g.turn === A.role || g.turn === 'both'), done: g.status === 'done', winner: g.winner, names: NAMES, rev: g.rev, stake: g.stake, id: g.id };
   }
   var refreshing = false, lastSig = '';
+  /* odhad serverového času (hry v reálném čase počítají limity z něj, ne z hodin telefonu) */
+  var skew = 0, skewRtt = Infinity;
+  function srvNow() { return Date.now() + skew; }
   function refresh(force) {
     if (refreshing) return Promise.resolve();
-    refreshing = true;
+    refreshing = true; var t0 = Date.now();
     return B.list().then(function (d) {
       refreshing = false; A.failed = false;
+      if (d && d.now) { var t1 = Date.now(), rtt = t1 - t0, sv = Date.parse(d.now); if (!isNaN(sv) && (rtt <= skewRtt + 120 || Math.abs(sv - (t0 + t1) / 2 - skew) > 1500)) { skew = sv - (t0 + t1) / 2; skewRtt = Math.min(skewRtt, rtt); } }
       var role = B.role() || d.role;
       var sig = JSON.stringify([role, d.live.map(function (g) { return [g.id, g.rev, g.react && g.react.at, g.paid]; }), d.done.map(function (g) { return [g.id, g.paid]; }), d.score.length, (d.records || []).map(function (x) { return [x.kind, x.who, x.score]; })]);
       if (!force && sig === lastSig && A.data) return;
@@ -155,8 +159,8 @@
   }
 
   /* ---------- tah ---------- */
-  function commit(gid, mutator) {
-    var tries = 0;
+  function commit(gid, mutator, o) {
+    var tries = 0, quiet = o && o.quiet;
     function attempt() {
       var g = byId(gid); if (!g || g.status !== 'live') return Promise.resolve(null);
       var draft = clone(g.state), res;
@@ -168,9 +172,9 @@
       return B.move(gid, g.rev, draft, res.turn, res.winner || null, res.push || null, note).then(function (out) {
         A.busy = false;
         if (out && out.game && !out.conflict) { A.note = ''; put(out.game); lastSig = ''; syncGame(); return mkView(out.game); }
-        if (out && out.conflict && out.game) { put(out.game); syncGame(); if (++tries < 4 && (out.game.turn === 'both' || out.game.turn === A.role) && out.game.status === 'live') return attempt(); toast('Tah se nepovedl, zkus to znovu.'); return null; }
-        put(prev); syncGame(); toast('Hra už neexistuje.'); return null;
-      }, function (e) { A.busy = false; put(prev); syncGame(); toast('Tah se neodeslal. Zkontroluj připojení.'); return null; });
+        if (out && out.conflict && out.game) { put(out.game); syncGame(); if (++tries < 4 && (out.game.turn === 'both' || out.game.turn === A.role) && out.game.status === 'live') return attempt(); if (!quiet) toast('Tah se nepovedl, zkus to znovu.'); return null; }
+        put(prev); syncGame(); if (!quiet) toast('Hra už neexistuje.'); return null;
+      }, function (e) { A.busy = false; put(prev); syncGame(); if (!quiet) toast('Tah se neodeslal. Zkontroluj připojení.'); return (o && o.fail) ? Promise.reject(e) : null; });
     }
     return attempt();
   }
@@ -319,19 +323,22 @@
     custom = el('input', { class: 'h-input', style: 'flex:none;width:100%;margin-top:10px;display:none', placeholder: 'Vlastní sázka…', maxlength: '50' });
     sh.appendChild(chips([[null, 'Jen tak']].concat(STAKES.map(function (s) { return [s, s]; })).concat([['__c', 'Vlastní…']]), function () { return stake; }, function (v) { stake = v; custom.style.display = v === '__c' ? 'block' : 'none'; if (v === '__c') setTimeout(function () { custom.focus(); }, 30); }));
     sh.appendChild(custom);
+    /* hra může do výzvy přidat vlastní nastavení: options(ctx) → { get() } */
+    var extra = null;
+    if (m.options) { try { extra = m.options({ el: el, chips: chips, sheet: sh, me: A.role, other: o, names: NAMES }); } catch (e) { console.error(e); } }
     sh.appendChild(el('div', { class: 'h-sec', text: 'Kdo začíná' }));
     sh.appendChild(chips([['rnd', 'Náhodně'], ['me', 'Já'], ['o', NAMES[o]]], function () { return first; }, function (v) { first = v; }));
     var go = el('button', { class: 'h-btn', style: 'margin-top:22px;width:100%', text: 'Vyzvat ' + (o === 'teri' ? 'Teri' : 'Mikiho'), onclick: function () {
       go.setAttribute('disabled', ''); go.textContent = 'Zakládám…';
       var st = stake === '__c' ? custom.value.trim() : stake;
       var f = first === 'me' ? A.role : first === 'o' ? o : (Math.random() < 0.5 ? 'teri' : 'miki');
-      startGame(m, f, st || null).then(function () { bg.remove(); }, function () { go.removeAttribute('disabled'); go.textContent = 'Zkusit znovu'; toast('Hru se nepodařilo založit.'); });
+      startGame(m, f, st || null, extra && extra.get ? extra.get() : null).then(function () { bg.remove(); }, function () { go.removeAttribute('disabled'); go.textContent = 'Zkusit znovu'; toast('Hru se nepodařilo založit.'); });
     } });
     sh.appendChild(go);
     bg.appendChild(sh); document.body.appendChild(bg);
   }
-  function startGame(m, first, stake) {
-    var ctx0 = { first: first, players: ['teri', 'miki'], me: A.role };
+  function startGame(m, first, stake, opts) {
+    var ctx0 = { first: first, players: ['teri', 'miki'], me: A.role, opts: opts || null };
     var state = m.create(ctx0), turn = m.firstTurn ? m.firstTurn(state, ctx0) : first;
     return B.create(uuid(), m.id, m.name, state, turn, stake).then(function (g) { put(g); lastSig = ''; openGame(g.id); });
   }
@@ -401,7 +408,9 @@
     if (A.instId !== g.id) {
       unmount(); root.textContent = '';
       var more = el('button', { class: 'h-round', 'aria-label': 'Možnosti', onclick: function () { gameMenu(byId(A.gid)); } }, '⋯');
-      var top = header(g.name, g.stake ? 'hraje se o: ' + g.stake : 'jen tak', closeGame, more);
+      /* živé hry: nápověda vedle „…", podtitul jen když se o něco hraje */
+      if (m && m.live && m.help) more = el('div', { style: 'display:flex;gap:8px;flex-shrink:0' }, [el('button', { class: 'h-round', 'aria-label': 'Jak se hraje', style: 'font-weight:600;font-size:16px;color:#6E595F', onclick: function () { m.help(el); } }, '?'), more]);
+      var top = header(g.name, g.stake ? 'hraje se o: ' + g.stake : (m && m.live ? '' : 'jen tak'), closeGame, more);
       var status = el('div', { class: 'h-wrap', style: 'padding:2px 20px 8px;display:flex;justify-content:center;flex-shrink:0' });
       var stage = el('div', 'h-stage');
       var noteBox = el('div', { style: 'display:none' });
@@ -412,11 +421,13 @@
       var foot = el('div', 'h-foot h-wrap', [noteBox, emo]);
       var wrap = el('div', 'h-game', [status, stage, foot]);
       root.appendChild(top); root.appendChild(wrap);
-      gameDom = { status: status, stage: stage, noteBox: noteBox, input: input, foot: foot, emo: emo, end: null };
+      gameDom = { status: status, stage: stage, noteBox: noteBox, input: input, foot: foot, emo: emo, end: null, live: !!(m && m.live) };
+      if (gameDom.live) { status.style.display = 'none'; foot.style.display = 'none'; }
       A.instId = g.id;
       if (!m) { stage.appendChild(el('div', { style: 'padding:40px 20px;text-align:center;color:var(--muted)', text: 'Tuhle hru tahle verze appky ještě neumí. Zavři a otevři Ťuk znovu.' })); }
       else {
-        var api = { commit: function (mut) { return commit(g.id, mut); }, toast: toast, haptic: haptic, confetti: confetti, ui: UI };
+        var api = { commit: function (mut, o) { return commit(g.id, mut, o); }, toast: toast, haptic: haptic, confetti: confetti, ui: UI };
+        if (m.live) liveApi(api, g, m);
         try { A.inst = m.mount(stage, api, mkView(g)) || null; } catch (e) { console.error(e); stage.appendChild(el('div', { style: 'padding:40px 20px;text-align:center;color:var(--warn)', text: 'Hra se nenačetla.' })); }
       }
       devBar();
@@ -447,8 +458,8 @@
     } else if (A.seenReact[g.id] === undefined) A.seenReact[g.id] = (g.react && g.react.at) || null;
     /* hra */
     if (A.inst && A.inst.update) { try { A.inst.update(v); } catch (e) { console.error(e); } }
-    /* konec */
-    if (v.done && !gameDom.end) {
+    /* konec (živé hry si výsledek kreslí samy) */
+    if (v.done && !gameDom.end && !gameDom.live) {
       var won = g.winner === v.me;
       if (won && !A.endShown[g.id] && !g._pending) confetti();
       A.endShown[g.id] = true;
@@ -465,6 +476,28 @@
       gameDom.end = card; gameDom.foot.insertBefore(card, gameDom.foot.firstChild); gameDom.emo.style.display = 'none';
     }
   }
+  /* ---------- rozšíření pro hry v reálném čase (m.live) ---------- */
+  function liveApi(api, g, m) {
+    api.dev = !!B.dev; api.now = srvNow;
+    api.refresh = function (force) { return refresh(force); };
+    /* čerstvý stav hry přišel živým kanálem dřív než dotazem */
+    api.apply = function (row) {
+      if (!row || row.id !== g.id || !A.data || A.busy) return false;
+      var cur = byId(row.id); if (cur && !(row.rev > cur.rev) && !cur._pending) return false;
+      put(row); lastSig = ''; if (A.view === 'game' && A.gid === row.id) syncGame(); return true;
+    };
+    api.game = function () { return byId(g.id); };
+    api.games = function () { return A.data ? A.data.live.slice() : []; };
+    api.open = function (id) { if (!byId(id)) return refresh(true).then(function () { if (byId(id)) { A.view = 'lobby'; openGame(id); return true; } return false; }); A.view = 'lobby'; openGame(id); return Promise.resolve(true); };
+    api.close = closeGame;
+    api.cancel = function () { return B.end(g.id, 'delete').then(function () { if (A.data) A.data.live = A.data.live.filter(function (x) { return x.id !== g.id; }); closeGame(); }); };
+    api.rematch = function (first, opts) { A.view = 'lobby'; return startGame(m, first, g.stake, opts); };
+    api.menu = function () { gameMenu(byId(g.id)); };
+    api.stake = g.stake; api.by = g.by;
+    api.store = { get: function (key) { return B.saveGet ? B.saveGet(m.id, key) : Promise.resolve(null); }, set: function (key, value) { return B.savePut ? B.savePut(m.id, key, value) : Promise.resolve(null); } };
+    api.net = { channel: function (topic, opts) { var S = window.TukSync; return S && S.channel ? S.channel(topic, opts) : null; }, remove: function (ch) { var S = window.TukSync; if (S && S.removeChannel) S.removeChannel(ch); } };
+  }
+
   function gameMenu(g) {
     if (!g) return;
     var bg = el('div', { class: 'h-sheet-bg', onclick: function (e) { if (e.target === bg) bg.remove(); } }), sh = el('div', 'h-sheet');

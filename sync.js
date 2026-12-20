@@ -73,6 +73,9 @@
   var NOTIFY = { tuk: 1, vzkaz: 1, ps: 1, menu: 1, kupon: 1, kresba: 1, ok: 1 };
   S.drawPut = function (id, data) { return sb.rpc('tuk_draw_put', { p_id: id, p_data: data }).then(function (r) { if (r.error) throw r.error; }); };
   S.rpc = function (name, args) { return sb.rpc(name, args || {}).then(function (r) { if (r.error) throw r.error; return r.data; }); };
+  /* živé kanály (Supabase Realtime: broadcast + presence) pro hry v reálném čase */
+  S.channel = function (name, opts) { return sb.channel(name, opts); };
+  S.removeChannel = function (ch) { try { return sb.removeChannel(ch); } catch (e) { return null; } };
   S.drawList = function () { return sb.rpc('tuk_draw_list').then(function (r) { if (r.error) throw r.error; return r.data || []; }); };
   S.drawThumb = function (id, th) { return sb.rpc('tuk_draw_thumb', { p_id: id, p_th: th }).then(function (r) { if (r.error) throw r.error; }); };
   S.drawGet = function (id) { return sb.rpc('tuk_draw_get', { p_id: id }).then(function (r) { if (r.error || !r.data) throw (r.error || new Error('none')); return r.data; }); };

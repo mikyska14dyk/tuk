@@ -1,0 +1,5379 @@
+{
+"version": 1,
+"categories": [
+{
+"id": "zem",
+"name": "Zeměpis"
+},
+{
+"id": "his",
+"name": "Historie"
+},
+{
+"id": "pri",
+"name": "Příroda"
+},
+{
+"id": "ved",
+"name": "Věda a technika"
+},
+{
+"id": "kul",
+"name": "Kultura a umění"
+},
+{
+"id": "fil",
+"name": "Film a hudba"
+},
+{
+"id": "spo",
+"name": "Sport"
+},
+{
+"id": "cz",
+"name": "Česko"
+},
+{
+"id": "jid",
+"name": "Jídlo a pití"
+},
+{
+"id": "mix",
+"name": "Všehochuť"
+}
+],
+"q": [
+{
+"id": "zem001",
+"cat": "zem",
+"d": 1,
+"q": "Hlavní město Francie na řece Seině",
+"a": "Paříž",
+"init": "P.",
+"alt": []
+},
+{
+"id": "zem002",
+"cat": "zem",
+"d": 1,
+"q": "Nejdelší řeka Česka",
+"a": "Vltava",
+"init": "V.",
+"alt": []
+},
+{
+"id": "zem003",
+"cat": "zem",
+"d": 1,
+"q": "Nejvyšší hora Česka",
+"a": "Sněžka",
+"init": "S.",
+"alt": []
+},
+{
+"id": "zem004",
+"cat": "zem",
+"d": 1,
+"q": "Kontinent, na kterém leží Egypt",
+"a": "Afrika",
+"init": "A.",
+"alt": []
+},
+{
+"id": "zem005",
+"cat": "zem",
+"d": 1,
+"q": "Největší oceán světa",
+"a": "Tichý oceán",
+"init": "T. O.",
+"alt": [
+"Pacifik"
+]
+},
+{
+"id": "zem006",
+"cat": "zem",
+"d": 1,
+"q": "Hlavní město Itálie",
+"a": "Řím",
+"init": "Ř.",
+"alt": []
+},
+{
+"id": "zem007",
+"cat": "zem",
+"d": 1,
+"q": "Nejvyšší hora světa",
+"a": "Mount Everest",
+"init": "M. E.",
+"alt": [
+"Everest"
+]
+},
+{
+"id": "zem008",
+"cat": "zem",
+"d": 1,
+"q": "Hlavní město Německa",
+"a": "Berlín",
+"init": "B.",
+"alt": []
+},
+{
+"id": "zem009",
+"cat": "zem",
+"d": 1,
+"q": "Stát, jehož hlavním městem je Vídeň",
+"a": "Rakousko",
+"init": "R.",
+"alt": []
+},
+{
+"id": "zem010",
+"cat": "zem",
+"d": 1,
+"q": "Největší ostrov světa, který není kontinentem, patří Dánsku",
+"a": "Grónsko",
+"init": "G.",
+"alt": []
+},
+{
+"id": "zem011",
+"cat": "zem",
+"d": 1,
+"q": "Řeka protékající Londýnem",
+"a": "Temže",
+"init": "T.",
+"alt": []
+},
+{
+"id": "zem012",
+"cat": "zem",
+"d": 1,
+"q": "Moře mezi Itálií a Chorvatskem",
+"a": "Jaderské moře",
+"init": "J. M.",
+"alt": [
+"Adriatik"
+]
+},
+{
+"id": "zem013",
+"cat": "zem",
+"d": 1,
+"q": "Hlavní město Španělska",
+"a": "Madrid",
+"init": "M.",
+"alt": []
+},
+{
+"id": "zem014",
+"cat": "zem",
+"d": 1,
+"q": "Největší horká poušť světa",
+"a": "Sahara",
+"init": "S.",
+"alt": []
+},
+{
+"id": "zem015",
+"cat": "zem",
+"d": 1,
+"q": "Jihoamerický stát, v němž leží Machu Picchu",
+"a": "Peru",
+"init": "P.",
+"alt": []
+},
+{
+"id": "zem016",
+"cat": "zem",
+"d": 1,
+"q": "Hlavní město Japonska",
+"a": "Tokio",
+"init": "T.",
+"alt": []
+},
+{
+"id": "zem017",
+"cat": "zem",
+"d": 1,
+"q": "Řeka, která pramení v Krkonoších a ústí do Severního moře",
+"a": "Labe",
+"init": "L.",
+"alt": []
+},
+{
+"id": "zem018",
+"cat": "zem",
+"d": 2,
+"q": "Hlavní město Austrálie",
+"a": "Canberra",
+"init": "C.",
+"alt": []
+},
+{
+"id": "zem019",
+"cat": "zem",
+"d": 2,
+"q": "Největší stát Jižní Ameriky",
+"a": "Brazílie",
+"init": "B.",
+"alt": []
+},
+{
+"id": "zem020",
+"cat": "zem",
+"d": 2,
+"q": "Řeka protékající Budapeští i Bratislavou",
+"a": "Dunaj",
+"init": "D.",
+"alt": []
+},
+{
+"id": "zem021",
+"cat": "zem",
+"d": 2,
+"q": "Hlavní město Kanady",
+"a": "Ottawa",
+"init": "O.",
+"alt": []
+},
+{
+"id": "zem022",
+"cat": "zem",
+"d": 2,
+"q": "Řeka, na které leží Káhira",
+"a": "Nil",
+"init": "N.",
+"alt": []
+},
+{
+"id": "zem023",
+"cat": "zem",
+"d": 2,
+"q": "Největší jezero Afriky",
+"a": "Viktoriino jezero",
+"init": "V. J.",
+"alt": [
+"Victoria",
+"Viktoriino"
+]
+},
+{
+"id": "zem024",
+"cat": "zem",
+"d": 2,
+"q": "Ostrovní stát jižně od Indie, dříve zvaný Cejlon",
+"a": "Srí Lanka",
+"init": "S. L.",
+"alt": []
+},
+{
+"id": "zem025",
+"cat": "zem",
+"d": 2,
+"q": "Hlavní město Turecka",
+"a": "Ankara",
+"init": "A.",
+"alt": []
+},
+{
+"id": "zem026",
+"cat": "zem",
+"d": 2,
+"q": "Pohoří, v němž leží Mont Blanc",
+"a": "Alpy",
+"init": "A.",
+"alt": []
+},
+{
+"id": "zem027",
+"cat": "zem",
+"d": 2,
+"q": "Hlavní město Norska",
+"a": "Oslo",
+"init": "O.",
+"alt": []
+},
+{
+"id": "zem028",
+"cat": "zem",
+"d": 2,
+"q": "Moře mezi jižní Evropou a severní Afrikou",
+"a": "Středozemní moře",
+"init": "S. M.",
+"alt": [
+"Mediterán"
+]
+},
+{
+"id": "zem029",
+"cat": "zem",
+"d": 2,
+"q": "Nejvyšší hora Afriky",
+"a": "Kilimandžáro",
+"init": "K.",
+"alt": []
+},
+{
+"id": "zem030",
+"cat": "zem",
+"d": 2,
+"q": "Hlavní město Argentiny",
+"a": "Buenos Aires",
+"init": "B. A.",
+"alt": []
+},
+{
+"id": "zem031",
+"cat": "zem",
+"d": 2,
+"q": "Stát se skalním městem Petra",
+"a": "Jordánsko",
+"init": "J.",
+"alt": []
+},
+{
+"id": "zem032",
+"cat": "zem",
+"d": 2,
+"q": "Jezero, u něhož leží švýcarská Ženeva",
+"a": "Ženevské jezero",
+"init": "Ž. J.",
+"alt": [
+"Lac Léman"
+]
+},
+{
+"id": "zem033",
+"cat": "zem",
+"d": 2,
+"q": "Největší ostrov Itálie, leží v něm Palermo",
+"a": "Sicílie",
+"init": "S.",
+"alt": []
+},
+{
+"id": "zem034",
+"cat": "zem",
+"d": 2,
+"q": "Nejlidnatější město Švýcarska",
+"a": "Curych",
+"init": "C.",
+"alt": [
+"Zürich",
+"Zurich"
+]
+},
+{
+"id": "zem035",
+"cat": "zem",
+"d": 3,
+"q": "Hlavní město Nového Zélandu",
+"a": "Wellington",
+"init": "W.",
+"alt": []
+},
+{
+"id": "zem036",
+"cat": "zem",
+"d": 3,
+"q": "Nejhlubší jezero světa, leží na Sibiři",
+"a": "Bajkal",
+"init": "B.",
+"alt": []
+},
+{
+"id": "zem037",
+"cat": "zem",
+"d": 3,
+"q": "Hlavní město Etiopie",
+"a": "Addis Abeba",
+"init": "A. A.",
+"alt": [
+"Addis Ababa"
+]
+},
+{
+"id": "zem038",
+"cat": "zem",
+"d": 3,
+"q": "Hlavní město Peru",
+"a": "Lima",
+"init": "L.",
+"alt": []
+},
+{
+"id": "zem039",
+"cat": "zem",
+"d": 3,
+"q": "Řeka, která protéká Bagdádem",
+"a": "Tigris",
+"init": "T.",
+"alt": []
+},
+{
+"id": "zem040",
+"cat": "zem",
+"d": 3,
+"q": "Poušť na severu Chile, jedna z nejsušších na světě",
+"a": "Atacama",
+"init": "A.",
+"alt": []
+},
+{
+"id": "zem041",
+"cat": "zem",
+"d": 3,
+"q": "Největší řecký ostrov",
+"a": "Kréta",
+"init": "K.",
+"alt": []
+},
+{
+"id": "zem042",
+"cat": "zem",
+"d": 3,
+"q": "Stát, jehož hlavním městem je Ulánbátar",
+"a": "Mongolsko",
+"init": "M.",
+"alt": []
+},
+{
+"id": "his001",
+"cat": "his",
+"d": 1,
+"q": "První prezident Československa",
+"a": "Tomáš Garrigue Masaryk",
+"init": "T. G. M.",
+"alt": [
+"T. G. Masaryk",
+"Masaryk"
+]
+},
+{
+"id": "his002",
+"cat": "his",
+"d": 1,
+"q": "Měsíc, v němž roku 1945 skončila druhá světová válka v Evropě",
+"a": "Květen",
+"init": "K.",
+"alt": []
+},
+{
+"id": "his003",
+"cat": "his",
+"d": 1,
+"q": "Starověký národ, který postavil pyramidy v Gíze",
+"a": "Egypťané",
+"init": "E.",
+"alt": [
+"Egypťani"
+]
+},
+{
+"id": "his004",
+"cat": "his",
+"d": 1,
+"q": "Francouzský císař poražený u Waterloo",
+"a": "Napoleon Bonaparte",
+"init": "N. B.",
+"alt": [
+"Napoleon"
+]
+},
+{
+"id": "his005",
+"cat": "his",
+"d": 1,
+"q": "Britský parník, který se roku 1912 potopil po srážce s ledovcem",
+"a": "Titanic",
+"init": "T.",
+"alt": []
+},
+{
+"id": "his006",
+"cat": "his",
+"d": 1,
+"q": "Český kazatel upálený v Kostnici roku 1415",
+"a": "Jan Hus",
+"init": "J. H.",
+"alt": [
+"Hus"
+]
+},
+{
+"id": "his007",
+"cat": "his",
+"d": 1,
+"q": "Americký prezident, za jehož vlády byla zrušena otrocká práce",
+"a": "Abraham Lincoln",
+"init": "A. L.",
+"alt": [
+"Lincoln"
+]
+},
+{
+"id": "his008",
+"cat": "his",
+"d": 1,
+"q": "Římské město zasypané popelem při erupci Vesuvu roku 79",
+"a": "Pompeje",
+"init": "P.",
+"alt": []
+},
+{
+"id": "his009",
+"cat": "his",
+"d": 1,
+"q": "Říše s hlavním městem Řím, vládli jí císaři",
+"a": "Římská říše",
+"init": "Ř. Ř.",
+"alt": [
+"Řím"
+]
+},
+{
+"id": "his010",
+"cat": "his",
+"d": 1,
+"q": "První člověk, který vstoupil na Měsíc",
+"a": "Neil Armstrong",
+"init": "N. A.",
+"alt": [
+"Armstrong"
+]
+},
+{
+"id": "his011",
+"cat": "his",
+"d": 1,
+"q": "Poslední vůdce Sovětského svazu, autor perestrojky",
+"a": "Michail Gorbačov",
+"init": "M. G.",
+"alt": [
+"Gorbačov"
+]
+},
+{
+"id": "his012",
+"cat": "his",
+"d": 1,
+"q": "Sovětský diktátor, který vládl od dvacátých let do roku 1953",
+"a": "Josef Stalin",
+"init": "J. S.",
+"alt": [
+"Stalin"
+]
+},
+{
+"id": "his013",
+"cat": "his",
+"d": 1,
+"q": "Britská královna, po které se jmenuje celá epocha 19. století",
+"a": "Viktorie",
+"init": "V.",
+"alt": [
+"Královna Viktorie"
+]
+},
+{
+"id": "his014",
+"cat": "his",
+"d": 1,
+"q": "Jednooký husitský vojevůdce, nikdy neprohrál bitvu",
+"a": "Jan Žižka",
+"init": "J. Ž.",
+"alt": [
+"Žižka"
+]
+},
+{
+"id": "his015",
+"cat": "his",
+"d": 1,
+"q": "Mořeplavec, který roku 1492 doplul k Americe",
+"a": "Kryštof Kolumbus",
+"init": "K. K.",
+"alt": [
+"Kolumbus",
+"Christopher Columbus"
+]
+},
+{
+"id": "his016",
+"cat": "his",
+"d": 1,
+"q": "Francouzský panovník, přezdívaný podle nebeského tělesa",
+"a": "Král Slunce",
+"init": "K. S.",
+"alt": [
+"Ludvík XIV."
+]
+},
+{
+"id": "his017",
+"cat": "his",
+"d": 1,
+"q": "Učitel národů, pedagog Orbis pictus",
+"a": "Jan Amos Komenský",
+"init": "J. A. K.",
+"alt": [
+"Komenský"
+]
+},
+{
+"id": "his018",
+"cat": "his",
+"d": 2,
+"q": "Moravské město, u něhož Napoleon roku 1805 porazil Rusy a Rakušany",
+"a": "Slavkov",
+"init": "S.",
+"alt": [
+"Austerlitz",
+"Slavkov u Brna"
+]
+},
+{
+"id": "his019",
+"cat": "his",
+"d": 2,
+"q": "Český kníže, patron země, zavražděný ve Staré Boleslavi",
+"a": "Svatý Václav",
+"init": "S. V.",
+"alt": [
+"Václav",
+"Sv. Václav"
+]
+},
+{
+"id": "his020",
+"cat": "his",
+"d": 2,
+"q": "Dynastie, která vládla v Rakousku-Uhersku",
+"a": "Habsburkové",
+"init": "H.",
+"alt": [
+"Habsburkové",
+"Habsburská dynastie"
+]
+},
+{
+"id": "his021",
+"cat": "his",
+"d": 2,
+"q": "Válka let 1618 až 1648, začala v Praze defenestrací",
+"a": "Třicetiletá válka",
+"init": "T. V.",
+"alt": []
+},
+{
+"id": "his022",
+"cat": "his",
+"d": 2,
+"q": "Vůdce říjnové revoluce v Rusku roku 1917",
+"a": "Vladimir Iljič Lenin",
+"init": "V. I. L.",
+"alt": [
+"Lenin",
+"V. I. Lenin"
+]
+},
+{
+"id": "his023",
+"cat": "his",
+"d": 2,
+"q": "Americký prezident, který kvůli aféře Watergate rezignoval",
+"a": "Richard Nixon",
+"init": "R. N.",
+"alt": [
+"Nixon"
+]
+},
+{
+"id": "his024",
+"cat": "his",
+"d": 2,
+"q": "Britský premiér za druhé světové války se slavným doutníkem",
+"a": "Winston Churchill",
+"init": "W. Ch.",
+"alt": [
+"Churchill"
+]
+},
+{
+"id": "his025",
+"cat": "his",
+"d": 2,
+"q": "Bosenské město, kde byl roku 1914 zavražděn následník rakouského trůnu",
+"a": "Sarajevo",
+"init": "S.",
+"alt": []
+},
+{
+"id": "his026",
+"cat": "his",
+"d": 2,
+"q": "Egyptská královna, spojená s Caesarem a Antoniem",
+"a": "Kleopatra",
+"init": "K.",
+"alt": []
+},
+{
+"id": "his027",
+"cat": "his",
+"d": 2,
+"q": "Město, jehož pád po desetileté válce vypráví Homér",
+"a": "Trója",
+"init": "T.",
+"alt": []
+},
+{
+"id": "his028",
+"cat": "his",
+"d": 2,
+"q": "Německý vynálezce knihtisku s pohyblivými literami",
+"a": "Johannes Gutenberg",
+"init": "J. G.",
+"alt": [
+"Gutenberg"
+]
+},
+{
+"id": "his029",
+"cat": "his",
+"d": 2,
+"q": "Slovenský generál a astronom, spoluzakladatel Československa",
+"a": "Milan Rastislav Štefánik",
+"init": "M. R. Š.",
+"alt": [
+"Štefánik",
+"M. R. Štefánik"
+]
+},
+{
+"id": "his030",
+"cat": "his",
+"d": 2,
+"q": "První tajemník KSČ za Pražského jara 1968",
+"a": "Alexander Dubček",
+"init": "A. D.",
+"alt": [
+"Dubček"
+]
+},
+{
+"id": "his031",
+"cat": "his",
+"d": 2,
+"q": "Ruský car, který založil Petrohrad",
+"a": "Petr Veliký",
+"init": "P. V.",
+"alt": [
+"Petr I.",
+"Petr První"
+]
+},
+{
+"id": "his032",
+"cat": "his",
+"d": 2,
+"q": "Parašutista, který spolu s Gabčíkem provedl atentát na Heydricha",
+"a": "Jan Kubiš",
+"init": "J. K.",
+"alt": [
+"Kubiš"
+]
+},
+{
+"id": "his033",
+"cat": "his",
+"d": 2,
+"q": "Legendární britský král Kulatého stolu",
+"a": "Artuš",
+"init": "A.",
+"alt": [
+"Král Artuš",
+"Arthur"
+]
+},
+{
+"id": "his034",
+"cat": "his",
+"d": 2,
+"q": "Vikingský objevitel Grónska, přezdívaný podle barvy vlasů",
+"a": "Erik Rudý",
+"init": "E. R.",
+"alt": [
+"Eirík Rudý"
+]
+},
+{
+"id": "his035",
+"cat": "his",
+"d": 3,
+"q": "Vrch u Prahy, kde roku 1620 prohrála česká stavovská vojska",
+"a": "Bílá hora",
+"init": "B. H.",
+"alt": []
+},
+{
+"id": "his036",
+"cat": "his",
+"d": 3,
+"q": "Bitva roku 1434, v níž skončila vláda radikálních husitů",
+"a": "Lipany",
+"init": "L.",
+"alt": [
+"Bitva u Lipan"
+]
+},
+{
+"id": "his037",
+"cat": "his",
+"d": 3,
+"q": "Římský císař, který přesunul hlavní město do Byzance",
+"a": "Konstantin Veliký",
+"init": "K. V.",
+"alt": [
+"Konstantin"
+]
+},
+{
+"id": "his038",
+"cat": "his",
+"d": 3,
+"q": "Bitva roku 1066, v níž Vilém Dobyvatel porazil anglického krále Harolda",
+"a": "Hastings",
+"init": "H.",
+"alt": [
+"Bitva u Hastingsu"
+]
+},
+{
+"id": "his039",
+"cat": "his",
+"d": 3,
+"q": "Smlouva z roku 1648, která ukončila třicetiletou válku",
+"a": "Vestfálský mír",
+"init": "V. M.",
+"alt": [
+"Vestfálský",
+"Vestfálský mír"
+]
+},
+{
+"id": "his040",
+"cat": "his",
+"d": 3,
+"q": "Francouzská hrdinka stoleté války, upálená roku 1431",
+"a": "Johanka z Arku",
+"init": "J. z. A.",
+"alt": []
+},
+{
+"id": "his041",
+"cat": "his",
+"d": 3,
+"q": "Německé město, kde byla roku 1938 podepsána dohoda o odstoupení Sudet",
+"a": "Mnichov",
+"init": "M.",
+"alt": [
+"Mnichovská dohoda"
+]
+},
+{
+"id": "his042",
+"cat": "his",
+"d": 3,
+"q": "Hlavní město aztécké říše",
+"a": "Tenochtitlán",
+"init": "T.",
+"alt": [
+"Tenochtitlan"
+]
+},
+{
+"id": "pri001",
+"cat": "pri",
+"d": 1,
+"q": "Největší suchozemský savec",
+"a": "Slon africký",
+"init": "S. A.",
+"alt": [
+"Slon"
+]
+},
+{
+"id": "pri002",
+"cat": "pri",
+"d": 1,
+"q": "Nejvyšší zvíře světa s dlouhým krkem",
+"a": "Žirafa",
+"init": "Ž.",
+"alt": []
+},
+{
+"id": "pri003",
+"cat": "pri",
+"d": 1,
+"q": "Bílý medvěd žijící v Arktidě",
+"a": "Lední medvěd",
+"init": "L. M.",
+"alt": []
+},
+{
+"id": "pri004",
+"cat": "pri",
+"d": 1,
+"q": "Nelétavý pták ledových krajin jižní polokoule",
+"a": "Tučňák",
+"init": "T.",
+"alt": []
+},
+{
+"id": "pri005",
+"cat": "pri",
+"d": 1,
+"q": "Strom, jehož plody jsou žaludy",
+"a": "Dub",
+"init": "D.",
+"alt": []
+},
+{
+"id": "pri006",
+"cat": "pri",
+"d": 1,
+"q": "Plaz s krunýřem na hřbetě",
+"a": "Želva",
+"init": "Ž.",
+"alt": []
+},
+{
+"id": "pri007",
+"cat": "pri",
+"d": 1,
+"q": "Nejrychlejší suchozemské zvíře",
+"a": "Gepard",
+"init": "G.",
+"alt": []
+},
+{
+"id": "pri008",
+"cat": "pri",
+"d": 1,
+"q": "Hmyz, který vyrábí med",
+"a": "Včela",
+"init": "V.",
+"alt": []
+},
+{
+"id": "pri009",
+"cat": "pri",
+"d": 1,
+"q": "Planeta nejblíže Slunci",
+"a": "Merkur",
+"init": "M.",
+"alt": []
+},
+{
+"id": "pri010",
+"cat": "pri",
+"d": 1,
+"q": "Galaxie, ve které leží naše Slunce",
+"a": "Mléčná dráha",
+"init": "M. D.",
+"alt": []
+},
+{
+"id": "pri011",
+"cat": "pri",
+"d": 1,
+"q": "Největší planeta sluneční soustavy",
+"a": "Jupiter",
+"init": "J.",
+"alt": []
+},
+{
+"id": "pri012",
+"cat": "pri",
+"d": 1,
+"q": "Rudá planeta",
+"a": "Mars",
+"init": "M.",
+"alt": []
+},
+{
+"id": "pri013",
+"cat": "pri",
+"d": 1,
+"q": "Domácí zvíře, od kterého máme nejvíce mléka",
+"a": "Kráva",
+"init": "K.",
+"alt": []
+},
+{
+"id": "pri014",
+"cat": "pri",
+"d": 1,
+"q": "Listnatý strom s bílou kůrou",
+"a": "Bříza",
+"init": "B.",
+"alt": []
+},
+{
+"id": "pri015",
+"cat": "pri",
+"d": 1,
+"q": "Šelma s hřívou, nazývaná králem zvířat",
+"a": "Lev",
+"init": "L.",
+"alt": []
+},
+{
+"id": "pri016",
+"cat": "pri",
+"d": 1,
+"q": "Největší zvíře na Zemi, mořský savec",
+"a": "Plejtvák obrovský",
+"init": "P. O.",
+"alt": [
+"Modrá velryba",
+"Velryba modrá"
+]
+},
+{
+"id": "pri017",
+"cat": "pri",
+"d": 1,
+"q": "Australský vačnatec, který se pohybuje skákáním",
+"a": "Klokan",
+"init": "K.",
+"alt": []
+},
+{
+"id": "pri018",
+"cat": "pri",
+"d": 2,
+"q": "Nejtvrdší přírodní látka, tvořená uhlíkem",
+"a": "Diamant",
+"init": "D.",
+"alt": []
+},
+{
+"id": "pri019",
+"cat": "pri",
+"d": 2,
+"q": "Planeta se známými prstenci",
+"a": "Saturn",
+"init": "S.",
+"alt": []
+},
+{
+"id": "pri020",
+"cat": "pri",
+"d": 2,
+"q": "Australský savec, který klade vejce a má zobák jako kachna",
+"a": "Ptakopysk",
+"init": "P.",
+"alt": []
+},
+{
+"id": "pri021",
+"cat": "pri",
+"d": 2,
+"q": "Proces, při němž rostliny ze světla, vody a CO2 vytvářejí cukry",
+"a": "Fotosyntéza",
+"init": "F.",
+"alt": []
+},
+{
+"id": "pri022",
+"cat": "pri",
+"d": 2,
+"q": "Největší dnes žijící pták světa",
+"a": "Pštros",
+"init": "P.",
+"alt": []
+},
+{
+"id": "pri023",
+"cat": "pri",
+"d": 2,
+"q": "Hmyz, který se líhne z kukly vzniklé z housenky",
+"a": "Motýl",
+"init": "M.",
+"alt": []
+},
+{
+"id": "pri024",
+"cat": "pri",
+"d": 2,
+"q": "Sopka u Neapole, která zničila Pompeje",
+"a": "Vesuv",
+"init": "V.",
+"alt": []
+},
+{
+"id": "pri025",
+"cat": "pri",
+"d": 2,
+"q": "Jehličnan, který na podzim shazuje jehlice",
+"a": "Modřín",
+"init": "M.",
+"alt": []
+},
+{
+"id": "pri026",
+"cat": "pri",
+"d": 2,
+"q": "Plyn, který při dýchání potřebujeme a rostliny ho uvolňují",
+"a": "Kyslík",
+"init": "K.",
+"alt": []
+},
+{
+"id": "pri027",
+"cat": "pri",
+"d": 2,
+"q": "Mořský živočich s osmi rameny a třemi srdci",
+"a": "Chobotnice",
+"init": "Ch.",
+"alt": []
+},
+{
+"id": "pri028",
+"cat": "pri",
+"d": 2,
+"q": "Jediný savec, který umí aktivně létat",
+"a": "Netopýr",
+"init": "N.",
+"alt": []
+},
+{
+"id": "pri029",
+"cat": "pri",
+"d": 2,
+"q": "Největší žijící kočkovitá šelma, má pruhy",
+"a": "Tygr",
+"init": "T.",
+"alt": []
+},
+{
+"id": "pri030",
+"cat": "pri",
+"d": 2,
+"q": "Jedovatá houba s červeným kloboukem s bílými tečkami",
+"a": "Muchomůrka červená",
+"init": "M. Č.",
+"alt": []
+},
+{
+"id": "pri031",
+"cat": "pri",
+"d": 2,
+"q": "Velký plaz žijící v řece Nil",
+"a": "Krokodýl nilský",
+"init": "K. N.",
+"alt": [
+"Nilský krokodýl"
+]
+},
+{
+"id": "pri032",
+"cat": "pri",
+"d": 2,
+"q": "Planeta zvaná Večernice",
+"a": "Venuše",
+"init": "V.",
+"alt": []
+},
+{
+"id": "pri033",
+"cat": "pri",
+"d": 2,
+"q": "Černobílý stěhovavý pták s červeným zobákem, hnízdí na komínech",
+"a": "Čáp bílý",
+"init": "Č. B.",
+"alt": [
+"Čáp"
+]
+},
+{
+"id": "pri034",
+"cat": "pri",
+"d": 2,
+"q": "Strom, jehož list je na vlajce Kanady",
+"a": "Javor",
+"init": "J.",
+"alt": []
+},
+{
+"id": "pri035",
+"cat": "pri",
+"d": 3,
+"q": "Latinské označení pro člověka rozumného",
+"a": "Homo sapiens",
+"init": "H. S.",
+"alt": []
+},
+{
+"id": "pri036",
+"cat": "pri",
+"d": 3,
+"q": "Kontinent, na kterém hnízdí tučňáci císařští",
+"a": "Antarktida",
+"init": "A.",
+"alt": []
+},
+{
+"id": "pri037",
+"cat": "pri",
+"d": 3,
+"q": "Rybka, u které samec nosí oplozená vajíčka ve vaku",
+"a": "Mořský koníček",
+"init": "M. K.",
+"alt": [
+"Mořský koník"
+]
+},
+{
+"id": "pri038",
+"cat": "pri",
+"d": 3,
+"q": "Nejhlubší známé místo světových oceánů",
+"a": "Mariánský příkop",
+"init": "M. P.",
+"alt": []
+},
+{
+"id": "pri039",
+"cat": "pri",
+"d": 3,
+"q": "Strom z Austrálie, jehož listy jedí koaly",
+"a": "Eukalyptus",
+"init": "E.",
+"alt": []
+},
+{
+"id": "pri040",
+"cat": "pri",
+"d": 3,
+"q": "Největší žijící ještěr, žije na indonéských ostrovech",
+"a": "Varan komodský",
+"init": "V. K.",
+"alt": []
+},
+{
+"id": "pri041",
+"cat": "pri",
+"d": 3,
+"q": "Hvězda nejblíže Slunci",
+"a": "Proxima Centauri",
+"init": "P. C.",
+"alt": []
+},
+{
+"id": "pri042",
+"cat": "pri",
+"d": 3,
+"q": "Největší deštný les světa v povodí řeky",
+"a": "Amazonie",
+"init": "A.",
+"alt": [
+"Amazonský prales"
+]
+},
+{
+"id": "ved001",
+"cat": "ved",
+"d": 1,
+"q": "Chemická značka zlata",
+"a": "Au",
+"init": "A.",
+"alt": []
+},
+{
+"id": "ved002",
+"cat": "ved",
+"d": 1,
+"q": "Americký vynálezce, spojovaný s praktickou žárovkou a fonografem",
+"a": "Thomas Edison",
+"init": "T. E.",
+"alt": [
+"Edison"
+]
+},
+{
+"id": "ved003",
+"cat": "ved",
+"d": 1,
+"q": "Autor teorie relativity",
+"a": "Albert Einstein",
+"init": "A. E.",
+"alt": [
+"Einstein"
+]
+},
+{
+"id": "ved004",
+"cat": "ved",
+"d": 1,
+"q": "Přístroj k pozorování vzdálených hvězd",
+"a": "Dalekohled",
+"init": "D.",
+"alt": [
+"Teleskop"
+]
+},
+{
+"id": "ved005",
+"cat": "ved",
+"d": 1,
+"q": "Fyzikální veličina, jejíž jednotkou je ampér",
+"a": "Elektrický proud",
+"init": "E. P.",
+"alt": [
+"Proud"
+]
+},
+{
+"id": "ved006",
+"cat": "ved",
+"d": 1,
+"q": "První člověk ve vesmíru, rok 1961",
+"a": "Jurij Gagarin",
+"init": "J. G.",
+"alt": [
+"Gagarin"
+]
+},
+{
+"id": "ved007",
+"cat": "ved",
+"d": 1,
+"q": "Kapalný kov při pokojové teplotě, používal se v teploměrech",
+"a": "Rtuť",
+"init": "R.",
+"alt": []
+},
+{
+"id": "ved008",
+"cat": "ved",
+"d": 1,
+"q": "Svalový orgán, který pumpuje krev",
+"a": "Srdce",
+"init": "S.",
+"alt": []
+},
+{
+"id": "ved009",
+"cat": "ved",
+"d": 1,
+"q": "Největší orgán lidského těla",
+"a": "Kůže",
+"init": "K.",
+"alt": []
+},
+{
+"id": "ved010",
+"cat": "ved",
+"d": 1,
+"q": "Polsko-francouzská vědkyně, dvojnásobná nositelka Nobelovy ceny",
+"a": "Marie Curie",
+"init": "M. C.",
+"alt": [
+"Curie",
+"Marie Curie-Sklodowska"
+]
+},
+{
+"id": "ved011",
+"cat": "ved",
+"d": 1,
+"q": "Italský astronom, který dalekohledem objevil čtyři velké měsíce Jupiteru",
+"a": "Galileo Galilei",
+"init": "G. G.",
+"alt": [
+"Galileo",
+"Galilei"
+]
+},
+{
+"id": "ved012",
+"cat": "ved",
+"d": 1,
+"q": "Druhý nejlehčí prvek, plyn do balónků",
+"a": "Helium",
+"init": "H.",
+"alt": []
+},
+{
+"id": "ved013",
+"cat": "ved",
+"d": 1,
+"q": "První umělá družice Země z roku 1957",
+"a": "Sputnik",
+"init": "S.",
+"alt": []
+},
+{
+"id": "ved014",
+"cat": "ved",
+"d": 1,
+"q": "Vynálezce dynamitu a zakladatel slavných cen",
+"a": "Alfred Nobel",
+"init": "A. N.",
+"alt": [
+"Nobel"
+]
+},
+{
+"id": "ved015",
+"cat": "ved",
+"d": 1,
+"q": "Prvek se značkou Fe",
+"a": "Železo",
+"init": "Ž.",
+"alt": []
+},
+{
+"id": "ved016",
+"cat": "ved",
+"d": 1,
+"q": "Přístroj k měření teploty",
+"a": "Teploměr",
+"init": "T.",
+"alt": []
+},
+{
+"id": "ved017",
+"cat": "ved",
+"d": 1,
+"q": "Jednotka času o délce šedesáti sekund",
+"a": "Minuta",
+"init": "M.",
+"alt": []
+},
+{
+"id": "ved018",
+"cat": "ved",
+"d": 2,
+"q": "Německý fyzik, objevitel rentgenového záření",
+"a": "Wilhelm Röntgen",
+"init": "W. R.",
+"alt": [
+"Röntgen",
+"Roentgen",
+"Rentgen"
+]
+},
+{
+"id": "ved019",
+"cat": "ved",
+"d": 2,
+"q": "Jednotka frekvence v soustavě SI",
+"a": "Hertz",
+"init": "H.",
+"alt": []
+},
+{
+"id": "ved020",
+"cat": "ved",
+"d": 2,
+"q": "Základní stavební jednotka živých organismů",
+"a": "Buňka",
+"init": "B.",
+"alt": []
+},
+{
+"id": "ved021",
+"cat": "ved",
+"d": 2,
+"q": "Měkká forma uhlíku, tvoří tuhu tužek",
+"a": "Grafit",
+"init": "G.",
+"alt": []
+},
+{
+"id": "ved022",
+"cat": "ved",
+"d": 2,
+"q": "Slitina mědi a cínu, dala jméno jedné době",
+"a": "Bronz",
+"init": "B.",
+"alt": []
+},
+{
+"id": "ved023",
+"cat": "ved",
+"d": 2,
+"q": "Přístroj k měření atmosférického tlaku",
+"a": "Barometr",
+"init": "B.",
+"alt": []
+},
+{
+"id": "ved024",
+"cat": "ved",
+"d": 2,
+"q": "Český chemik, vynálezce měkkých kontaktních čoček",
+"a": "Otto Wichterle",
+"init": "O. W.",
+"alt": [
+"Wichterle"
+]
+},
+{
+"id": "ved025",
+"cat": "ved",
+"d": 2,
+"q": "Český vynálezce, který zdokonalil lodní šroub",
+"a": "Josef Ressel",
+"init": "J. R.",
+"alt": [
+"Ressel"
+]
+},
+{
+"id": "ved026",
+"cat": "ved",
+"d": 2,
+"q": "Český premonstrát, který roku 1754 zřídil bleskosvod v Přímětících",
+"a": "Prokop Diviš",
+"init": "P. D.",
+"alt": [
+"Diviš"
+]
+},
+{
+"id": "ved027",
+"cat": "ved",
+"d": 2,
+"q": "Augustinián z Brna, zakladatel genetiky, pokusy s hrachem",
+"a": "Gregor Mendel",
+"init": "G. M.",
+"alt": [
+"Mendel",
+"Johann Mendel"
+]
+},
+{
+"id": "ved028",
+"cat": "ved",
+"d": 2,
+"q": "Kyselina přítomná v žaludečních šťávách",
+"a": "Kyselina solná",
+"init": "K. S.",
+"alt": [
+"HCl"
+]
+},
+{
+"id": "ved029",
+"cat": "ved",
+"d": 2,
+"q": "Prvek s protonovým číslem 1",
+"a": "Vodík",
+"init": "V.",
+"alt": []
+},
+{
+"id": "ved030",
+"cat": "ved",
+"d": 2,
+"q": "Britský přírodovědec, autor O původu druhů",
+"a": "Charles Darwin",
+"init": "Ch. D.",
+"alt": [
+"Darwin"
+]
+},
+{
+"id": "ved031",
+"cat": "ved",
+"d": 2,
+"q": "Tvar dráhy planety kolem Slunce",
+"a": "Elipsa",
+"init": "E.",
+"alt": []
+},
+{
+"id": "ved032",
+"cat": "ved",
+"d": 2,
+"q": "Anglický fyzik, zákon všeobecné gravitace a tři pohybové zákony",
+"a": "Isaac Newton",
+"init": "I. N.",
+"alt": [
+"Newton"
+]
+},
+{
+"id": "ved033",
+"cat": "ved",
+"d": 2,
+"q": "Hlavní čip počítače, který provádí instrukce",
+"a": "Procesor",
+"init": "P.",
+"alt": [
+"CPU"
+]
+},
+{
+"id": "ved034",
+"cat": "ved",
+"d": 2,
+"q": "Radioaktivní prvek se značkou U, palivo jaderných reaktorů",
+"a": "Uran",
+"init": "U.",
+"alt": []
+},
+{
+"id": "ved035",
+"cat": "ved",
+"d": 3,
+"q": "Prvek se značkou Na",
+"a": "Sodík",
+"init": "S.",
+"alt": []
+},
+{
+"id": "ved036",
+"cat": "ved",
+"d": 3,
+"q": "Prvek se značkou Ag",
+"a": "Stříbro",
+"init": "S.",
+"alt": []
+},
+{
+"id": "ved037",
+"cat": "ved",
+"d": 3,
+"q": "Ruský chemik, autor periodické soustavy prvků",
+"a": "Dmitrij Mendělejev",
+"init": "D. M.",
+"alt": [
+"Mendělejev"
+]
+},
+{
+"id": "ved038",
+"cat": "ved",
+"d": 3,
+"q": "Dánský fyzik, autor planetárního modelu atomu s kvantovanými drahami",
+"a": "Niels Bohr",
+"init": "N. B.",
+"alt": [
+"Bohr"
+]
+},
+{
+"id": "ved039",
+"cat": "ved",
+"d": 3,
+"q": "Skotský strojní inženýr, který zdokonalil parní stroj",
+"a": "James Watt",
+"init": "J. W.",
+"alt": [
+"Watt"
+]
+},
+{
+"id": "ved040",
+"cat": "ved",
+"d": 3,
+"q": "Skotský bakteriolog, objevitel penicilinu",
+"a": "Alexander Fleming",
+"init": "A. F.",
+"alt": [
+"Fleming"
+]
+},
+{
+"id": "ved041",
+"cat": "ved",
+"d": 3,
+"q": "Britský matematik, který se podílel na rozluštění šifry Enigma",
+"a": "Alan Turing",
+"init": "A. T.",
+"alt": [
+"Turing"
+]
+},
+{
+"id": "ved042",
+"cat": "ved",
+"d": 3,
+"q": "Italský fyzik, autor prvního elektrického článku",
+"a": "Alessandro Volta",
+"init": "A. V.",
+"alt": [
+"Volta"
+]
+},
+{
+"id": "kul001",
+"cat": "kul",
+"d": 1,
+"q": "Anglický dramatik, autor Romea a Julie a Hamleta",
+"a": "William Shakespeare",
+"init": "W. S.",
+"alt": [
+"Shakespeare"
+]
+},
+{
+"id": "kul002",
+"cat": "kul",
+"d": 1,
+"q": "Autorka románu Babička",
+"a": "Božena Němcová",
+"init": "B. N.",
+"alt": [
+"Němcová"
+]
+},
+{
+"id": "kul003",
+"cat": "kul",
+"d": 1,
+"q": "Autor Osudů dobrého vojáka Švejka",
+"a": "Jaroslav Hašek",
+"init": "J. H.",
+"alt": [
+"Hašek"
+]
+},
+{
+"id": "kul004",
+"cat": "kul",
+"d": 1,
+"q": "Autor romantické básně Máj",
+"a": "Karel Hynek Mácha",
+"init": "K. H. M.",
+"alt": [
+"Mácha"
+]
+},
+{
+"id": "kul005",
+"cat": "kul",
+"d": 1,
+"q": "Renesanční autor obrazu Mona Lisa",
+"a": "Leonardo da Vinci",
+"init": "L. d. V.",
+"alt": [
+"Leonardo"
+]
+},
+{
+"id": "kul006",
+"cat": "kul",
+"d": 1,
+"q": "Autorka sedmidílné série o Harrym Potterovi",
+"a": "J. K. Rowlingová",
+"init": "J. K. R.",
+"alt": [
+"J. K. Rowling",
+"Rowlingová",
+"Rowling"
+]
+},
+{
+"id": "kul007",
+"cat": "kul",
+"d": 1,
+"q": "Autor dramatu R.U.R., v němž vystupují roboti",
+"a": "Karel Čapek",
+"init": "K. Č.",
+"alt": [
+"Čapek"
+]
+},
+{
+"id": "kul008",
+"cat": "kul",
+"d": 1,
+"q": "Secesní malíř, autor cyklu Slovanská epopej",
+"a": "Alfons Mucha",
+"init": "A. M.",
+"alt": [
+"Mucha"
+]
+},
+{
+"id": "kul009",
+"cat": "kul",
+"d": 1,
+"q": "Autor cyklu symfonických básní Má vlast",
+"a": "Bedřich Smetana",
+"init": "B. S.",
+"alt": [
+"Smetana"
+]
+},
+{
+"id": "kul010",
+"cat": "kul",
+"d": 1,
+"q": "Pražská scéna u Vltavy, kde zazněla opera Libuše při otevření",
+"a": "Národní divadlo",
+"init": "N. D.",
+"alt": []
+},
+{
+"id": "kul011",
+"cat": "kul",
+"d": 1,
+"q": "Skladatel Deváté symfonie s Ódou na radost",
+"a": "Ludwig van Beethoven",
+"init": "L. v. B.",
+"alt": [
+"Beethoven"
+]
+},
+{
+"id": "kul012",
+"cat": "kul",
+"d": 1,
+"q": "Skladatel Symfonie Z nového světa a opery Rusalka",
+"a": "Antonín Dvořák",
+"init": "A. D.",
+"alt": [
+"Dvořák"
+]
+},
+{
+"id": "kul013",
+"cat": "kul",
+"d": 1,
+"q": "Autor Pána prstenů a Hobita",
+"a": "Tolkien",
+"init": "T.",
+"alt": [
+"J. R. R. Tolkien",
+"John Ronald Reuel Tolkien"
+]
+},
+{
+"id": "kul014",
+"cat": "kul",
+"d": 1,
+"q": "Starořecký básník, autor Odysseie a Iliady",
+"a": "Homér",
+"init": "H.",
+"alt": [
+"Homer"
+]
+},
+{
+"id": "kul015",
+"cat": "kul",
+"d": 1,
+"q": "Nizozemský malíř Slunečnic a Hvězdné noci",
+"a": "Vincent van Gogh",
+"init": "V. v. G.",
+"alt": [
+"Van Gogh",
+"Gogh"
+]
+},
+{
+"id": "kul016",
+"cat": "kul",
+"d": 1,
+"q": "Loutka, syn pana Spejbla",
+"a": "Hurvínek",
+"init": "H.",
+"alt": []
+},
+{
+"id": "kul017",
+"cat": "kul",
+"d": 1,
+"q": "Pařížské muzeum, v němž visí Mona Lisa",
+"a": "Louvre",
+"init": "L.",
+"alt": []
+},
+{
+"id": "kul018",
+"cat": "kul",
+"d": 2,
+"q": "Španělský malíř obrazu Guernica",
+"a": "Pablo Picasso",
+"init": "P. P.",
+"alt": [
+"Picasso"
+]
+},
+{
+"id": "kul019",
+"cat": "kul",
+"d": 2,
+"q": "Německý básník, autor Fausta",
+"a": "Johann Wolfgang Goethe",
+"init": "J. W. G.",
+"alt": [
+"Goethe"
+]
+},
+{
+"id": "kul020",
+"cat": "kul",
+"d": 2,
+"q": "Ruský autor Zločinu a trestu",
+"a": "Fjodor Dostojevskij",
+"init": "F. D.",
+"alt": [
+"Dostojevskij",
+"Dostojevský"
+]
+},
+{
+"id": "kul021",
+"cat": "kul",
+"d": 2,
+"q": "Autor Čtvera ročních dob, benátský skladatel",
+"a": "Antonio Vivaldi",
+"init": "A. V.",
+"alt": [
+"Vivaldi"
+]
+},
+{
+"id": "kul022",
+"cat": "kul",
+"d": 2,
+"q": "Katalánský architekt chrámu Sagrada Família",
+"a": "Antoni Gaudí",
+"init": "A. G.",
+"alt": [
+"Gaudí",
+"Gaudi"
+]
+},
+{
+"id": "kul023",
+"cat": "kul",
+"d": 2,
+"q": "Dánský pohádkář, autor Malé mořské víly",
+"a": "Hans Christian Andersen",
+"init": "H. Ch. A.",
+"alt": [
+"Andersen"
+]
+},
+{
+"id": "kul024",
+"cat": "kul",
+"d": 2,
+"q": "Autor básnické sbírky Kytice",
+"a": "Karel Jaromír Erben",
+"init": "K. J. E.",
+"alt": [
+"Erben"
+]
+},
+{
+"id": "kul025",
+"cat": "kul",
+"d": 2,
+"q": "Ilustrátor knih o Mikešovi a Švejkovi, malíř venkova",
+"a": "Josef Lada",
+"init": "J. L.",
+"alt": [
+"Lada"
+]
+},
+{
+"id": "kul026",
+"cat": "kul",
+"d": 2,
+"q": "Italské město s proslulou šikmou věží",
+"a": "Pisa",
+"init": "P.",
+"alt": []
+},
+{
+"id": "kul027",
+"cat": "kul",
+"d": 2,
+"q": "Autor Malé noční hudby a Kouzelné flétny",
+"a": "Wolfgang Amadeus Mozart",
+"init": "W. A. M.",
+"alt": [
+"Mozart"
+]
+},
+{
+"id": "kul028",
+"cat": "kul",
+"d": 2,
+"q": "Ruský autor baletu Labutí jezero",
+"a": "Petr Iljič Čajkovskij",
+"init": "P. I. Č.",
+"alt": [
+"Čajkovskij",
+"Čajkovský"
+]
+},
+{
+"id": "kul029",
+"cat": "kul",
+"d": 2,
+"q": "Kolumbijský autor románu Sto roků samoty",
+"a": "Gabriel García Márquez",
+"init": "G. G. M.",
+"alt": [
+"García Márquez",
+"Márquez",
+"Gabriel Garcia Marquez"
+]
+},
+{
+"id": "kul030",
+"cat": "kul",
+"d": 2,
+"q": "Britský autor antiutopie 1984 a Farmy zvířat",
+"a": "George Orwell",
+"init": "G. O.",
+"alt": [
+"Orwell"
+]
+},
+{
+"id": "kul031",
+"cat": "kul",
+"d": 2,
+"q": "Pražský německy píšící autor Procesu a Zámku",
+"a": "Franz Kafka",
+"init": "F. K.",
+"alt": [
+"Kafka"
+]
+},
+{
+"id": "kul032",
+"cat": "kul",
+"d": 2,
+"q": "Španělský autor románu o rytíři smutné postavy Donu Quijotovi",
+"a": "Miguel de Cervantes",
+"init": "M. d. C.",
+"alt": [
+"Cervantes"
+]
+},
+{
+"id": "kul033",
+"cat": "kul",
+"d": 2,
+"q": "Český básník, nositel Nobelovy ceny za literaturu z roku 1984",
+"a": "Jaroslav Seifert",
+"init": "J. S.",
+"alt": [
+"Seifert"
+]
+},
+{
+"id": "kul034",
+"cat": "kul",
+"d": 2,
+"q": "Autor her Zahradní slavnost a Audience, pozdější prezident",
+"a": "Václav Havel",
+"init": "V. H.",
+"alt": [
+"Havel"
+]
+},
+{
+"id": "kul035",
+"cat": "kul",
+"d": 3,
+"q": "Slovinský architekt, který upravoval Pražský hrad",
+"a": "Jože Plečnik",
+"init": "J. P.",
+"alt": [
+"Plečnik",
+"Josip Plečnik"
+]
+},
+{
+"id": "kul036",
+"cat": "kul",
+"d": 3,
+"q": "Florentský autor Božské komedie",
+"a": "Dante Alighieri",
+"init": "D. A.",
+"alt": [
+"Dante"
+]
+},
+{
+"id": "kul037",
+"cat": "kul",
+"d": 3,
+"q": "Ruský autor románu Mistr a Markétka",
+"a": "Michail Bulgakov",
+"init": "M. B.",
+"alt": [
+"Bulgakov"
+]
+},
+{
+"id": "kul038",
+"cat": "kul",
+"d": 3,
+"q": "Rakouský malíř secese, autor obrazu Polibek",
+"a": "Gustav Klimt",
+"init": "G. K.",
+"alt": [
+"Klimt"
+]
+},
+{
+"id": "kul039",
+"cat": "kul",
+"d": 3,
+"q": "Norský malíř, autor obrazu Výkřik",
+"a": "Edvard Munch",
+"init": "E. M.",
+"alt": [
+"Munch"
+]
+},
+{
+"id": "kul040",
+"cat": "kul",
+"d": 3,
+"q": "Britská autorka románu Pýcha a předsudek",
+"a": "Jane Austenová",
+"init": "J. A.",
+"alt": [
+"Jane Austen",
+"Austenová",
+"Austen"
+]
+},
+{
+"id": "kul041",
+"cat": "kul",
+"d": 3,
+"q": "Francouzský autor Boléra",
+"a": "Maurice Ravel",
+"init": "M. R.",
+"alt": [
+"Ravel"
+]
+},
+{
+"id": "kul042",
+"cat": "kul",
+"d": 3,
+"q": "Renesanční sochař, autor Davida z Florencie a fresek Sixtinské kaple",
+"a": "Michelangelo Buonarroti",
+"init": "M. B.",
+"alt": [
+"Michelangelo"
+]
+},
+{
+"id": "fil001",
+"cat": "fil",
+"d": 1,
+"q": "Britská čtveřice z Liverpoolu s Lennonem a McCartneym",
+"a": "The Beatles",
+"init": "T. B.",
+"alt": [
+"Beatles"
+]
+},
+{
+"id": "fil002",
+"cat": "fil",
+"d": 1,
+"q": "Americký Král rokenrolu, zpěvák písně Jailhouse Rock",
+"a": "Elvis Presley",
+"init": "E. P.",
+"alt": [
+"Elvis",
+"Presley"
+]
+},
+{
+"id": "fil003",
+"cat": "fil",
+"d": 1,
+"q": "Spielbergův film z roku 1993 o dinosaurech na ostrově",
+"a": "Jurský park",
+"init": "J. P.",
+"alt": []
+},
+{
+"id": "fil004",
+"cat": "fil",
+"d": 1,
+"q": "Animovaný film Disneyho o lvíčeti Simbovi",
+"a": "Lví král",
+"init": "L. K.",
+"alt": []
+},
+{
+"id": "fil005",
+"cat": "fil",
+"d": 1,
+"q": "Čarodějnický student s jizvou ve tvaru blesku",
+"a": "Harry Potter",
+"init": "H. P.",
+"alt": [
+"Harry"
+]
+},
+{
+"id": "fil006",
+"cat": "fil",
+"d": 1,
+"q": "Americký režisér filmů Čelisti, E.T. a Schindlerův seznam",
+"a": "Steven Spielberg",
+"init": "S. S.",
+"alt": [
+"Spielberg"
+]
+},
+{
+"id": "fil007",
+"cat": "fil",
+"d": 1,
+"q": "Zpěvák kapely Queen, autor Bohemian Rhapsody a zpěv We Are the Champions",
+"a": "Freddie Mercury",
+"init": "F. M.",
+"alt": [
+"Mercury"
+]
+},
+{
+"id": "fil008",
+"cat": "fil",
+"d": 1,
+"q": "Český film z roku 1999 o dvou rodinách v roce 1968, režie Jan Hřebejk",
+"a": "Pelíšky",
+"init": "P.",
+"alt": []
+},
+{
+"id": "fil009",
+"cat": "fil",
+"d": 1,
+"q": "Americká filmová cena v podobě zlaté sošky",
+"a": "Oscar",
+"init": "O.",
+"alt": [
+"Oscary"
+]
+},
+{
+"id": "fil010",
+"cat": "fil",
+"d": 1,
+"q": "Sci-fi film z roku 1999, v němž Neo volí mezi pilulkami",
+"a": "Matrix",
+"init": "M.",
+"alt": []
+},
+{
+"id": "fil011",
+"cat": "fil",
+"d": 1,
+"q": "Britská hardrocková kapela, autorka Smoke on the Water",
+"a": "Deep Purple",
+"init": "D. P.",
+"alt": []
+},
+{
+"id": "fil012",
+"cat": "fil",
+"d": 1,
+"q": "Britská zpěvačka, album 21 a píseň Hello",
+"a": "Adele",
+"init": "A.",
+"alt": []
+},
+{
+"id": "fil013",
+"cat": "fil",
+"d": 1,
+"q": "Filmová trilogie Petera Jacksona o Prstenu moci",
+"a": "Pán prstenů",
+"init": "P. P.",
+"alt": []
+},
+{
+"id": "fil014",
+"cat": "fil",
+"d": 1,
+"q": "Disneyho animák o sestrách Else a Anně",
+"a": "Ledové království",
+"init": "L. K.",
+"alt": []
+},
+{
+"id": "fil015",
+"cat": "fil",
+"d": 1,
+"q": "Herec, který jako první hrál Jamese Bonda ve filmu",
+"a": "Sean Connery",
+"init": "S. C.",
+"alt": [
+"Connery"
+]
+},
+{
+"id": "fil016",
+"cat": "fil",
+"d": 1,
+"q": "Animovaný film o zeleném zlobrovi a oslu",
+"a": "Shrek",
+"init": "S.",
+"alt": []
+},
+{
+"id": "fil017",
+"cat": "fil",
+"d": 1,
+"q": "Americká zpěvačka, píseň Like a Virgin, přezdívaná Královna popu",
+"a": "Madonna",
+"init": "M.",
+"alt": []
+},
+{
+"id": "fil018",
+"cat": "fil",
+"d": 2,
+"q": "Americký režisér filmů Pulp Fiction a Kill Bill",
+"a": "Quentin Tarantino",
+"init": "Q. T.",
+"alt": [
+"Tarantino"
+]
+},
+{
+"id": "fil019",
+"cat": "fil",
+"d": 2,
+"q": "Britská rocková skupina s Mickem Jaggerem",
+"a": "The Rolling Stones",
+"init": "T. R. S.",
+"alt": [
+"Rolling Stones"
+]
+},
+{
+"id": "fil020",
+"cat": "fil",
+"d": 2,
+"q": "Americký herec, hlavní hvězda filmu Forrest Gump",
+"a": "Tom Hanks",
+"init": "T. H.",
+"alt": [
+"Hanks"
+]
+},
+{
+"id": "fil021",
+"cat": "fil",
+"d": 2,
+"q": "Americký zpěvák, který nazpíval Thriller a nazývaný Král popu",
+"a": "Michael Jackson",
+"init": "M. J.",
+"alt": [
+"Jackson"
+]
+},
+{
+"id": "fil022",
+"cat": "fil",
+"d": 2,
+"q": "Český režisér filmů Ostře sledované vlaky a Postřižiny",
+"a": "Jiří Menzel",
+"init": "J. M.",
+"alt": [
+"Menzel"
+]
+},
+{
+"id": "fil023",
+"cat": "fil",
+"d": 2,
+"q": "Český film z roku 1996 o dirigentovi a ruském chlapci, získal Oscara",
+"a": "Kolja",
+"init": "K.",
+"alt": []
+},
+{
+"id": "fil024",
+"cat": "fil",
+"d": 2,
+"q": "Zpěvák kapely Nirvana, píseň Smells Like Teen Spirit",
+"a": "Kurt Cobain",
+"init": "K. C.",
+"alt": [
+"Cobain"
+]
+},
+{
+"id": "fil025",
+"cat": "fil",
+"d": 2,
+"q": "Český zpěvák, Zlatý slavík, píseň Lady Carneval",
+"a": "Karel Gott",
+"init": "K. G.",
+"alt": [
+"Gott"
+]
+},
+{
+"id": "fil026",
+"cat": "fil",
+"d": 2,
+"q": "Britský režisér Psycha, Ptáků a Okna do dvora",
+"a": "Alfred Hitchcock",
+"init": "A. H.",
+"alt": [
+"Hitchcock"
+]
+},
+{
+"id": "fil027",
+"cat": "fil",
+"d": 2,
+"q": "Kavárna z amerického seriálu Přátelé",
+"a": "Central Perk",
+"init": "C. P.",
+"alt": []
+},
+{
+"id": "fil028",
+"cat": "fil",
+"d": 2,
+"q": "Britská kapela, zpěvák Freddie Mercury",
+"a": "Queen",
+"init": "Q.",
+"alt": []
+},
+{
+"id": "fil029",
+"cat": "fil",
+"d": 2,
+"q": "Novozélandský herec, který hrál hlavní roli ve filmu Gladiátor",
+"a": "Russell Crowe",
+"init": "R. C.",
+"alt": [
+"Crowe"
+]
+},
+{
+"id": "fil030",
+"cat": "fil",
+"d": 2,
+"q": "Člen Beatles, autor písně Imagine",
+"a": "John Lennon",
+"init": "J. L.",
+"alt": [
+"Lennon"
+]
+},
+{
+"id": "fil031",
+"cat": "fil",
+"d": 2,
+"q": "Francouzská pěvkyně, písně La vie en rose",
+"a": "Édith Piaf",
+"init": "É. P.",
+"alt": [
+"Edith Piaf",
+"Piaf"
+]
+},
+{
+"id": "fil032",
+"cat": "fil",
+"d": 2,
+"q": "Herec, který hrál Hannibala Lectera v Mlčení jehňátek",
+"a": "Anthony Hopkins",
+"init": "A. H.",
+"alt": [
+"Hopkins"
+]
+},
+{
+"id": "fil033",
+"cat": "fil",
+"d": 2,
+"q": "Švédská čtveřice s hity Dancing Queen a Mamma Mia",
+"a": "ABBA",
+"init": "A.",
+"alt": [
+"Abba"
+]
+},
+{
+"id": "fil034",
+"cat": "fil",
+"d": 2,
+"q": "Animovaný film o rybce, kterou hledá otec",
+"a": "Hledá se Nemo",
+"init": "H. s. N.",
+"alt": [
+"Nemo"
+]
+},
+{
+"id": "fil035",
+"cat": "fil",
+"d": 3,
+"q": "Hitchcockův horor z roku 1960 se slavnou scénou ve sprše",
+"a": "Psycho",
+"init": "P.",
+"alt": []
+},
+{
+"id": "fil036",
+"cat": "fil",
+"d": 3,
+"q": "Český režisér filmu Údolí včel a Marketa Lazarová",
+"a": "František Vláčil",
+"init": "F. V.",
+"alt": [
+"Vláčil"
+]
+},
+{
+"id": "fil037",
+"cat": "fil",
+"d": 3,
+"q": "Americký režisér a herec filmu Občan Kane",
+"a": "Orson Welles",
+"init": "O. W.",
+"alt": [
+"Welles"
+]
+},
+{
+"id": "fil038",
+"cat": "fil",
+"d": 3,
+"q": "Americký režisér filmu Kmotr",
+"a": "Francis Ford Coppola",
+"init": "F. F. C.",
+"alt": [
+"Coppola"
+]
+},
+{
+"id": "fil039",
+"cat": "fil",
+"d": 3,
+"q": "Italský skladatel hudby k westernu Hodný, zlý a ošklivý",
+"a": "Ennio Morricone",
+"init": "E. M.",
+"alt": [
+"Morricone"
+]
+},
+{
+"id": "fil040",
+"cat": "fil",
+"d": 3,
+"q": "Zpěvák irské skupiny U2",
+"a": "Bono",
+"init": "B.",
+"alt": []
+},
+{
+"id": "fil041",
+"cat": "fil",
+"d": 3,
+"q": "Britská progresivní skupina, album The Dark Side of the Moon",
+"a": "Pink Floyd",
+"init": "P. F.",
+"alt": []
+},
+{
+"id": "fil042",
+"cat": "fil",
+"d": 3,
+"q": "Český režisér filmu Přelet nad kukaččím hnízdem",
+"a": "Miloš Forman",
+"init": "M. F.",
+"alt": [
+"Forman"
+]
+},
+{
+"id": "spo001",
+"cat": "spo",
+"d": 1,
+"q": "Sport, ve kterém se střílí míč do koše",
+"a": "Basketbal",
+"init": "B.",
+"alt": []
+},
+{
+"id": "spo002",
+"cat": "spo",
+"d": 1,
+"q": "Sport, ve kterém se hraje o Stanleyův pohár",
+"a": "Lední hokej",
+"init": "L. H.",
+"alt": [
+"Hokej"
+]
+},
+{
+"id": "spo003",
+"cat": "spo",
+"d": 1,
+"q": "Město konání olympijských her v roce 2000",
+"a": "Sydney",
+"init": "S.",
+"alt": []
+},
+{
+"id": "spo004",
+"cat": "spo",
+"d": 1,
+"q": "Země, která vyhrála mistrovství světa ve fotbale v roce 2014",
+"a": "Německo",
+"init": "N.",
+"alt": []
+},
+{
+"id": "spo005",
+"cat": "spo",
+"d": 1,
+"q": "Italský klub z Turína přezdívaný Stará dáma",
+"a": "Juventus",
+"init": "J.",
+"alt": [
+"Juventus Turín"
+]
+},
+{
+"id": "spo006",
+"cat": "spo",
+"d": 1,
+"q": "Švýcarský tenista s dvaceti grandslamovými tituly",
+"a": "Roger Federer",
+"init": "R. F.",
+"alt": [
+"Federer"
+]
+},
+{
+"id": "spo007",
+"cat": "spo",
+"d": 1,
+"q": "Český brankář, dlouholetý hráč Chelsea a Arsenalu",
+"a": "Petr Čech",
+"init": "P. Č.",
+"alt": [
+"Čech"
+]
+},
+{
+"id": "spo008",
+"cat": "spo",
+"d": 1,
+"q": "Sport s košíčkem peřím a raketami přes síť",
+"a": "Badminton",
+"init": "B.",
+"alt": []
+},
+{
+"id": "spo009",
+"cat": "spo",
+"d": 1,
+"q": "Český oštěpař, trojnásobný olympijský vítěz",
+"a": "Jan Železný",
+"init": "J. Ž.",
+"alt": [
+"Železný"
+]
+},
+{
+"id": "spo010",
+"cat": "spo",
+"d": 1,
+"q": "Sport s jamkami a hůlkami",
+"a": "Golf",
+"init": "G.",
+"alt": []
+},
+{
+"id": "spo011",
+"cat": "spo",
+"d": 1,
+"q": "Argentinský fotbalista, mistr světa 2022",
+"a": "Lionel Messi",
+"init": "L. M.",
+"alt": [
+"Messi"
+]
+},
+{
+"id": "spo012",
+"cat": "spo",
+"d": 1,
+"q": "Brazilský fotbalista, trojnásobný mistr světa, přezdívka Černá perla",
+"a": "Pelé",
+"init": "P.",
+"alt": [
+"Pele"
+]
+},
+{
+"id": "spo013",
+"cat": "spo",
+"d": 1,
+"q": "Nejslavnější tenisový turnaj na trávě",
+"a": "Wimbledon",
+"init": "W.",
+"alt": []
+},
+{
+"id": "spo014",
+"cat": "spo",
+"d": 1,
+"q": "Bojový sport, v němž se vítězí ippon",
+"a": "Judo",
+"init": "J.",
+"alt": []
+},
+{
+"id": "spo015",
+"cat": "spo",
+"d": 1,
+"q": "Nejpopulárnější sport světa s brankami a míčem",
+"a": "Fotbal",
+"init": "F.",
+"alt": []
+},
+{
+"id": "spo016",
+"cat": "spo",
+"d": 1,
+"q": "Sport, ve kterém se počítá 15, 30, 40",
+"a": "Tenis",
+"init": "T.",
+"alt": []
+},
+{
+"id": "spo017",
+"cat": "spo",
+"d": 1,
+"q": "Americká profesionální basketbalová liga",
+"a": "NBA",
+"init": "N.",
+"alt": []
+},
+{
+"id": "spo018",
+"cat": "spo",
+"d": 2,
+"q": "Česká lyžařka a snowboardistka, dvě zlata na olympiádě v Pchjongčchangu 2018",
+"a": "Ester Ledecká",
+"init": "E. L.",
+"alt": [
+"Ledecká"
+]
+},
+{
+"id": "spo019",
+"cat": "spo",
+"d": 2,
+"q": "Česká tenistka, wimbledonská vítězka z let 2011 a 2014",
+"a": "Petra Kvitová",
+"init": "P. K.",
+"alt": [
+"Kvitová"
+]
+},
+{
+"id": "spo020",
+"cat": "spo",
+"d": 2,
+"q": "Český brankář, zlato z Nagana 1998",
+"a": "Dominik Hašek",
+"init": "D. H.",
+"alt": [
+"Hašek"
+]
+},
+{
+"id": "spo021",
+"cat": "spo",
+"d": 2,
+"q": "Grandslamový turnaj na antuce v Paříži",
+"a": "Roland Garros",
+"init": "R. G.",
+"alt": [
+"French Open"
+]
+},
+{
+"id": "spo022",
+"cat": "spo",
+"d": 2,
+"q": "Jamajský sprinter, osminásobný olympijský vítěz",
+"a": "Usain Bolt",
+"init": "U. B.",
+"alt": [
+"Bolt"
+]
+},
+{
+"id": "spo023",
+"cat": "spo",
+"d": 2,
+"q": "Země, v níž se konala letní olympiáda roku 2008",
+"a": "Čína",
+"init": "Č.",
+"alt": []
+},
+{
+"id": "spo024",
+"cat": "spo",
+"d": 2,
+"q": "Bílý španělský fotbalový klub z Madridu",
+"a": "Real Madrid",
+"init": "R. M.",
+"alt": []
+},
+{
+"id": "spo025",
+"cat": "spo",
+"d": 2,
+"q": "Španělský klub z Katalánska, domov Camp Nou",
+"a": "FC Barcelona",
+"init": "F. B.",
+"alt": [
+"Barcelona"
+]
+},
+{
+"id": "spo026",
+"cat": "spo",
+"d": 2,
+"q": "Země, kde vznikl moderní fotbal",
+"a": "Anglie",
+"init": "A.",
+"alt": []
+},
+{
+"id": "spo027",
+"cat": "spo",
+"d": 2,
+"q": "Americký boxer, původním jménem Cassius Clay",
+"a": "Muhammad Ali",
+"init": "M. A.",
+"alt": [
+"Ali"
+]
+},
+{
+"id": "spo028",
+"cat": "spo",
+"d": 2,
+"q": "Český běžec, tři zlata na olympiádě 1952, přezdívaný Lokomotiva",
+"a": "Emil Zátopek",
+"init": "E. Z.",
+"alt": [
+"Zátopek"
+]
+},
+{
+"id": "spo029",
+"cat": "spo",
+"d": 2,
+"q": "Zimní sport spojující běh na lyžích a střelbu",
+"a": "Biatlon",
+"init": "B.",
+"alt": []
+},
+{
+"id": "spo030",
+"cat": "spo",
+"d": 2,
+"q": "Země, ve které vzniklo judo",
+"a": "Japonsko",
+"init": "J.",
+"alt": []
+},
+{
+"id": "spo031",
+"cat": "spo",
+"d": 2,
+"q": "Hlavní město letní olympiády roku 2012",
+"a": "Londýn",
+"init": "L.",
+"alt": []
+},
+{
+"id": "spo032",
+"cat": "spo",
+"d": 2,
+"q": "Starověké řecké místo, kde se konaly první olympijské hry",
+"a": "Olympie",
+"init": "O.",
+"alt": []
+},
+{
+"id": "spo033",
+"cat": "spo",
+"d": 2,
+"q": "Město, kde se konaly první novodobé olympijské hry roku 1896",
+"a": "Atény",
+"init": "A.",
+"alt": []
+},
+{
+"id": "spo034",
+"cat": "spo",
+"d": 2,
+"q": "Sport s tágem a koulemi na zeleném stole",
+"a": "Kulečník",
+"init": "K.",
+"alt": [
+"Biliár"
+]
+},
+{
+"id": "spo035",
+"cat": "spo",
+"d": 3,
+"q": "Švýcarské město, sídlo Mezinárodního olympijského výboru",
+"a": "Lausanne",
+"init": "L.",
+"alt": [
+"Lausanne"
+]
+},
+{
+"id": "spo036",
+"cat": "spo",
+"d": 3,
+"q": "Francouzský baron, obnovitel novodobých olympijských her",
+"a": "Pierre de Coubertin",
+"init": "P. d. C.",
+"alt": [
+"Coubertin"
+]
+},
+{
+"id": "spo037",
+"cat": "spo",
+"d": 3,
+"q": "Česká gymnastka se sedmi olympijskými zlaty",
+"a": "Věra Čáslavská",
+"init": "V. Č.",
+"alt": [
+"Čáslavská"
+]
+},
+{
+"id": "spo038",
+"cat": "spo",
+"d": 3,
+"q": "Argentinský fotbalista s Rukou boží z roku 1986",
+"a": "Diego Maradona",
+"init": "D. M.",
+"alt": [
+"Maradona"
+]
+},
+{
+"id": "spo039",
+"cat": "spo",
+"d": 3,
+"q": "Česko-americká tenistka s osmnácti tituly ve dvouhře na grandslamu",
+"a": "Martina Navrátilová",
+"init": "M. N.",
+"alt": [
+"Navrátilová"
+]
+},
+{
+"id": "spo040",
+"cat": "spo",
+"d": 3,
+"q": "Kanadský hokejista přezdívaný Velký, číslo 99",
+"a": "Wayne Gretzky",
+"init": "W. G.",
+"alt": [
+"Gretzky"
+]
+},
+{
+"id": "spo041",
+"cat": "spo",
+"d": 3,
+"q": "Americký plavec s dvaceti třemi olympijskými zlaty",
+"a": "Michael Phelps",
+"init": "M. P.",
+"alt": [
+"Phelps"
+]
+},
+{
+"id": "spo042",
+"cat": "spo",
+"d": 3,
+"q": "Sport s ovály na ledě, kameny a smetáky",
+"a": "Curling",
+"init": "C.",
+"alt": []
+},
+{
+"id": "cz001",
+"cat": "cz",
+"d": 1,
+"q": "Hlavní město České republiky",
+"a": "Praha",
+"init": "P.",
+"alt": []
+},
+{
+"id": "cz002",
+"cat": "cz",
+"d": 1,
+"q": "Druhé největší město Česka, sídlo ústavního soudu",
+"a": "Brno",
+"init": "B.",
+"alt": []
+},
+{
+"id": "cz003",
+"cat": "cz",
+"d": 1,
+"q": "Rozsáhlý hradní komplex nad Vltavou, sídlo prezidenta",
+"a": "Pražský hrad",
+"init": "P. H.",
+"alt": [
+"Hrad"
+]
+},
+{
+"id": "cz004",
+"cat": "cz",
+"d": 1,
+"q": "Kamenný most spojující Staré Město a Malou Stranu",
+"a": "Karlův most",
+"init": "K. M.",
+"alt": []
+},
+{
+"id": "cz005",
+"cat": "cz",
+"d": 1,
+"q": "Pohoří na severu Česka, v němž je Sněžka",
+"a": "Krkonoše",
+"init": "K.",
+"alt": []
+},
+{
+"id": "cz006",
+"cat": "cz",
+"d": 1,
+"q": "Měna Česka",
+"a": "Koruna česká",
+"init": "K. Č.",
+"alt": [
+"Koruna",
+"Kč"
+]
+},
+{
+"id": "cz007",
+"cat": "cz",
+"d": 1,
+"q": "Pražské náměstí s orlojem",
+"a": "Staroměstské náměstí",
+"init": "S. N.",
+"alt": []
+},
+{
+"id": "cz008",
+"cat": "cz",
+"d": 1,
+"q": "Hrad u Berouna, který Karel IV. zbudoval pro korunovační klenoty",
+"a": "Karlštejn",
+"init": "K.",
+"alt": []
+},
+{
+"id": "cz009",
+"cat": "cz",
+"d": 1,
+"q": "Hora v Polabí, na kterou podle pověsti vystoupil praotec Čech",
+"a": "Říp",
+"init": "Ř.",
+"alt": []
+},
+{
+"id": "cz010",
+"cat": "cz",
+"d": 1,
+"q": "Stát, s nímž se Česko rozdělilo v roce 1993",
+"a": "Slovensko",
+"init": "S.",
+"alt": []
+},
+{
+"id": "cz011",
+"cat": "cz",
+"d": 1,
+"q": "Pražské náměstí se sochou svatého Václava na koni",
+"a": "Václavské náměstí",
+"init": "V. N.",
+"alt": []
+},
+{
+"id": "cz012",
+"cat": "cz",
+"d": 1,
+"q": "Kreslená postava Zdeňka Milera, malý hrabavý živočich v kalhotkách",
+"a": "Krteček",
+"init": "K.",
+"alt": [
+"Krtek"
+]
+},
+{
+"id": "cz013",
+"cat": "cz",
+"d": 1,
+"q": "Dvojice králíků z večerníčku, vyskakují z klobouku",
+"a": "Bob a Bobek",
+"init": "B. a. B.",
+"alt": []
+},
+{
+"id": "cz014",
+"cat": "cz",
+"d": 1,
+"q": "Bylinný likér z Karlových Varů",
+"a": "Becherovka",
+"init": "B.",
+"alt": []
+},
+{
+"id": "cz015",
+"cat": "cz",
+"d": 1,
+"q": "Moravskoslezská metropole, město hutí a dolů",
+"a": "Ostrava",
+"init": "O.",
+"alt": []
+},
+{
+"id": "cz016",
+"cat": "cz",
+"d": 1,
+"q": "Západočeské město, kde se vaří Prazdroj",
+"a": "Plzeň",
+"init": "P.",
+"alt": []
+},
+{
+"id": "cz017",
+"cat": "cz",
+"d": 1,
+"q": "Hanácká metropole se sloupem Nejsvětější Trojice",
+"a": "Olomouc",
+"init": "O.",
+"alt": []
+},
+{
+"id": "cz018",
+"cat": "cz",
+"d": 2,
+"q": "Pražský kopec s rozhlednou připomínající Eiffelovu věž",
+"a": "Petřín",
+"init": "P.",
+"alt": []
+},
+{
+"id": "cz019",
+"cat": "cz",
+"d": 2,
+"q": "Pražská čtvrť kolem Pražského hradu s Lorettou a Strahovem",
+"a": "Hradčany",
+"init": "H.",
+"alt": []
+},
+{
+"id": "cz020",
+"cat": "cz",
+"d": 2,
+"q": "Jihočeské město, domov piva Budvar",
+"a": "České Budějovice",
+"init": "Č. B.",
+"alt": [
+"Budějovice"
+]
+},
+{
+"id": "cz021",
+"cat": "cz",
+"d": 2,
+"q": "Nejvyšší hora Jeseníků a celé Moravy",
+"a": "Praděd",
+"init": "P.",
+"alt": []
+},
+{
+"id": "cz022",
+"cat": "cz",
+"d": 2,
+"q": "Největší přírodní pískovcová brána v Evropě v Českém Švýcarsku",
+"a": "Pravčická brána",
+"init": "P. B.",
+"alt": []
+},
+{
+"id": "cz023",
+"cat": "cz",
+"d": 2,
+"q": "Hluboká propast v Moravském krasu",
+"a": "Macocha",
+"init": "M.",
+"alt": []
+},
+{
+"id": "cz024",
+"cat": "cz",
+"d": 2,
+"q": "Zlínský podnikatel, zakladatel obuvnického impéria",
+"a": "Tomáš Baťa",
+"init": "T. B.",
+"alt": [
+"Baťa"
+]
+},
+{
+"id": "cz025",
+"cat": "cz",
+"d": 2,
+"q": "Počáteční slova české hymny",
+"a": "Kde domov můj",
+"init": "K. D. M.",
+"alt": []
+},
+{
+"id": "cz026",
+"cat": "cz",
+"d": 2,
+"q": "Hlavní gotická katedrála na Pražském hradě",
+"a": "Katedrála svatého Víta",
+"init": "K. S. V.",
+"alt": [
+"Chrám svatého Víta",
+"Katedrála sv. Víta",
+"Svatý Vít"
+]
+},
+{
+"id": "cz027",
+"cat": "cz",
+"d": 2,
+"q": "Lázeňské město s kolonádou a pramenem Vřídlo",
+"a": "Karlovy Vary",
+"init": "K. V.",
+"alt": [
+"Karlsbad"
+]
+},
+{
+"id": "cz028",
+"cat": "cz",
+"d": 2,
+"q": "Hrad v Brně, dříve věznice",
+"a": "Špilberk",
+"init": "Š.",
+"alt": []
+},
+{
+"id": "cz029",
+"cat": "cz",
+"d": 2,
+"q": "Středočeské město se stříbrnými doly a chrámem svaté Barbory",
+"a": "Kutná Hora",
+"init": "K. H.",
+"alt": []
+},
+{
+"id": "cz030",
+"cat": "cz",
+"d": 2,
+"q": "Pohoří na jihozápadě Česka podél hranic s Německem a Rakouskem",
+"a": "Šumava",
+"init": "Š.",
+"alt": []
+},
+{
+"id": "cz031",
+"cat": "cz",
+"d": 2,
+"q": "Bývalé pražské židovské město se synagogami",
+"a": "Josefov",
+"init": "J.",
+"alt": []
+},
+{
+"id": "cz032",
+"cat": "cz",
+"d": 2,
+"q": "Třetí historická země Česka vedle Čech a Moravy",
+"a": "Slezsko",
+"init": "S.",
+"alt": []
+},
+{
+"id": "cz033",
+"cat": "cz",
+"d": 2,
+"q": "Strom, který je českým národním stromem",
+"a": "Lípa",
+"init": "L.",
+"alt": []
+},
+{
+"id": "cz034",
+"cat": "cz",
+"d": 2,
+"q": "Jihomoravský zámek s minaretem a rozsáhlým parkem, památka UNESCO",
+"a": "Lednice",
+"init": "L.",
+"alt": []
+},
+{
+"id": "cz035",
+"cat": "cz",
+"d": 3,
+"q": "Nejvyšší hora Krušných hor na české straně",
+"a": "Klínovec",
+"init": "K.",
+"alt": []
+},
+{
+"id": "cz036",
+"cat": "cz",
+"d": 3,
+"q": "První historicky doložený kníže z rodu Přemyslovců",
+"a": "Bořivoj",
+"init": "B.",
+"alt": []
+},
+{
+"id": "cz037",
+"cat": "cz",
+"d": 3,
+"q": "Pražský vysílač s věží ve čtvrti Žižkov",
+"a": "Žižkovská věž",
+"init": "Ž. V.",
+"alt": [
+"Žižkovský vysílač"
+]
+},
+{
+"id": "cz038",
+"cat": "cz",
+"d": 3,
+"q": "Bývalé hlavní město Rakouského Slezska, dnes ve Slezsku",
+"a": "Opava",
+"init": "O.",
+"alt": []
+},
+{
+"id": "cz039",
+"cat": "cz",
+"d": 3,
+"q": "Nejstarší česká univerzita, založená 1348",
+"a": "Univerzita Karlova",
+"init": "U. K.",
+"alt": [
+"Karlova univerzita"
+]
+},
+{
+"id": "cz040",
+"cat": "cz",
+"d": 3,
+"q": "Hanácké město s Květnou zahradou a arcibiskupským zámkem",
+"a": "Kroměříž",
+"init": "K.",
+"alt": []
+},
+{
+"id": "cz041",
+"cat": "cz",
+"d": 3,
+"q": "Pražská kaple, v níž kázal Jan Hus",
+"a": "Betlémská kaple",
+"init": "B. K.",
+"alt": [
+"Betlémská"
+]
+},
+{
+"id": "cz042",
+"cat": "cz",
+"d": 3,
+"q": "Jihočeský šlechtický rod s pětilistou růží ve znaku",
+"a": "Rožmberkové",
+"init": "R.",
+"alt": [
+"Rožmberkové",
+"Rožmberk"
+]
+},
+{
+"id": "jid001",
+"cat": "jid",
+"d": 1,
+"q": "Italské jídlo z kulatého těsta, rajčat a sýra",
+"a": "Pizza",
+"init": "P.",
+"alt": []
+},
+{
+"id": "jid002",
+"cat": "jid",
+"d": 1,
+"q": "Český pokrm: vepřové, knedlíky a kysané zelí",
+"a": "Vepřo knedlo zelo",
+"init": "V. K. Z.",
+"alt": [
+"Vepřo-knedlo-zelo"
+]
+},
+{
+"id": "jid003",
+"cat": "jid",
+"d": 1,
+"q": "Mléčný mražený zákusek z kopečků",
+"a": "Zmrzlina",
+"init": "Z.",
+"alt": []
+},
+{
+"id": "jid004",
+"cat": "jid",
+"d": 1,
+"q": "Japonský pokrm z octové rýže a syrové ryby",
+"a": "Sushi",
+"init": "S.",
+"alt": []
+},
+{
+"id": "jid005",
+"cat": "jid",
+"d": 1,
+"q": "Alkoholický nápoj z hroznů",
+"a": "Víno",
+"init": "V.",
+"alt": []
+},
+{
+"id": "jid006",
+"cat": "jid",
+"d": 1,
+"q": "Žluté zahnuté ovoce, kterým opice ráda",
+"a": "Banán",
+"init": "B.",
+"alt": []
+},
+{
+"id": "jid007",
+"cat": "jid",
+"d": 1,
+"q": "Sladkost z kakaových bobů",
+"a": "Čokoláda",
+"init": "Č.",
+"alt": []
+},
+{
+"id": "jid008",
+"cat": "jid",
+"d": 1,
+"q": "Francouzské máslové pečivo ve tvaru půlměsíce",
+"a": "Croissant",
+"init": "C.",
+"alt": [
+"Kroasán",
+"Kruasán"
+]
+},
+{
+"id": "jid009",
+"cat": "jid",
+"d": 1,
+"q": "Dlouhé tenké těstoviny",
+"a": "Špagety",
+"init": "Š.",
+"alt": []
+},
+{
+"id": "jid010",
+"cat": "jid",
+"d": 1,
+"q": "Obilovina, ze které se peče tmavší chléb vedle pšenice",
+"a": "Žito",
+"init": "Ž.",
+"alt": []
+},
+{
+"id": "jid011",
+"cat": "jid",
+"d": 1,
+"q": "Oranžová kořenová zelenina, oblíbená u králíků",
+"a": "Mrkev",
+"init": "M.",
+"alt": []
+},
+{
+"id": "jid012",
+"cat": "jid",
+"d": 1,
+"q": "Červené peckové ovoce, v létě rostoucí na stromech",
+"a": "Třešně",
+"init": "T.",
+"alt": [
+"Třešeň"
+]
+},
+{
+"id": "jid013",
+"cat": "jid",
+"d": 1,
+"q": "Kysaný mléčný výrobek, často s ovocem",
+"a": "Jogurt",
+"init": "J.",
+"alt": [
+"Yogurt"
+]
+},
+{
+"id": "jid014",
+"cat": "jid",
+"d": 1,
+"q": "Nápoj z pražených zrn kávovníku",
+"a": "Káva",
+"init": "K.",
+"alt": []
+},
+{
+"id": "jid015",
+"cat": "jid",
+"d": 1,
+"q": "Oranžový citrus, ze kterého se lisuje džus",
+"a": "Pomeranč",
+"init": "P.",
+"alt": []
+},
+{
+"id": "jid016",
+"cat": "jid",
+"d": 1,
+"q": "Francouzský sýr s bílou plísní z Normandie",
+"a": "Camembert",
+"init": "C.",
+"alt": []
+},
+{
+"id": "jid017",
+"cat": "jid",
+"d": 1,
+"q": "Sladká žlutá hmota, kterou vyrábějí včely",
+"a": "Med",
+"init": "M.",
+"alt": []
+},
+{
+"id": "jid018",
+"cat": "jid",
+"d": 2,
+"q": "Placka z kukuřice nebo pšenice v mexické kuchyni",
+"a": "Tortilla",
+"init": "T.",
+"alt": [
+"Tortila"
+]
+},
+{
+"id": "jid019",
+"cat": "jid",
+"d": 2,
+"q": "Španělské rýžové jídlo s mořskými plody z Valencie",
+"a": "Paella",
+"init": "P.",
+"alt": []
+},
+{
+"id": "jid020",
+"cat": "jid",
+"d": 2,
+"q": "Italský dezert z piškotů, kávy a mascarpone",
+"a": "Tiramisu",
+"init": "T.",
+"alt": []
+},
+{
+"id": "jid021",
+"cat": "jid",
+"d": 2,
+"q": "Český zrající sýr s typickou vůní z Moravy",
+"a": "Olomoucké tvarůžky",
+"init": "O. T.",
+"alt": [
+"Tvarůžky"
+]
+},
+{
+"id": "jid022",
+"cat": "jid",
+"d": 2,
+"q": "Řecký slaný sýr z ovčího a kozího mléka",
+"a": "Feta",
+"init": "F.",
+"alt": []
+},
+{
+"id": "jid023",
+"cat": "jid",
+"d": 2,
+"q": "Nejdražší koření světa z blizen krokusu",
+"a": "Šafrán",
+"init": "Š.",
+"alt": []
+},
+{
+"id": "jid024",
+"cat": "jid",
+"d": 2,
+"q": "Smažený telecí plátek, specialita Vídně",
+"a": "Vídeňský řízek",
+"init": "V. Ř.",
+"alt": []
+},
+{
+"id": "jid025",
+"cat": "jid",
+"d": 2,
+"q": "Maďarské dušené maso s paprikou",
+"a": "Guláš",
+"init": "G.",
+"alt": []
+},
+{
+"id": "jid026",
+"cat": "jid",
+"d": 2,
+"q": "Mexická pálenka z agáve",
+"a": "Tequila",
+"init": "T.",
+"alt": []
+},
+{
+"id": "jid027",
+"cat": "jid",
+"d": 2,
+"q": "Čirý ruský destilát",
+"a": "Vodka",
+"init": "V.",
+"alt": []
+},
+{
+"id": "jid028",
+"cat": "jid",
+"d": 2,
+"q": "Skotská obilná pálenka zrající v sudech",
+"a": "Whisky",
+"init": "W.",
+"alt": []
+},
+{
+"id": "jid029",
+"cat": "jid",
+"d": 2,
+"q": "Zelený plod, základ guacamole",
+"a": "Avokádo",
+"init": "A.",
+"alt": []
+},
+{
+"id": "jid030",
+"cat": "jid",
+"d": 2,
+"q": "Černé koření, král koření",
+"a": "Pepř",
+"init": "P.",
+"alt": []
+},
+{
+"id": "jid031",
+"cat": "jid",
+"d": 2,
+"q": "Slovenské těstoviny z brambor s ovčím sýrem",
+"a": "Bryndzové halušky",
+"init": "B. H.",
+"alt": [
+"Halušky"
+]
+},
+{
+"id": "jid032",
+"cat": "jid",
+"d": 2,
+"q": "Sladké pletené pečivo s rozinkami na Vánoce",
+"a": "Vánočka",
+"init": "V.",
+"alt": []
+},
+{
+"id": "jid033",
+"cat": "jid",
+"d": 2,
+"q": "Italský tvrdý sýr z Parmy",
+"a": "Parmezán",
+"init": "P.",
+"alt": [
+"Parmazán"
+]
+},
+{
+"id": "jid034",
+"cat": "jid",
+"d": 2,
+"q": "Mořský korýš s velkými klepety",
+"a": "Humr",
+"init": "H.",
+"alt": []
+},
+{
+"id": "jid035",
+"cat": "jid",
+"d": 3,
+"q": "Italské rýžové jídlo z Lombardie, vařené v bujónu",
+"a": "Rizoto",
+"init": "R.",
+"alt": [
+"Risotto"
+]
+},
+{
+"id": "jid036",
+"cat": "jid",
+"d": 3,
+"q": "Gruzínská pečená chlebová lodička se sýrem a vejcem",
+"a": "Chačapuri",
+"init": "Ch.",
+"alt": [
+"Khachapuri"
+]
+},
+{
+"id": "jid037",
+"cat": "jid",
+"d": 3,
+"q": "Japonské rýžové víno",
+"a": "Saké",
+"init": "S.",
+"alt": [
+"Sake"
+]
+},
+{
+"id": "jid038",
+"cat": "jid",
+"d": 3,
+"q": "Červená polévka z červené řepy, ukrajinská a ruská",
+"a": "Boršč",
+"init": "B.",
+"alt": [
+"Borš"
+]
+},
+{
+"id": "jid039",
+"cat": "jid",
+"d": 3,
+"q": "Italský sýr s modrou plísní",
+"a": "Gorgonzola",
+"init": "G.",
+"alt": []
+},
+{
+"id": "jid040",
+"cat": "jid",
+"d": 3,
+"q": "Italská sušená šunka z Parmy",
+"a": "Prosciutto",
+"init": "P.",
+"alt": []
+},
+{
+"id": "jid041",
+"cat": "jid",
+"d": 3,
+"q": "Žlutooranžové koření z oddenku, barví kari",
+"a": "Kurkuma",
+"init": "K.",
+"alt": []
+},
+{
+"id": "jid042",
+"cat": "jid",
+"d": 3,
+"q": "Zkvašený sladký čaj s kulturou kvasinek a bakterií",
+"a": "Kombucha",
+"init": "K.",
+"alt": []
+},
+{
+"id": "mix001",
+"cat": "mix",
+"d": 1,
+"q": "Měsíc po lednu",
+"a": "Únor",
+"init": "Ú.",
+"alt": []
+},
+{
+"id": "mix002",
+"cat": "mix",
+"d": 1,
+"q": "Barva vzniklá smícháním modré a žluté",
+"a": "Zelená",
+"init": "Z.",
+"alt": []
+},
+{
+"id": "mix003",
+"cat": "mix",
+"d": 1,
+"q": "Den týdne po pátku",
+"a": "Sobota",
+"init": "S.",
+"alt": []
+},
+{
+"id": "mix004",
+"cat": "mix",
+"d": 1,
+"q": "Planeta, na které žijeme",
+"a": "Země",
+"init": "Z.",
+"alt": []
+},
+{
+"id": "mix005",
+"cat": "mix",
+"d": 1,
+"q": "Nejmenší světadíl",
+"a": "Austrálie",
+"init": "A.",
+"alt": []
+},
+{
+"id": "mix006",
+"cat": "mix",
+"d": 1,
+"q": "Karta s nejvyšší hodnotou v mnoha hrách, má jediný symbol",
+"a": "Eso",
+"init": "E.",
+"alt": []
+},
+{
+"id": "mix007",
+"cat": "mix",
+"d": 1,
+"q": "Desková hra s králem, dámou a šedesáti čtyřmi poli",
+"a": "Šachy",
+"init": "Š.",
+"alt": []
+},
+{
+"id": "mix008",
+"cat": "mix",
+"d": 1,
+"q": "Společná měna většiny států eurozóny",
+"a": "Euro",
+"init": "E.",
+"alt": []
+},
+{
+"id": "mix009",
+"cat": "mix",
+"d": 1,
+"q": "Pohádkové zvíře s jedním rohem na čele",
+"a": "Jednorožec",
+"init": "J.",
+"alt": []
+},
+{
+"id": "mix010",
+"cat": "mix",
+"d": 1,
+"q": "Dřevěná loutka, které při lhaní roste nos",
+"a": "Pinocchio",
+"init": "P.",
+"alt": [
+"Pinokio"
+]
+},
+{
+"id": "mix011",
+"cat": "mix",
+"d": 1,
+"q": "Princezna, která usnula po píchnutí o kolovrátek",
+"a": "Šípková Růženka",
+"init": "Š. R.",
+"alt": [
+"Růženka"
+]
+},
+{
+"id": "mix012",
+"cat": "mix",
+"d": 1,
+"q": "Dívka, která ztratila střevíček na zámku",
+"a": "Popelka",
+"init": "P.",
+"alt": []
+},
+{
+"id": "mix013",
+"cat": "mix",
+"d": 1,
+"q": "Egyptská socha s lví postavou a lidskou hlavou",
+"a": "Sfinga",
+"init": "S.",
+"alt": []
+},
+{
+"id": "mix014",
+"cat": "mix",
+"d": 1,
+"q": "Barva světla na semaforu, když máme stát",
+"a": "Červená",
+"init": "Č.",
+"alt": []
+},
+{
+"id": "mix015",
+"cat": "mix",
+"d": 1,
+"q": "Svátek 24. prosince",
+"a": "Štědrý den",
+"init": "Š. D.",
+"alt": []
+},
+{
+"id": "mix016",
+"cat": "mix",
+"d": 1,
+"q": "Hra s kostkami označenými tečkami, které se skládají za sebou",
+"a": "Domino",
+"init": "D.",
+"alt": []
+},
+{
+"id": "mix017",
+"cat": "mix",
+"d": 1,
+"q": "Hudební nástroj s černými a bílými klávesami",
+"a": "Klavír",
+"init": "K.",
+"alt": []
+},
+{
+"id": "mix018",
+"cat": "mix",
+"d": 2,
+"q": "Znamení zvěrokruhu, jehož symbolem je býk",
+"a": "Býk",
+"init": "B.",
+"alt": []
+},
+{
+"id": "mix019",
+"cat": "mix",
+"d": 2,
+"q": "Dánská stavebnice z plastových kostek",
+"a": "Lego",
+"init": "L.",
+"alt": []
+},
+{
+"id": "mix020",
+"cat": "mix",
+"d": 2,
+"q": "Řecký bůh moří",
+"a": "Poseidón",
+"init": "P.",
+"alt": [
+"Poseidon"
+]
+},
+{
+"id": "mix021",
+"cat": "mix",
+"d": 2,
+"q": "Řecká bohyně lásky a krásy",
+"a": "Afrodita",
+"init": "A.",
+"alt": []
+},
+{
+"id": "mix022",
+"cat": "mix",
+"d": 2,
+"q": "Nejvyšší bůh řeckého panteonu",
+"a": "Zeus",
+"init": "Z.",
+"alt": []
+},
+{
+"id": "mix023",
+"cat": "mix",
+"d": 2,
+"q": "Jediný dochovaný z divů světa, v Egyptě",
+"a": "Cheopsova pyramida",
+"init": "Ch. P.",
+"alt": [
+"Velká pyramida",
+"Velká pyramida v Gíze",
+"Chufuova pyramida"
+]
+},
+{
+"id": "mix024",
+"cat": "mix",
+"d": 2,
+"q": "Pražské hradiště s bazilikou sv. Petra a Pavla a Slavínem",
+"a": "Vyšehrad",
+"init": "V.",
+"alt": []
+},
+{
+"id": "mix025",
+"cat": "mix",
+"d": 2,
+"q": "Slavný detektiv z Baker Street 221B",
+"a": "Sherlock Holmes",
+"init": "S. H.",
+"alt": [
+"Holmes"
+]
+},
+{
+"id": "mix026",
+"cat": "mix",
+"d": 2,
+"q": "Lev z Narnie, který dává život",
+"a": "Aslan",
+"init": "A.",
+"alt": []
+},
+{
+"id": "mix027",
+"cat": "mix",
+"d": 2,
+"q": "Desková hra o koupi nemovitostí s papírovými penězi",
+"a": "Monopoly",
+"init": "M.",
+"alt": [
+"Monopol"
+]
+},
+{
+"id": "mix028",
+"cat": "mix",
+"d": 2,
+"q": "Mýtická bytost, půl člověk a půl kůň",
+"a": "Kentaur",
+"init": "K.",
+"alt": []
+},
+{
+"id": "mix029",
+"cat": "mix",
+"d": 2,
+"q": "Pohádková bytost z rybníka, která podle pověsti schovává duše utonulých pod hrnečky",
+"a": "Vodník",
+"init": "V.",
+"alt": []
+},
+{
+"id": "mix030",
+"cat": "mix",
+"d": 2,
+"q": "Nejmenší stát světa, enkláva uvnitř Říma",
+"a": "Vatikán",
+"init": "V.",
+"alt": []
+},
+{
+"id": "mix031",
+"cat": "mix",
+"d": 2,
+"q": "Vedoucí Rychlých šípů, hrdina Jaroslava Foglara",
+"a": "Mirek Dušín",
+"init": "M. D.",
+"alt": [
+"Dušín"
+]
+},
+{
+"id": "mix032",
+"cat": "mix",
+"d": 2,
+"q": "Bájný pták, který vstává z popela",
+"a": "Fénix",
+"init": "F.",
+"alt": []
+},
+{
+"id": "mix033",
+"cat": "mix",
+"d": 2,
+"q": "Řecký hrdina, jehož slabým místem byla pata",
+"a": "Achilles",
+"init": "A.",
+"alt": [
+"Achilleus"
+]
+},
+{
+"id": "mix034",
+"cat": "mix",
+"d": 2,
+"q": "Příšera s hady místo vlasů, její pohled mění v kámen",
+"a": "Medúza",
+"init": "M.",
+"alt": [
+"Medusa"
+]
+},
+{
+"id": "mix035",
+"cat": "mix",
+"d": 3,
+"q": "Okřídlený kůň z řecké mytologie",
+"a": "Pegas",
+"init": "P.",
+"alt": [
+"Pegasus"
+]
+},
+{
+"id": "mix036",
+"cat": "mix",
+"d": 3,
+"q": "Jednooký obr z řecké mytologie, kterého oslepil Odysseus",
+"a": "Kyklop",
+"init": "K.",
+"alt": [
+"Kyklopové"
+]
+},
+{
+"id": "mix037",
+"cat": "mix",
+"d": 3,
+"q": "Vypravěčka Tisíce a jedné noci",
+"a": "Šeherezáda",
+"init": "Š.",
+"alt": [
+"Šahrazád"
+]
+},
+{
+"id": "mix038",
+"cat": "mix",
+"d": 3,
+"q": "Hrdina řeckých bájí s dvanácti úkoly",
+"a": "Herkules",
+"init": "H.",
+"alt": [
+"Héraklés",
+"Herakles"
+]
+},
+{
+"id": "mix039",
+"cat": "mix",
+"d": 3,
+"q": "Latinský výrok Užívej dne",
+"a": "Carpe diem",
+"init": "C. D.",
+"alt": []
+},
+{
+"id": "mix040",
+"cat": "mix",
+"d": 3,
+"q": "Šachová figura, která skáče do tvaru L",
+"a": "Jezdec",
+"init": "J.",
+"alt": [
+"Kůň"
+]
+},
+{
+"id": "mix041",
+"cat": "mix",
+"d": 3,
+"q": "Staroegyptský bůh smrti s hlavou šakala",
+"a": "Anubis",
+"init": "A.",
+"alt": []
+},
+{
+"id": "mix042",
+"cat": "mix",
+"d": 3,
+"q": "Hrdina Homérovy Odysseie, král Ithaky",
+"a": "Odysseus",
+"init": "O.",
+"alt": [
+"Odyseus"
+]
+}
+],
+"yn": [
+{
+"id": "yn001",
+"cat": "zem",
+"q": "Leží Brno na řece Svratce?",
+"a": true,
+"note": "Brnem protéká Svratka i Svitava."
+},
+{
+"id": "yn002",
+"cat": "zem",
+"q": "Leží Vídeň na řece Dunaj?",
+"a": true,
+"note": "Vídeň leží na Dunaji."
+},
+{
+"id": "yn003",
+"cat": "zem",
+"q": "Je Island ostrovní stát?",
+"a": true,
+"note": "Island je stát na stejnojmenném ostrově v severním Atlantiku."
+},
+{
+"id": "yn004",
+"cat": "zem",
+"q": "Ústí Nil do Středozemního moře?",
+"a": true,
+"note": "Nil končí v deltě ve Středozemním moři."
+},
+{
+"id": "yn005",
+"cat": "zem",
+"q": "Má Kanada pozemní hranici se Spojenými státy?",
+"a": true,
+"note": "Kanada a USA sdílejí nejdelší nepřetržitou pozemní hranici na světě."
+},
+{
+"id": "yn006",
+"cat": "zem",
+"q": "Leží poušť Sahara v Africe?",
+"a": true,
+"note": "Sahara pokrývá velkou část severní Afriky."
+},
+{
+"id": "yn007",
+"cat": "zem",
+"q": "Je Švýcarsko vnitrozemský stát bez přístupu k moři?",
+"a": true,
+"note": "Švýcarsko nemá žádné mořské pobřeží."
+},
+{
+"id": "yn008",
+"cat": "zem",
+"q": "Protéká Prahou řeka Vltava?",
+"a": true,
+"note": "Vltava je hlavní řekou protékající Prahou."
+},
+{
+"id": "yn009",
+"cat": "zem",
+"q": "Je hlavním městem Austrálie Sydney?",
+"a": false,
+"note": "Hlavním městem je Canberra."
+},
+{
+"id": "yn010",
+"cat": "zem",
+"q": "Leží Mount Everest v Alpách?",
+"a": false,
+"note": "Mount Everest je v Himálaji."
+},
+{
+"id": "yn011",
+"cat": "zem",
+"q": "Ústí Dunaj do Baltského moře?",
+"a": false,
+"note": "Dunaj ústí do Černého moře."
+},
+{
+"id": "yn012",
+"cat": "zem",
+"q": "Hraničí Portugalsko s Francií?",
+"a": false,
+"note": "Portugalsko sousedí jen se Španělskem."
+},
+{
+"id": "yn013",
+"cat": "zem",
+"q": "Je hlavním městem Kanady Toronto?",
+"a": false,
+"note": "Hlavním městem je Ottawa."
+},
+{
+"id": "yn014",
+"cat": "zem",
+"q": "Protéká Amazonka Afrikou?",
+"a": false,
+"note": "Amazonka teče Jižní Amerikou."
+},
+{
+"id": "yn015",
+"cat": "zem",
+"q": "Leží Řím na řece Seině?",
+"a": false,
+"note": "Řím leží na Tiberu, Seina protéká Paříží."
+},
+{
+"id": "yn016",
+"cat": "zem",
+"q": "Leží Madagaskar v Atlantském oceánu?",
+"a": false,
+"note": "Madagaskar leží v Indickém oceánu."
+},
+{
+"id": "yn017",
+"cat": "his",
+"q": "Byl Karel IV. českým králem i římským císařem?",
+"a": true,
+"note": "Karel IV. nesl obě koruny; císařem byl korunován roku 1355."
+},
+{
+"id": "yn018",
+"cat": "his",
+"q": "Padla Berlínská zeď v roce 1989?",
+"a": true,
+"note": "Zeď se otevřela 9. listopadu 1989."
+},
+{
+"id": "yn019",
+"cat": "his",
+"q": "Začala Velká francouzská revoluce v roce 1789?",
+"a": true,
+"note": "Datem začátku je vzetí Bastily 14. července 1789."
+},
+{
+"id": "yn020",
+"cat": "his",
+"q": "Potopil se Titanic v roce 1912?",
+"a": true,
+"note": "Titanic narazil na ledovec v noci z 14. na 15. dubna 1912."
+},
+{
+"id": "yn021",
+"cat": "his",
+"q": "Byl Jan Hus upálen v Kostnici?",
+"a": true,
+"note": "Hus byl upálen 6. července 1415 v Kostnici."
+},
+{
+"id": "yn022",
+"cat": "his",
+"q": "Vzniklo Československo v roce 1918?",
+"a": true,
+"note": "Samostatný stát byl vyhlášen 28. října 1918."
+},
+{
+"id": "yn023",
+"cat": "his",
+"q": "Přistál Neil Armstrong na Měsíci v roce 1969?",
+"a": true,
+"note": "Apollo 11 přistálo na Měsíci 20. července 1969."
+},
+{
+"id": "yn024",
+"cat": "his",
+"q": "Vstoupila armáda Varšavské smlouvy do Československa v srpnu 1968?",
+"a": true,
+"note": "Invaze začala v noci na 21. srpna 1968."
+},
+{
+"id": "yn025",
+"cat": "his",
+"q": "Byl Napoleon definitivně poražen u Slavkova?",
+"a": false,
+"note": "U Slavkova zvítězil; definitivně byl poražen u Waterloo roku 1815."
+},
+{
+"id": "yn026",
+"cat": "his",
+"q": "Skončila druhá světová válka v Evropě v roce 1950?",
+"a": false,
+"note": "V Evropě skončila v květnu 1945."
+},
+{
+"id": "yn027",
+"cat": "his",
+"q": "Byla Kleopatra římskou císařovnou?",
+"a": false,
+"note": "Kleopatra byla egyptská královna."
+},
+{
+"id": "yn028",
+"cat": "his",
+"q": "Velel Jan Žižka husitům v bitvě na Bílé hoře?",
+"a": false,
+"note": "Žižka zemřel roku 1424, Bílá hora byla roku 1620."
+},
+{
+"id": "yn029",
+"cat": "his",
+"q": "Připlul Kryštof Kolumbus poprvé do Ameriky roku 1592?",
+"a": false,
+"note": "Poprvé tam připlul roku 1492."
+},
+{
+"id": "yn030",
+"cat": "his",
+"q": "Byla Deklarace nezávislosti USA přijata roku 1812?",
+"a": false,
+"note": "Byla přijata roku 1776."
+},
+{
+"id": "yn031",
+"cat": "his",
+"q": "Postavili pyramidy v Gíze starověcí Římané?",
+"a": false,
+"note": "Postavili je staří Egypťané."
+},
+{
+"id": "yn032",
+"cat": "his",
+"q": "Byl Jan Hus upálen v Praze?",
+"a": false,
+"note": "Upálen byl v Kostnici."
+},
+{
+"id": "yn033",
+"cat": "pri",
+"q": "Jsou velryby savci?",
+"a": true,
+"note": "Velryby dýchají plícemi a kojí mláďata."
+},
+{
+"id": "yn034",
+"cat": "pri",
+"q": "Mají pavouci osm nohou?",
+"a": true,
+"note": "Pavoukovci mají čtyři páry nohou."
+},
+{
+"id": "yn035",
+"cat": "pri",
+"q": "Je žába obojživelník?",
+"a": true,
+"note": "Žáby žijí ve vodě i na souši a patří mezi obojživelníky."
+},
+{
+"id": "yn036",
+"cat": "pri",
+"q": "Je Slunce hvězda?",
+"a": true,
+"note": "Slunce je hvězda ve středu sluneční soustavy."
+},
+{
+"id": "yn037",
+"cat": "pri",
+"q": "Obíhá Měsíc kolem Země?",
+"a": true,
+"note": "Měsíc je přirozená družice Země."
+},
+{
+"id": "yn038",
+"cat": "pri",
+"q": "Opylují včely květy?",
+"a": true,
+"note": "Při sběru nektaru přenášejí pyl."
+},
+{
+"id": "yn039",
+"cat": "pri",
+"q": "Je netopýr savec?",
+"a": true,
+"note": "Netopýři kojí mláďata."
+},
+{
+"id": "yn040",
+"cat": "pri",
+"q": "Má chobotnice tři srdce?",
+"a": true,
+"note": "Dvě žaberní a jedno systémové srdce."
+},
+{
+"id": "yn041",
+"cat": "pri",
+"q": "Je pavouk hmyz?",
+"a": false,
+"note": "Pavouk je pavoukovec, hmyz má šest nohou."
+},
+{
+"id": "yn042",
+"cat": "pri",
+"q": "Žijí tučňáci na severním pólu?",
+"a": false,
+"note": "Tučňáci žijí na jižní polokouli."
+},
+{
+"id": "yn043",
+"cat": "pri",
+"q": "Je Venuše nejbližší planeta ke Slunci?",
+"a": false,
+"note": "Nejblíže je Merkur."
+},
+{
+"id": "yn044",
+"cat": "pri",
+"q": "Je hřib rostlina?",
+"a": false,
+"note": "Hřib patří mezi houby."
+},
+{
+"id": "yn045",
+"cat": "pri",
+"q": "Je krokodýl savec?",
+"a": false,
+"note": "Krokodýl je plaz."
+},
+{
+"id": "yn046",
+"cat": "pri",
+"q": "Je javor jehličnan?",
+"a": false,
+"note": "Javor je listnatý strom."
+},
+{
+"id": "yn047",
+"cat": "pri",
+"q": "Jsou sloni masožravci?",
+"a": false,
+"note": "Sloni jsou býložravci."
+},
+{
+"id": "yn048",
+"cat": "pri",
+"q": "Svítí Měsíc vlastním světlem?",
+"a": false,
+"note": "Měsíc odráží světlo Slunce."
+},
+{
+"id": "yn049",
+"cat": "ved",
+"q": "Skládá se voda z vodíku a kyslíku?",
+"a": true,
+"note": "Molekula vody je H2O."
+},
+{
+"id": "yn050",
+"cat": "ved",
+"q": "Je chemická značka zlata Au?",
+"a": true,
+"note": "Au pochází z latinského aurum."
+},
+{
+"id": "yn051",
+"cat": "ved",
+"q": "Šíří se světlo rychleji než zvuk?",
+"a": true,
+"note": "Světlo je řádově milionkrát rychlejší."
+},
+{
+"id": "yn052",
+"cat": "ved",
+"q": "Vynalezl Otto Wichterle kontaktní čočky?",
+"a": true,
+"note": "Wichterle vyvinul měkké hydrogelové čočky."
+},
+{
+"id": "yn053",
+"cat": "ved",
+"q": "Objevil penicilin Alexander Fleming?",
+"a": true,
+"note": "Fleming si jeho účinků všiml roku 1928."
+},
+{
+"id": "yn054",
+"cat": "ved",
+"q": "Má lidské srdce čtyři oddíly?",
+"a": true,
+"note": "Dvě síně a dvě komory."
+},
+{
+"id": "yn055",
+"cat": "ved",
+"q": "Má dospělý člověk obvykle 206 kostí?",
+"a": true,
+"note": "Dospělá kostra se standardně popisuje jako 206 kostí."
+},
+{
+"id": "yn056",
+"cat": "ved",
+"q": "Je chemická značka železa Fe?",
+"a": true,
+"note": "Fe z latinského ferrum."
+},
+{
+"id": "yn057",
+"cat": "ved",
+"q": "Šíří se zvuk ve vakuu?",
+"a": false,
+"note": "Zvuk potřebuje prostředí, ve vakuu se nešíří."
+},
+{
+"id": "yn058",
+"cat": "ved",
+"q": "Je diamant nejměkčí přírodní látka?",
+"a": false,
+"note": "Diamant je nejtvrdší přírodní látka."
+},
+{
+"id": "yn059",
+"cat": "ved",
+"q": "Objevil rentgenové záření Thomas Edison?",
+"a": false,
+"note": "Objevil ho Wilhelm Röntgen roku 1895."
+},
+{
+"id": "yn060",
+"cat": "ved",
+"q": "Je chemická značka sodíku S?",
+"a": false,
+"note": "Značka sodíku je Na, S je síra."
+},
+{
+"id": "yn061",
+"cat": "ved",
+"q": "Tvoří kyslík většinu zemské atmosféry?",
+"a": false,
+"note": "Většinu tvoří dusík, asi 78 procent."
+},
+{
+"id": "yn062",
+"cat": "ved",
+"q": "Je rtuť při pokojové teplotě pevná?",
+"a": false,
+"note": "Rtuť je kapalný kov."
+},
+{
+"id": "yn063",
+"cat": "ved",
+"q": "Vynalezl Josef Ressel žárovku?",
+"a": false,
+"note": "Ressel je spojován s lodním šroubem."
+},
+{
+"id": "yn064",
+"cat": "ved",
+"q": "Měří se elektrické napětí v ampérech?",
+"a": false,
+"note": "Napětí se měří ve voltech, ampéry jsou jednotkou proudu."
+},
+{
+"id": "yn065",
+"cat": "kul",
+"q": "Napsal Karel Hynek Mácha báseň Máj?",
+"a": true,
+"note": "Máj vyšel roku 1836."
+},
+{
+"id": "yn066",
+"cat": "kul",
+"q": "Složil Bedřich Smetana cyklus Má vlast?",
+"a": true,
+"note": "Součástí cyklu je i Vltava."
+},
+{
+"id": "yn067",
+"cat": "kul",
+"q": "Napsal Karel Čapek hru R.U.R.?",
+"a": true,
+"note": "R.U.R. vznikla roku 1920."
+},
+{
+"id": "yn068",
+"cat": "kul",
+"q": "Visí Mona Lisa v Louvru?",
+"a": true,
+"note": "Obraz je vystaven v pařížském Louvru."
+},
+{
+"id": "yn069",
+"cat": "kul",
+"q": "Namaloval Pablo Picasso obraz Guernica?",
+"a": true,
+"note": "Guernica vznikla roku 1937."
+},
+{
+"id": "yn070",
+"cat": "kul",
+"q": "Napsal William Shakespeare Hamleta?",
+"a": true,
+"note": "Hamlet je jedna z jeho největších tragédií."
+},
+{
+"id": "yn071",
+"cat": "kul",
+"q": "Je Alfons Mucha autorem Slovanské epopeje?",
+"a": true,
+"note": "Cyklus dvaceti obrazů vznikal v letech 1910 až 1928."
+},
+{
+"id": "yn072",
+"cat": "kul",
+"q": "Napsal Jaroslav Hašek román o Švejkovi?",
+"a": true,
+"note": "Švejk je hlavní postavou jeho nedokončeného románu."
+},
+{
+"id": "yn073",
+"cat": "kul",
+"q": "Napsal Babičku Karel Čapek?",
+"a": false,
+"note": "Babičku napsala Božena Němcová."
+},
+{
+"id": "yn074",
+"cat": "kul",
+"q": "Je autorem básně Máj Karel Jaromír Erben?",
+"a": false,
+"note": "Máj napsal Karel Hynek Mácha."
+},
+{
+"id": "yn075",
+"cat": "kul",
+"q": "Složil Vltavu Antonín Dvořák?",
+"a": false,
+"note": "Vltavu složil Bedřich Smetana."
+},
+{
+"id": "yn076",
+"cat": "kul",
+"q": "Visí Mona Lisa v madridském Pradu?",
+"a": false,
+"note": "Visí v Louvru v Paříži."
+},
+{
+"id": "yn077",
+"cat": "kul",
+"q": "Namaloval Slunečnice Claude Monet?",
+"a": false,
+"note": "Slunečnice namaloval Vincent van Gogh."
+},
+{
+"id": "yn078",
+"cat": "kul",
+"q": "Napsal Hamleta Johann Wolfgang Goethe?",
+"a": false,
+"note": "Hamleta napsal Shakespeare."
+},
+{
+"id": "yn079",
+"cat": "kul",
+"q": "Napsal Dona Quijota William Shakespeare?",
+"a": false,
+"note": "Autorem je Miguel de Cervantes."
+},
+{
+"id": "yn080",
+"cat": "kul",
+"q": "Je Kytice sbírka Karla Hynka Máchy?",
+"a": false,
+"note": "Kytici napsal Karel Jaromír Erben."
+},
+{
+"id": "yn081",
+"cat": "fil",
+"q": "Pocházeli Beatles z Liverpoolu?",
+"a": true,
+"note": "Beatles vznikli v Liverpoolu."
+},
+{
+"id": "yn082",
+"cat": "fil",
+"q": "Byl Freddie Mercury zpěvákem skupiny Queen?",
+"a": true,
+"note": "Mercury byl frontmanem Queen."
+},
+{
+"id": "yn083",
+"cat": "fil",
+"q": "Režíroval Jurský park Steven Spielberg?",
+"a": true,
+"note": "Film vznikl roku 1993."
+},
+{
+"id": "yn084",
+"cat": "fil",
+"q": "Režíroval Titanic James Cameron?",
+"a": true,
+"note": "Film z roku 1997 natočil Cameron."
+},
+{
+"id": "yn085",
+"cat": "fil",
+"q": "Natočil trilogii Pán prstenů Peter Jackson?",
+"a": true,
+"note": "Jackson natočil všechny tři díly mezi lety 2001 a 2003."
+},
+{
+"id": "yn086",
+"cat": "fil",
+"q": "Získal film Kolja Oscara za cizojazyčný film?",
+"a": true,
+"note": "Cenu získal za rok 1996."
+},
+{
+"id": "yn087",
+"cat": "fil",
+"q": "Je skupina ABBA ze Švédska?",
+"a": true,
+"note": "Čtveřice pocházela ze Stockholmu."
+},
+{
+"id": "yn088",
+"cat": "fil",
+"q": "Je Simba hlavní postavou filmu Lví král?",
+"a": true,
+"note": "Simba je lví princ."
+},
+{
+"id": "yn089",
+"cat": "fil",
+"q": "Byli Beatles americká skupina?",
+"a": false,
+"note": "Beatles byli Britové."
+},
+{
+"id": "yn090",
+"cat": "fil",
+"q": "Zpíval Freddie Mercury v Rolling Stones?",
+"a": false,
+"note": "Mercury zpíval v Queen."
+},
+{
+"id": "yn091",
+"cat": "fil",
+"q": "Režíroval Jurský park Quentin Tarantino?",
+"a": false,
+"note": "Režíroval ho Steven Spielberg."
+},
+{
+"id": "yn092",
+"cat": "fil",
+"q": "Je Matrix animovaný film?",
+"a": false,
+"note": "Matrix je hraný sci-fi film."
+},
+{
+"id": "yn093",
+"cat": "fil",
+"q": "Napsala Hobita J. K. Rowlingová?",
+"a": false,
+"note": "Hobita napsal Tolkien."
+},
+{
+"id": "yn094",
+"cat": "fil",
+"q": "Je Madonna britská zpěvačka?",
+"a": false,
+"note": "Madonna je Američanka."
+},
+{
+"id": "yn095",
+"cat": "fil",
+"q": "Pocházel Elvis Presley z Anglie?",
+"a": false,
+"note": "Elvis se narodil v Mississippi v USA."
+},
+{
+"id": "yn096",
+"cat": "fil",
+"q": "Uděluje se Oscar na festivalu v Cannes?",
+"a": false,
+"note": "Oscary se udělují v Los Angeles, Cannes má Zlatou palmu."
+},
+{
+"id": "yn097",
+"cat": "spo",
+"q": "Konají se mistrovství světa ve fotbale jednou za čtyři roky?",
+"a": true,
+"note": "Světový šampionát se hraje ve čtyřletém cyklu."
+},
+{
+"id": "yn098",
+"cat": "spo",
+"q": "Hraje se Wimbledon na trávě?",
+"a": true,
+"note": "Wimbledon je jediný grandslam na trávě."
+},
+{
+"id": "yn099",
+"cat": "spo",
+"q": "Je Petr Čech fotbalový brankář?",
+"a": true,
+"note": "Čech hrál mimo jiné za Chelsea."
+},
+{
+"id": "yn100",
+"cat": "spo",
+"q": "Má maraton 42,195 km?",
+"a": true,
+"note": "Standardní délka maratonu je 42,195 km."
+},
+{
+"id": "yn101",
+"cat": "spo",
+"q": "Vznikly olympijské hry ve starověkém Řecku?",
+"a": true,
+"note": "Konaly se v Olympii."
+},
+{
+"id": "yn102",
+"cat": "spo",
+"q": "Střílí se v basketbalu míč do koše?",
+"a": true,
+"note": "Cílem je dát míč do koše soupeře."
+},
+{
+"id": "yn103",
+"cat": "spo",
+"q": "Je Jan Železný oštěpař?",
+"a": true,
+"note": "Je trojnásobným olympijským vítězem v hodu oštěpem."
+},
+{
+"id": "yn104",
+"cat": "spo",
+"q": "Byl Emil Zátopek běžec?",
+"a": true,
+"note": "Na olympiádě 1952 vyhrál 5000 m, 10 000 m i maraton."
+},
+{
+"id": "yn105",
+"cat": "spo",
+"q": "Hraje se lední hokej na trávě?",
+"a": false,
+"note": "Hraje se na ledě."
+},
+{
+"id": "yn106",
+"cat": "spo",
+"q": "Hraje se Roland Garros na trávě?",
+"a": false,
+"note": "Roland Garros se hraje na antuce."
+},
+{
+"id": "yn107",
+"cat": "spo",
+"q": "Má maraton 100 km?",
+"a": false,
+"note": "Maraton měří 42,195 km."
+},
+{
+"id": "yn108",
+"cat": "spo",
+"q": "Je Lionel Messi Brazilec?",
+"a": false,
+"note": "Messi je Argentinec."
+},
+{
+"id": "yn109",
+"cat": "spo",
+"q": "Je Pelé Argentinec?",
+"a": false,
+"note": "Pelé byl Brazilec."
+},
+{
+"id": "yn110",
+"cat": "spo",
+"q": "Hraje fotbalový tým na hřišti 15 hráčů?",
+"a": false,
+"note": "Hraje 11 hráčů včetně brankáře."
+},
+{
+"id": "yn111",
+"cat": "spo",
+"q": "Konala se letní olympiáda 2008 v Japonsku?",
+"a": false,
+"note": "Konala se v Pekingu v Číně."
+},
+{
+"id": "yn112",
+"cat": "spo",
+"q": "Je sjezdové lyžování letním olympijským sportem?",
+"a": false,
+"note": "Je to zimní olympijský sport."
+},
+{
+"id": "yn113",
+"cat": "cz",
+"q": "Je Praha hlavním městem Česka?",
+"a": true,
+"note": "Praha je hlavním městem ČR."
+},
+{
+"id": "yn114",
+"cat": "cz",
+"q": "Je Sněžka nejvyšší horou Česka?",
+"a": true,
+"note": "Sněžka má 1603 metrů."
+},
+{
+"id": "yn115",
+"cat": "cz",
+"q": "Spojuje Karlův most Staré Město a Malou Stranu?",
+"a": true,
+"note": "Most překlenuje Vltavu mezi těmito čtvrtěmi."
+},
+{
+"id": "yn116",
+"cat": "cz",
+"q": "Stojí hrad Špilberk v Brně?",
+"a": true,
+"note": "Špilberk je dominantou Brna."
+},
+{
+"id": "yn117",
+"cat": "cz",
+"q": "Vaří se pivo Prazdroj v Plzni?",
+"a": true,
+"note": "Plzeňský Prazdroj sídlí v Plzni."
+},
+{
+"id": "yn118",
+"cat": "cz",
+"q": "Protéká Vltava Českým Krumlovem?",
+"a": true,
+"note": "Vltava tvoří v Českém Krumlově smyčku."
+},
+{
+"id": "yn119",
+"cat": "cz",
+"q": "Sousedí Česko s Rakouskem?",
+"a": true,
+"note": "Rakousko leží na jižní hranici Česka."
+},
+{
+"id": "yn120",
+"cat": "cz",
+"q": "Je Česko vnitrozemský stát bez moře?",
+"a": true,
+"note": "Česko nemá žádné pobřeží."
+},
+{
+"id": "yn121",
+"cat": "cz",
+"q": "Sousedí Česko s Maďarskem?",
+"a": false,
+"note": "Česko sousedí s Německem, Polskem, Slovenskem a Rakouskem."
+},
+{
+"id": "yn122",
+"cat": "cz",
+"q": "Je Brno hlavním městem Česka?",
+"a": false,
+"note": "Hlavním městem je Praha."
+},
+{
+"id": "yn123",
+"cat": "cz",
+"q": "Leží Sněžka na Šumavě?",
+"a": false,
+"note": "Sněžka je v Krkonoších."
+},
+{
+"id": "yn124",
+"cat": "cz",
+"q": "Je Praděd nejvyšší horou Krkonoš?",
+"a": false,
+"note": "Praděd je v Jeseníkách."
+},
+{
+"id": "yn125",
+"cat": "cz",
+"q": "Je měnou Česka euro?",
+"a": false,
+"note": "Česko platí korunou."
+},
+{
+"id": "yn126",
+"cat": "cz",
+"q": "Stojí Karlštejn u Plzně?",
+"a": false,
+"note": "Karlštejn leží u Berouna."
+},
+{
+"id": "yn127",
+"cat": "cz",
+"q": "Leží Vyšehrad v Brně?",
+"a": false,
+"note": "Vyšehrad je v Praze."
+},
+{
+"id": "yn128",
+"cat": "cz",
+"q": "Je Macocha propast na Šumavě?",
+"a": false,
+"note": "Macocha je v Moravském krasu."
+},
+{
+"id": "yn129",
+"cat": "jid",
+"q": "Pochází pizza z Itálie?",
+"a": true,
+"note": "Pizza vznikla v Neapoli."
+},
+{
+"id": "yn130",
+"cat": "jid",
+"q": "Pochází sushi z Japonska?",
+"a": true,
+"note": "Sushi je tradiční japonský pokrm."
+},
+{
+"id": "yn131",
+"cat": "jid",
+"q": "Vyrábějí med včely?",
+"a": true,
+"note": "Včely ho tvoří z nektaru."
+},
+{
+"id": "yn132",
+"cat": "jid",
+"q": "Vyrábí se tequila z agáve?",
+"a": true,
+"note": "Modrá agáve je její základ."
+},
+{
+"id": "yn133",
+"cat": "jid",
+"q": "Je camembert francouzský sýr?",
+"a": true,
+"note": "Pochází z Normandie."
+},
+{
+"id": "yn134",
+"cat": "jid",
+"q": "Dělá se vídeňský řízek tradičně z telecího masa?",
+"a": true,
+"note": "Podle tradice je telecí."
+},
+{
+"id": "yn135",
+"cat": "jid",
+"q": "Pochází guláš z Maďarska?",
+"a": true,
+"note": "Původ je v maďarské pastýřské kuchyni."
+},
+{
+"id": "yn136",
+"cat": "jid",
+"q": "Pochází paella ze Španělska?",
+"a": true,
+"note": "Vznikla v oblasti Valencie."
+},
+{
+"id": "yn137",
+"cat": "jid",
+"q": "Pochází tiramisu z Japonska?",
+"a": false,
+"note": "Je italský dezert."
+},
+{
+"id": "yn138",
+"cat": "jid",
+"q": "Je whisky tradiční mexický nápoj?",
+"a": false,
+"note": "Tradičně patří Skotsku a Irsku."
+},
+{
+"id": "yn139",
+"cat": "jid",
+"q": "Získává se šafrán z kořene?",
+"a": false,
+"note": "Získává se z blizen krokusu."
+},
+{
+"id": "yn140",
+"cat": "jid",
+"q": "Vyrábí se Becherovka v Plzni?",
+"a": false,
+"note": "Vyrábí se v Karlových Varech."
+},
+{
+"id": "yn141",
+"cat": "jid",
+"q": "Dělá se čokoláda z kávových zrn?",
+"a": false,
+"note": "Dělá se z kakaových bobů."
+},
+{
+"id": "yn142",
+"cat": "jid",
+"q": "Je feta tradiční francouzský sýr?",
+"a": false,
+"note": "Feta je řecký sýr."
+},
+{
+"id": "yn143",
+"cat": "jid",
+"q": "Je vánočka tradiční velikonoční pečivo?",
+"a": false,
+"note": "Peče se na Vánoce."
+},
+{
+"id": "yn144",
+"cat": "jid",
+"q": "Vyrábějí med mravenci?",
+"a": false,
+"note": "Med vyrábějí včely."
+},
+{
+"id": "yn145",
+"cat": "mix",
+"q": "Má šachovnice 64 polí?",
+"a": true,
+"note": "Je to osm krát osm."
+},
+{
+"id": "yn146",
+"cat": "mix",
+"q": "Byl Zeus nejvyšším bohem Řeků?",
+"a": true,
+"note": "Zeus vládl olympským bohům."
+},
+{
+"id": "yn147",
+"cat": "mix",
+"q": "Je Vatikán nejmenším státem světa?",
+"a": true,
+"note": "Má asi 0,44 km čtverečního."
+},
+{
+"id": "yn148",
+"cat": "mix",
+"q": "Je únor nejkratší měsíc?",
+"a": true,
+"note": "Má 28 nebo 29 dní."
+},
+{
+"id": "yn149",
+"cat": "mix",
+"q": "Je Pegas okřídlený kůň?",
+"a": true,
+"note": "Pegas je bájný okřídlený kůň."
+},
+{
+"id": "yn150",
+"cat": "mix",
+"q": "Mívala Medúza místo vlasů hady?",
+"a": true,
+"note": "Podle mýtu měla hadí vlasy."
+},
+{
+"id": "yn151",
+"cat": "mix",
+"q": "Bydlel Sherlock Holmes na Baker Street?",
+"a": true,
+"note": "Jeho adresa je Baker Street 221B."
+},
+{
+"id": "yn152",
+"cat": "mix",
+"q": "Je kentaur napůl člověk a napůl kůň?",
+"a": true,
+"note": "Takto jsou kentauři popisováni v řecké mytologii."
+},
+{
+"id": "yn153",
+"cat": "mix",
+"q": "Kousla se Šípková Růženka do jablka?",
+"a": false,
+"note": "Do jablka kousla Sněhurka, Růženka se píchla o kolovrátek."
+},
+{
+"id": "yn154",
+"cat": "mix",
+"q": "Měl Achilles slabé místo na rameni?",
+"a": false,
+"note": "Zranitelná byla jeho pata."
+},
+{
+"id": "yn155",
+"cat": "mix",
+"q": "Ztratila Popelka rukavici?",
+"a": false,
+"note": "Ztratila střevíček."
+},
+{
+"id": "yn156",
+"cat": "mix",
+"q": "Má jednorožec podle pohádek dva rohy?",
+"a": false,
+"note": "Jednorožec má podle názvu jeden roh."
+},
+{
+"id": "yn157",
+"cat": "mix",
+"q": "Byl Pinocchio z kamene?",
+"a": false,
+"note": "Pinocchio byl dřevěná loutka."
+},
+{
+"id": "yn158",
+"cat": "mix",
+"q": "Je Sfinga egyptský bůh moře?",
+"a": false,
+"note": "Sfinga je mýtická bytost s lví postavou."
+},
+{
+"id": "yn159",
+"cat": "mix",
+"q": "Je Poseidón bůh slunce?",
+"a": false,
+"note": "Poseidón je bůh moře."
+},
+{
+"id": "yn160",
+"cat": "mix",
+"q": "Pohybuje se šachová věž šikmo?",
+"a": false,
+"note": "Věž se pohybuje po řadách a sloupcích, šikmo se pohybuje střelec."
+}
+]
+}
