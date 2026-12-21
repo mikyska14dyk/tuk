@@ -536,7 +536,25 @@
     '@container (min-width:600px){.azq{--s:15px;--m:18px;--l:28px}.azq-sb{height:48px}.azq-dock{flex-basis:216px}.azq-in,.azq-btn{font-size:18px}}',
     /* nápověda (list her) */
     '.azq-how svg{display:block;width:100%;max-width:280px;margin:16px auto 8px}',
-    '.azq-how ul{margin:16px 0 0;padding-left:20px;font-size:14px;line-height:1.45;color:var(--muted)}.azq-how li{margin:0 0 8px}'
+    '.azq-how ul{margin:16px 0 0;padding-left:20px;font-size:14px;line-height:1.45;color:var(--muted)}.azq-how li{margin:0 0 8px}',
+    /* barvy a pohyb podle televizní pyramidy: tmavě modré studio, oranžová proti modré, propadlé pole černé, vybrané pole bliká */
+    '.azq{--bg:#0A1E4A;--ink:#fff;--mut:#A9B9DD;--hair:#2A4586;--o:#F39200;--b:#2E9BF0;--y:#FFD93B;background:#0A1E4A;color:#fff}',
+    '.azq-pl[data-pl="teri"]{--pc:var(--o)!important}.azq-pl[data-pl="miki"]{--pc:var(--b)!important}',
+    '.azq-pl{padding:0 8px;border-radius:8px 8px 0 0;border-bottom-width:3px}.azq-pl.on{background:rgba(255,255,255,.08)}',
+    '.azq-off{color:#FF7A6B}',
+    '.azq-bd .hx-bg{fill:#E8EDF7;stroke:#0A1E4A;stroke-width:3}.azq-bd .hx-n{fill:#0A1E4A;font-weight:600}',
+    '.azq-bd .hx.o1 .hx-bg{fill:#F39200;stroke:#0A1E4A}.azq-bd .hx.o2 .hx-bg{fill:#2E9BF0;stroke:#0A1E4A}.azq-bd .hx.o3 .hx-bg{fill:#000;stroke:#3B4A6B}',
+    '.azq-bd .hx.o1 .hx-n,.azq-bd .hx.o2 .hx-n{fill:#fff}.azq-bd .hx.o3 .hx-n{fill:rgba(255,255,255,.45)}',
+    '.azq-bd .hx-ring{stroke:var(--y);stroke-width:6}.azq-bd .hx.sel2 .hx-ring{stroke:#8FA3D1}.azq-bd .hx.win .hx-ring{stroke:#fff}',
+    '.azq-bd .side{stroke:#2A4586;stroke-width:4}.azq-bd .side.lit{stroke:var(--y)}',
+    '.azq-tb{height:8px;border-radius:4px;background:#1A3470}.azq-tb i{background:var(--y)}.azq-tb.urg i{background:#FF4B3A}',
+    '.azq-in{color:#0A1E4A;border-color:#fff}.azq-in:focus{border-color:var(--y);box-shadow:0 0 0 2px var(--y)}',
+    '.azq-btn{background:var(--y);color:#0A1E4A}.azq-btn.gh{background:transparent;color:#fff;border:1px solid #5C76B5}.azq-btn .dr{background:#0A1E4A}',
+    '.azq-ini{color:var(--y)}',
+    '.azq-cd{background:rgba(10,30,74,.94)}.azq-cd .n{color:var(--y)}',
+    '.azq-pres .dot,.azq-pl .dot{border-color:#8FA3D1}.azq-pres .dot.on,.azq-pl .dot.on{background:#5BD08A;border-color:#5BD08A}',
+    '@keyframes azq-bl{0%,49%{fill:#FFD93B}50%,100%{fill:#E8EDF7}}@keyframes azq-wn{0%,49%{opacity:1}50%,100%{opacity:.35}}',
+    '@media (prefers-reduced-motion:no-preference){.azq-bd .hx.open:not(.o1):not(.o2):not(.o3) .hx-bg{animation:azq-bl .7s linear infinite}.azq-bd .hx.win .hx-in{animation:azq-wn .36s linear 5}}'
   ].join('');
   Z.addCss = function () {
     if (document.getElementById('azq-css')) return;
@@ -562,7 +580,7 @@
     return [L, [606 - L[0], L[1], 606 - L[2], L[3]], [x2 - h, 500 + d, 606 - x2 + h, 500 + d]].map(function (l) { return l.map(function (v) { return +v.toFixed(1); }); });
   })();
   function sv(tag, at, kids) { var e = document.createElementNS(NS, tag); if (at) Object.keys(at).forEach(function (k) { e.setAttribute(k, at[k]); }); (kids || []).forEach(function (c) { e.appendChild(c); }); return e; }
-  var COL = ['#FFFFFF', '#BE4668', '#3F6C8F', '#2B1E22'];
+  var COL = ['#E8EDF7', '#F39200', '#2E9BF0', '#000000'];
   function reduced() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
   function anim(el, kf, o) { try { return el.animate(kf, o); } catch (e) { return null; } }
 
@@ -587,20 +605,25 @@
       var c = cells[i]; c.fx.style.stroke = color;
       anim(c.fx, [{ transform: 'scale(1)', opacity: 0.95 }, { transform: 'scale(' + (big ? 2.1 : 1.5) + ')', opacity: 0 }], { duration: big ? 700 : 420, easing: 'cubic-bezier(.2,.7,.3,1)' });
     }
-    /* pole se otočí do barvy vítěze */
-    function capture(i, v) {
-      var c = cells[i];
-      if (reduced()) { cls(i, v); return; }
-      anim(c.inn, [{ transform: 'scale(1,1)' }, { transform: 'scale(0.04,1.08)', offset: 0.42 }, { transform: 'scale(1.22,1.22)', offset: 0.72 }, { transform: 'scale(1,1)' }], { duration: 640, easing: 'cubic-bezier(.3,.1,.3,1)' });
-      later(function () { cls(i, v); ripple(i, COL[v], true); }, 270);
+    /* pole několikrát problikne mezi volnou a novou barvou a pak v ní zůstane (jako na televizní pyramidě) */
+    function blink(i, v, n, step) {
+      var c = cells[i], bg = c.inn.firstChild, kfB = [], kfN = [], k;
+      cls(i, v);
+      if (reduced()) return;
+      for (k = 0; k < n; k++) { kfB.push({ fill: COL[0], offset: k / n }, { fill: COL[v], offset: (k + 0.5) / n }); kfN.push({ fill: '#0A1E4A', offset: k / n }, { fill: '#FFFFFF', offset: (k + 0.5) / n }); }
+      kfB.push({ fill: COL[v], offset: 1 }); kfN.push({ fill: '#FFFFFF', offset: 1 });
+      anim(bg, kfB, { duration: n * step, easing: 'steps(1, end)' }); anim(c.n, kfN, { duration: n * step, easing: 'steps(1, end)' });
     }
-    /* pole zčerná: krátký tupý dopad */
+    function capture(i, v) {
+      blink(i, v, 4, 190);
+      if (reduced()) return;
+      later(function () { anim(cells[i].inn, [{ transform: 'scale(1)' }, { transform: 'scale(1.2)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.3,1)' }); ripple(i, COL[v], true); }, 4 * 190);
+    }
+    /* pole zčerná: dvě probliknutí a krátký tupý dopad desky */
     function thud(i) {
-      var c = cells[i];
-      if (reduced()) { cls(i, 3); return; }
-      anim(c.inn, [{ transform: 'translateY(-10px) scale(1.12)' }, { transform: 'translateY(7px) scale(.84,.8)', offset: 0.45 }, { transform: 'translateY(-2px) scale(1.03)', offset: 0.75 }, { transform: 'none' }], { duration: 430, easing: 'cubic-bezier(.5,0,.6,1)' });
-      later(function () { cls(i, 3); ripple(i, '#2B1E22', false); }, 190);
-      later(function () { anim(host, [{ transform: 'translateY(0)' }, { transform: 'translateY(6px)', offset: 0.3 }, { transform: 'translateY(-2px)', offset: 0.65 }, { transform: 'translateY(0)' }], { duration: 300, easing: 'ease-out', composite: 'add' }); }, 190);
+      blink(i, 3, 2, 220);
+      if (reduced()) return;
+      later(function () { anim(host, [{ transform: 'translateY(0)' }, { transform: 'translateY(6px)', offset: 0.3 }, { transform: 'translateY(-2px)', offset: 0.65 }, { transform: 'translateY(0)' }], { duration: 300, easing: 'ease-out', composite: 'add' }); }, 440);
     }
     var api = {
       svg: svg, cells: cells,
