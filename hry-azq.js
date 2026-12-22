@@ -524,7 +524,7 @@
     /* probliknutí při zisku (bk) a hrané pole (open) vypadají jako volná bílá dlaždice */
     '.azq-bd .hx.bk .hx-rim,.azq-bd .hx.open .hx-rim{fill:url(#azq-r0)}.azq-bd .hx.bk .hx-bg,.azq-bd .hx.open .hx-bg{fill:url(#azq-g0)}.azq-bd .hx.bk .hx-n,.azq-bd .hx.open .hx-n{fill:#05070B;opacity:1}',
     /* hrané pole: zvětšené, navrchu, uvnitř kruh časomíry v barvě odpovídajícího a první písmena odpovědi */
-    '.azq-bd .hx.open .hx-in{transform:scale(1.62)}.azq-bd .hx.open .hx-sh{fill:#0A3A5C}',
+    '.azq-bd .hx.open .hx-in{transform:scale(1.42)}.azq-bd .hx.open .hx-sh{fill:#0A3A5C}',
     '.azq-bd .hx-tm{display:none;pointer-events:none}.azq-bd .hx.open .hx-tm{display:block}',
     '.azq-bd .hx-td{fill:#C5CAD0;stroke:#0C3148;stroke-width:1.6}.azq-bd .hx-tp{fill:none;stroke:var(--c2);stroke-width:7}.azq-bd .hx.w1 .hx-tp{stroke:var(--c1)}.azq-bd .hx.urg .hx-tp{stroke:var(--red)}',
     '.azq-bd .hx-ti{fill:#fff;stroke:#0C3148;stroke-width:1.6}',
@@ -612,6 +612,8 @@
     '.azq.ls .azq-pl{gap:18px}.azq.ls .azq-pl::before{left:40px;right:40px}.azq.ls .azq-pl .nm{height:52px;min-width:176px;padding:0 34px;font-size:25px;clip-path:' + plate('21px') + '}.azq.ls .azq-pl .nm::before{clip-path:' + plate('19.3px') + '}.azq.ls .azq-pl .nm::after{clip-path:' + plate('18.7px') + '}.azq.ls .azq-pl .ct{width:66px;height:57px;font-size:25px}.azq.ls .azq-ban{font-size:18px;height:36px}',
 
     /* ---------- telefon otočený na šířku: stejné rozložení jako na výšku, jen se dá posouvat ---------- */
+    /* telefon na výšku: deska přes celou šířku displeje */
+    '@container (max-width:599px){.azq:not(.ls) .azq-bd{width:calc(100% + 28px);margin:auto -14px}.azq.kb:not(.ls) .azq-bd{margin:0 -14px}}',
     '@container (max-height:470px){.azq{overflow-y:auto;-webkit-overflow-scrolling:touch}.azq-bd{flex:none;width:min(100%,400px);margin:0 auto 8px}.azq-dock{flex:none;min-height:184px;max-height:none}}',
 
     /* ---------- klid pro ty, kdo nechtějí pohyb ---------- */
