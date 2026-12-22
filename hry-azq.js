@@ -463,98 +463,163 @@
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
-/* Pyramida — vzhled: plochý a klidný. Jedno pozadí (stránka her), jedna plocha (bílá), vlasové linky.
-   Silné barvy jsou jen dvě barvy hráčů a černá neutrálních polí. Jedno písmo, tři velikosti (13 / 16 / 24). Mřížka 8 px. */
+/* Pyramida — vzhled: televizní kvízová deska. Modrotyrkysová stěna s plástvemi, dlaždice s tenkým okrajem na tmavé mřížce
+   (bílá volná, oranžová Teri, tyrkysová Miki, černá propadlá), šestiúhelníkové jmenovky se spojkou k dlaždici s počtem polí,
+   tmavý klidný panel pod otázkou. Čáry mají jen dvě síly: 3 px stříbrný rám (jmenovky, spojka, časomíra) a 2 px světlá linka (panely, strany pyramidy).
+   Barvy: jen bílá, oranžová, tyrkysová, černá a tmavě modrá; červená pouze pro posledních pět vteřin a chyby.
+   Hýbe se jen transform a opacity; všechno ctí prefers-reduced-motion. */
 (function (G) {
   'use strict';
   var Z = G.TukAZQ = G.TukAZQ || {};
+  /* plástev na pozadí: jedna malá SVG dlaždice, opakuje se */
+  var HC = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 173.2 300'%3E%3Cpath d='M86.6 0L173.2 50V150L86.6 200L0 150V50Z' fill='%23fff' fill-opacity='.045'/%3E%3Cpath d='M86.6 0L173.2 50V150L86.6 200L0 150V50ZM86.6 200V300' fill='none' stroke='%23fff' stroke-opacity='.24' stroke-width='3'/%3E%3C/svg%3E\")";
+  var HEXV = 'polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)', HEXH = 'polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)';
+  function plate(e) { return 'polygon(' + e + ' 0,calc(100% - ' + e + ') 0,100% 50%,calc(100% - ' + e + ') 100%,' + e + ' 100%,0 50%)'; }
   Z.css = [
-    '.azq{position:absolute;inset:0;max-width:640px;margin:0 auto;padding:0 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;background:var(--bg);color:#2B1E22;font:400 16px/1.35 var(--sans);--s:13px;--m:16px;--l:24px;--ink:#2B1E22;--mut:#6E595F;--hair:#DCCBC2}',
-    '.azq,.azq *{box-sizing:border-box}',
-    /* skóre: dvě skupiny jméno + počet polí; kdo je na tahu, má podtržení ve své barvě */
-    '.azq-sb{flex:none;height:40px;display:flex;align-items:center;justify-content:space-between;gap:16px}',
-    '.azq-pl{display:flex;align-items:baseline;gap:8px;height:32px;border-bottom:2px solid transparent;white-space:nowrap}',
-    '.azq-pl.on{border-bottom-color:var(--pc)}',
-    '.azq-pl .nm{font-size:var(--m);font-weight:600}',
-    '.azq-pl .ct{font-size:var(--l);font-weight:600;line-height:1;color:var(--pc);font-variant-numeric:tabular-nums;min-width:16px}.azq-pl.r .ct{text-align:right}',
-    '.azq-pl .dot{align-self:center;width:8px;height:8px;border-radius:50%;border:1.5px solid #9B868B;flex:none}.azq-pl .dot.on{background:#4E8F6B;border-color:#4E8F6B}',
-    '.azq-mid .ms{font-size:var(--m);font-weight:600;font-variant-numeric:tabular-nums}',
-    '.azq-ban{flex:none;height:24px;display:flex;align-items:center;justify-content:center;font-size:var(--s);color:var(--mut);white-space:nowrap;overflow:hidden}',
-    '.azq-ban .tx{overflow:hidden;text-overflow:ellipsis}',
-    '.azq-off{position:absolute;left:16px;right:16px;top:64px;z-index:6;text-align:center;font-size:var(--s);color:#C0392B;background:var(--bg);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-    /* deska */
-    '.azq-bd{flex:0 1 auto;width:100%;aspect-ratio:678/588;min-height:0;transform-origin:50% 0}',
+    /* ---------- základ, barvy, pozadí ---------- */
+    '.azq{position:absolute;inset:0;display:flex;flex-direction:column;padding:0 16px calc(16px + env(safe-area-inset-bottom));padding:0 var(--px) calc(16px + env(safe-area-inset-bottom));color:#fff;font:400 16px/1.35 var(--sans);',
+    '--px:max(16px,calc(50cqw - 304px));--s:13px;--m:16px;--l:24px;--ink:#0B1B33;--mut:#C3D8F5;--c1:#FF9410;--c2:#35B9D1;--red:#FF4A38;--grn:#2BE07A;--cw:#fff;',
+    '--g1:linear-gradient(100deg,#FFB424,#FF9208 45%,#FF7A00);--g2:linear-gradient(100deg,#A9F0FB,#4FBBD8 45%,#1D84AE);--gw:linear-gradient(135deg,#fff,#FCFCFD 50%,#D8DBDF 82%,#9AA0A7);--gs:linear-gradient(180deg,#C6CBD1,#8D949C);--gm:var(--g1);--ln:rgba(255,255,255,.34);',
+    '--bev:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(4,20,60,.2),0 2px 0 rgba(2,10,36,.45);',
+    '--bg:' + HC + ' 50% 0/84px 145.5px,radial-gradient(120% 52% at 50% 32%,rgba(120,225,250,.42),rgba(120,225,250,0) 72%),linear-gradient(180deg,#125CA8 0%,#1784BC 40%,#149AB2 76%,#0B6C8A 100%);background:var(--bg)}',
+    '.azq,.azq *,.azq *::before,.azq *::after{box-sizing:border-box}',
+    '.azq[data-me="miki"]{--gm:var(--g2)}.azq[data-who="teri"]{--cw:var(--c1)}.azq[data-who="miki"]{--cw:var(--c2)}',
+
+    /* ---------- jmenovky: šestiúhelníkový štítek se jménem + malá dlaždice s počtem polí ---------- */
+    '.azq-sb{flex:none;height:52px;display:flex;align-items:center;justify-content:space-between;gap:8px}',
+    '.azq-pl{position:relative;isolation:isolate;display:flex;align-items:center;gap:10px;white-space:nowrap;transition:transform .25s;transform-origin:0 50%}.azq-pl.r{transform-origin:100% 50%}',
+    /* spojka mezi štítkem a dlaždicí */
+    '.azq-pl::before{content:"";position:absolute;z-index:-1;left:30px;right:30px;top:50%;height:3px;margin-top:-1.5px;background:#A3A9B0}',
+    /* tři vrstvy: stříbrný rám, tenká tmavá linka, plocha v barvě hráče */
+    '.azq-pl .nm,.azq-pl .ct{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;background:var(--gs);color:#05070B;font-weight:900}',
+    '.azq-pl .nm::before,.azq-pl .ct::before,.azq-pl .nm::after,.azq-pl .ct::after{content:"";position:absolute;z-index:-1}',
+    '.azq-pl .nm::before,.azq-pl .ct::before{inset:3px;background:#0A3560}.azq-pl .nm::after,.azq-pl .ct::after{inset:4px;background:var(--g1)}.azq-pl[data-pl="miki"] .nm::after,.azq-pl[data-pl="miki"] .ct::after{background:var(--g2)}',
+    '.azq-pl .nm{height:34px;min-width:84px;padding:0 20px;font-size:16px;letter-spacing:.02em;text-transform:uppercase;clip-path:' + plate('14px') + '}',
+    '.azq-pl .nm::before{clip-path:' + plate('12.3px') + '}.azq-pl .nm::after{clip-path:' + plate('11.7px') + '}',
+    '.azq-pl .ct{flex:none;width:44px;height:38px;font-size:17px;line-height:1;font-variant-numeric:tabular-nums;clip-path:' + HEXH + ';will-change:transform}',
+    '.azq-pl .ct::before,.azq-pl .ct::after{clip-path:' + HEXH + '}',
+    /* kdo je na tahu, svítí; ten druhý ustoupí */
+    '.azq-pl.on{transform:scale(1.06)}.azq-pl.on .nm,.azq-pl.on .ct{background:#fff}.azq-pl.on::before{background:#fff}.azq-pl.off{filter:brightness(.8)}',
+    /* tečka přítomnosti soupeře: malé světlo na rohu dlaždice s počtem polí */
+    '.azq-pl .dot{position:absolute;z-index:1;top:-3px;right:1px;width:13px;height:13px;border-radius:50%;border:2px solid #fff;background:#7C8796;box-shadow:0 0 0 1px rgba(4,20,56,.6)}.azq-pl.r .dot{right:auto;left:1px}.azq-pl .dot.on{background:var(--grn)}',
+    '.azq-mid{flex:none;min-width:0}.azq-mid .ms{display:block;padding:3px 9px;border-radius:999px;background:rgba(5,20,58,.6);font-size:var(--s);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.azq-mid .ms:empty{display:none}',
+    '.azq-ban{flex:none;height:28px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;white-space:nowrap;min-width:0}',
+    '.azq-ban .tx{max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:3px 12px;border-radius:999px;background:rgba(5,20,58,.6)}.azq-ban .tx:empty{display:none}',
+    /* hláška o spojení: malý štítek v prázdném rohu vedle špičky pyramidy */
+    '.azq-off{position:absolute;left:var(--px);top:84px;z-index:6;max-width:136px;padding:6px 10px;border-radius:10px;background:#8E1D14;color:#fff;font-size:12px;font-weight:600;line-height:1.3;pointer-events:none}',
+
+    /* ---------- deska ---------- */
+    '.azq-bd{flex:0 1 auto;width:100%;aspect-ratio:678/588;min-height:0;margin:auto 0;transform-origin:50% 0}',
     '.azq-bd svg{width:100%;height:100%;display:block;overflow:visible;touch-action:manipulation}',
-    '.azq-bd .hx{cursor:pointer}.azq-bd .hx-in,.azq-bd .hx-ring,.azq-bd .hx-fx{transform-box:fill-box;transform-origin:50% 50%}',
-    '.azq-bd .hx-bg{fill:#fff;stroke:var(--hair);stroke-width:2}',
-    '.azq-bd .hx-n{font:500 28px/1 var(--sans);fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none;font-variant-numeric:tabular-nums}',
-    '.azq-bd .hx.o1 .hx-bg{fill:#BE4668;stroke:#BE4668}.azq-bd .hx.o2 .hx-bg{fill:#3F6C8F;stroke:#3F6C8F}.azq-bd .hx.o3 .hx-bg{fill:#2B1E22;stroke:#2B1E22}',
-    '.azq-bd .hx.o1 .hx-n,.azq-bd .hx.o2 .hx-n{fill:#fff}.azq-bd .hx.o3 .hx-n{fill:rgba(255,255,255,.6)}',
-    '.azq-bd .hx-ring{fill:none;stroke:var(--ink);stroke-width:5;opacity:0;pointer-events:none}',
-    '.azq-bd .hx.sel .hx-ring,.azq-bd .hx.open .hx-ring,.azq-bd .hx.win .hx-ring{opacity:1}',
-    '.azq-bd .hx.sel2 .hx-ring{opacity:1;stroke:#9B868B}',
-    '.azq-bd .hx.open .hx-n{font-weight:600}',
-    '.azq-bd .hx-in{transition:opacity .3s}',
-    '.azq-bd.dim .hx:not(.open) .hx-in{opacity:.4}.azq-bd.fin .hx:not(.win) .hx-in{opacity:.35}',
-    '.azq-bd .side{stroke:var(--hair);stroke-width:3;stroke-linecap:round;fill:none;transition:stroke .3s}',
-    '.azq-bd .side.lit{stroke:var(--ink)}',
-    '.azq-bd .hx-fx{fill:none;stroke-width:4;opacity:0;pointer-events:none}',
-    /* spodní část: čas jako jedna tenká linka, otázka, písmena, okno */
-    '.azq-dock{flex:1 0 184px;min-height:0;display:flex;flex-direction:column;gap:8px;padding-top:8px;will-change:transform;background:var(--bg)}',
-    '.azq.kb .azq-dock{justify-content:flex-end}',
-    '.azq-tb{flex:none;height:4px;border-radius:2px;background:#EFE2DC;overflow:hidden;position:relative;margin-bottom:8px}',
+    '.azq-bd .hx{cursor:pointer;-webkit-tap-highlight-color:transparent}',
+    '.azq-bd .hx-in,.azq-bd .hx-tm,.azq-bd .hx-fx{transform-origin:0 0}',
+    '.azq-bd .hx-in{transition:transform .3s cubic-bezier(.3,1.45,.5,1),opacity .3s}',
+    '.azq-bd .hx-sh{fill:#0E4F74}',
+    '.azq-bd .hx-rim{fill:url(#azq-r0)}',
+    '.azq-bd .hx-bg{fill:url(#azq-g0)}',
+    '.azq-bd .hx-n{font:900 41px/1 var(--sans);letter-spacing:-.03em;fill:#05070B;text-anchor:middle;dominant-baseline:central;pointer-events:none;font-variant-numeric:tabular-nums}',
+    /* obsazená pole: bez čísla; černé pole si bílé číslo nechává */
+    '.azq-bd .hx.o1 .hx-rim{fill:url(#azq-r1)}.azq-bd .hx.o1 .hx-bg{fill:url(#azq-g1)}.azq-bd .hx.o2 .hx-rim{fill:url(#azq-r2)}.azq-bd .hx.o2 .hx-bg{fill:url(#azq-g2)}.azq-bd .hx.o3 .hx-rim{fill:url(#azq-r3)}.azq-bd .hx.o3 .hx-bg{fill:url(#azq-g3)}',
+    '.azq-bd .hx.o1 .hx-n,.azq-bd .hx.o2 .hx-n{opacity:0}.azq-bd .hx.o3 .hx-n{fill:#fff}',
+    /* probliknutí při zisku (bk) a hrané pole (open) vypadají jako volná bílá dlaždice */
+    '.azq-bd .hx.bk .hx-rim,.azq-bd .hx.open .hx-rim{fill:url(#azq-r0)}.azq-bd .hx.bk .hx-bg,.azq-bd .hx.open .hx-bg{fill:url(#azq-g0)}.azq-bd .hx.bk .hx-n,.azq-bd .hx.open .hx-n{fill:#05070B;opacity:1}',
+    /* hrané pole: zvětšené, navrchu, uvnitř kruh časomíry v barvě odpovídajícího a první písmena odpovědi */
+    '.azq-bd .hx.open .hx-in{transform:scale(1.62)}.azq-bd .hx.open .hx-sh{fill:#0A3A5C}',
+    '.azq-bd .hx-tm{display:none;pointer-events:none}.azq-bd .hx.open .hx-tm{display:block}',
+    '.azq-bd .hx-td{fill:#C5CAD0;stroke:#0C3148;stroke-width:1.6}.azq-bd .hx-tp{fill:none;stroke:var(--c2);stroke-width:7}.azq-bd .hx.w1 .hx-tp{stroke:var(--c1)}.azq-bd .hx.urg .hx-tp{stroke:var(--red)}',
+    '.azq-bd .hx-ti{fill:#fff;stroke:#0C3148;stroke-width:1.6}',
+    /* výběr pole: moje vybrané se zvedne a obrys pulzuje v barvě toho, kdo vybírá; soupeřovo zvažované má obrys čárkovaný */
+    '.azq-bd .hx-ring{fill:none;stroke:var(--cw);stroke-width:8;stroke-linejoin:round;opacity:0;pointer-events:none}',
+    '.azq-bd .hx.sel .hx-in{transform:scale(1.24)}.azq-bd .hx.sel .hx-ring{opacity:1;animation:azq-sel .7s ease-in-out infinite alternate}',
+    '.azq-bd .hx.sel2 .hx-ring{opacity:1;stroke-dasharray:14 9;animation:azq-sel .7s ease-in-out infinite alternate}',
+    '@keyframes azq-sel{from{opacity:1}to{opacity:.5}}',
+    /* nabídka druhému hráči: ostatní pole ustoupí; konec kola: spojnice svítí, zbytek ztmavne, spojnice zabliká celá najednou */
+    '.azq-bd.dim .hx:not(.open) .hx-in{opacity:.78}.azq-bd.fin .hx:not(.win) .hx-in{opacity:.55}',
+    '.azq-bd .hx.win .hx-ring{opacity:1;stroke:#fff;stroke-width:5}',
+    '.azq-bd.fin .hx.win .hx-in{animation:azq-fl .32s steps(1,end) 4}@keyframes azq-fl{0%{opacity:1}50%{opacity:.3}}',
+    '.azq-bd .side{stroke:var(--ln);stroke-width:2px;vector-effect:non-scaling-stroke;stroke-linecap:round;fill:none;transition:stroke .3s}.azq-bd .side.lit{stroke:#fff}',
+    '.azq-bd .hx-fx{fill:none;stroke-width:5;opacity:0;pointer-events:none}',
+
+    /* ---------- spodní panel: čas, otázka, písmena, okno pro odpověď ---------- */
+    '.azq-dock{flex:1 0 184px;min-height:0;max-height:264px;display:flex;flex-direction:column;gap:8px;margin:0 calc(-1*var(--px)) calc(-16px - env(safe-area-inset-bottom));padding:12px var(--px) calc(16px + env(safe-area-inset-bottom));',
+    'background:linear-gradient(180deg,#0A2562,#061640);border-top:2px solid var(--ln);border-radius:18px 18px 0 0;will-change:transform}',
+    '.azq.kb .azq-dock{flex:0 0 auto;min-height:0;max-height:none;justify-content:flex-end;margin-top:auto}.azq.kb .azq-bd{margin:0}',
+    '.azq-tb{flex:none;height:14px;border-radius:7px;border:3px solid #8D949C;background:linear-gradient(180deg,#3A3F46,#0B0C0E 55%,#000);overflow:hidden;position:relative;margin-bottom:2px}',
     '.azq-tb.off{visibility:hidden}',
-    '.azq-tb i{position:absolute;inset:0;background:var(--ink);transform-origin:0 50%;will-change:transform}',
-    '.azq-tb.urg i{background:#C0392B}',
+    '.azq-tb i{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,0) 62%),var(--cw);transform-origin:0 50%;will-change:transform}',
+    '.azq-tb.urg i{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 62%),var(--red)}',
     '.azq-body{flex:none;display:flex;flex-direction:column;gap:8px;min-height:0}',
-    '.azq-q{font-size:var(--m);font-weight:600;line-height:1.35;text-wrap:balance;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}',
-    '.azq-ini{font-size:var(--l);font-weight:600;line-height:1.2;letter-spacing:.08em;white-space:nowrap}',
-    '.azq-big{font-size:var(--l);font-weight:600;line-height:1.2;text-wrap:balance}',
-    '.azq-sm,.azq-live{font-size:var(--s);line-height:1.4;color:var(--mut)}',
-    '.azq-live{min-height:18px}',
+    '.azq-q{font-size:17px;font-weight:600;line-height:1.3;text-wrap:balance;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}',
+    '.azq-ini{font-size:var(--l);font-weight:800;line-height:1.2;letter-spacing:.08em;white-space:nowrap;color:var(--cw)}',
+    '.azq-big{font-size:var(--l);font-weight:800;line-height:1.2;text-wrap:balance}',
+    '.azq-sm,.azq-live{font-size:var(--s);line-height:1.4;color:var(--mut)}.azq-live{min-height:18px}',
     '.azq-row{flex:none;display:flex;gap:8px}',
-    '.azq-in{flex:1 1 0;min-width:0;height:48px;border-radius:12px;border:1px solid var(--hair);background:#fff;padding:0 16px;font:400 16px var(--sans);color:var(--ink);outline:none;-webkit-user-select:text;user-select:text}',
-    '.azq-in:focus{border-color:var(--ink)}',
-    '.azq-btn{all:unset;box-sizing:border-box;cursor:pointer;height:48px;padding:0 16px;border-radius:12px;background:var(--ink);color:#fff;font:600 16px var(--sans);display:flex;align-items:center;justify-content:center;white-space:nowrap;position:relative;overflow:hidden}',
-    '.azq-btn:active{opacity:.8}.azq-btn.gh{background:#fff;color:var(--ink);border:1px solid var(--hair)}',
-    '.azq-btn[disabled]{opacity:.4;pointer-events:none}.azq-btn.f{flex:1 1 0;min-width:0}',
-    '.azq-btn .dr{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--ink);transform-origin:0 50%}',
+    /* okno a tlačítka: stejná výška, stejné zkosení jako dlaždice */
+    '.azq-in{flex:1 1 0;min-width:0;height:48px;border-radius:12px;border:0;background:var(--gw);box-shadow:var(--bev);padding:0 16px;font:600 17px var(--sans);color:var(--ink);outline:none;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}',
+    '.azq-in::placeholder{color:#667284;font-weight:500;opacity:1}.azq-in:focus{box-shadow:var(--bev),0 0 0 3px rgba(255,255,255,.4)}',
+    '.azq-btn{all:unset;box-sizing:border-box;cursor:pointer;height:48px;padding:0 18px;border-radius:12px;background:var(--gm);box-shadow:var(--bev);color:var(--ink);font:800 16px var(--sans);display:flex;align-items:center;justify-content:center;white-space:nowrap;position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}',
+    '.azq-btn:active{transform:translateY(1px)}.azq-btn.f{flex:1 1 0;min-width:0}',
+    '.azq-btn.wt{background:var(--gw)}',
+    '.azq-btn.gh{background:rgba(255,255,255,.1);color:#fff;font-weight:700;box-shadow:inset 0 0 0 2px var(--ln)}',
+    '.azq-btn[disabled]{opacity:.45;pointer-events:none}',
+    '.azq-btn .dr{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#fff;transform-origin:0 50%}',
+    /* řádky s odpověďmi po odkrytí */
     '.azq-att{display:flex;align-items:center;gap:8px;min-height:24px;font-size:var(--m)}',
-    '.azq-att .tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 0}.azq-att b{font-weight:600}',
-    '.azq-att .mk{flex:none;width:16px;font-weight:600;text-align:center}',
-    '.azq-att .azq-btn{height:44px;flex:none}',
+    '.azq-att .tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 0}',
+    '.azq-att .mk{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;line-height:1;background:#fff;color:var(--ink)}.azq-att .mk.no{background:var(--red)}',
+    '.azq-att .azq-btn{height:40px;flex:none}',
     '.azq-link{all:unset;cursor:pointer;font-size:var(--s);color:var(--mut);text-decoration:underline;text-underline-offset:2px;min-height:24px;display:inline-flex;align-items:center;white-space:nowrap;align-self:flex-start}',
-    /* čekárna a odpočet: stejné pozadí, žádné karty */
+    '.azq-link.done{text-decoration:none;cursor:default}',
+
+    /* ---------- čekárna, výzva, odpočet ---------- */
     '.azq-ov{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;justify-content:center;padding:24px 16px;background:var(--bg)}',
-    '.azq-card{width:100%;max-width:400px;margin:0 auto;max-height:100%;overflow-y:auto}',
-    '.azq-card h3{margin:0 0 16px;font-size:var(--l);font-weight:600;line-height:1.2}',
-    '.azq-opts{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0 0 16px;font-size:var(--m)}.azq-opts dt{color:var(--mut);white-space:nowrap}.azq-opts dd{margin:0}',
-    '.azq-pres{display:flex;align-items:center;gap:8px;font-size:var(--s);color:var(--mut);margin-bottom:24px}.azq-pres .dot{width:8px;height:8px;border-radius:50%;border:1.5px solid #9B868B;flex:none}.azq-pres .dot.on{background:#4E8F6B;border-color:#4E8F6B}',
-    '.azq-cd{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(251,245,240,.92);pointer-events:none}',
-    '.azq-cd .n{font-size:96px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;will-change:transform,opacity}',
-    '.azq-cd .l{font-size:var(--m);color:var(--mut);text-align:center;padding:0 16px}',
-    '@container (min-width:600px){.azq{--s:15px;--m:18px;--l:28px}.azq-sb{height:48px}.azq-dock{flex-basis:216px}.azq-in,.azq-btn{font-size:18px}}',
-    /* nápověda (list her) */
+    '.azq-card{width:100%;max-width:400px;margin:0 auto;max-height:100%;overflow-y:auto;padding:20px;border-radius:18px;background:linear-gradient(180deg,rgba(10,37,98,.94),rgba(6,22,64,.96));border:2px solid var(--ln)}',
+    '.azq-emb{display:block;width:112px;margin:0 auto 12px}',
+    '.azq-card h3{margin:0 0 16px;font-size:var(--l);font-weight:800;line-height:1.2;text-align:center;text-wrap:balance}',
+    '.azq-opts{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0 0 16px;font-size:15px}.azq-opts dt{color:var(--mut);white-space:nowrap}.azq-opts dd{margin:0;font-weight:600}',
+    '.azq-pres{display:flex;align-items:center;justify-content:center;gap:8px;font-size:var(--s);font-weight:600;color:var(--mut);margin-bottom:20px}.azq-pres .dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--mut);flex:none}.azq-pres .dot.on{background:var(--grn);border-color:var(--grn)}.azq-pres[data-pres="on"]{color:#fff}',
+    '.azq-card>:last-child{margin-bottom:0}',
+    '.azq-cd{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:rgba(4,14,44,.8);pointer-events:none}',
+    /* odpočet 3-2-1: velká bílá dlaždice */
+    '.azq-cd .n{position:relative;isolation:isolate;width:150px;height:173px;display:grid;place-items:center;background:var(--gs);clip-path:' + HEXV + ';color:#05070B;font-size:96px;font-weight:900;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;will-change:transform,opacity}',
+    '.azq-cd .n::before{content:"";position:absolute;z-index:-1;inset:6px;background:var(--gw);clip-path:' + HEXV + '}',
+    '.azq-cd .n.w{font-size:38px}',
+    '.azq-cd .l{font-size:var(--m);font-weight:700;text-align:center;padding:0 16px}',
+
+    /* ---------- větší plocha (iPad) ---------- */
+    '@container (min-width:600px){.azq{--s:15px;--m:18px;--l:28px}.azq-sb{height:72px}.azq-pl{gap:14px}.azq-pl .nm{height:42px;min-width:120px;padding:0 28px;font-size:20px;clip-path:' + plate('17px') + '}.azq-pl .nm::before{clip-path:' + plate('15.3px') + '}.azq-pl .nm::after{clip-path:' + plate('14.7px') + '}.azq-pl .ct{width:54px;height:46px;font-size:21px}',
+    '.azq-ban{height:32px;font-size:16px}.azq-off{top:104px;max-width:180px;font-size:14px}.azq-dock{flex-basis:232px;max-height:320px;padding-top:16px}.azq-pl .dot{width:15px;height:15px}.azq-q{font-size:20px}.azq-in,.azq-btn{font-size:18px}.azq-emb{width:150px}}',
+    /* vysoký telefon: větší jmenovky a otázka, panel jen tak vysoký, jak je potřeba; volné místo se rozdělí kolem desky */
+    '@container (min-height:640px) and (max-width:599px){.azq-sb{height:64px}.azq-ban{height:32px}.azq-dock{flex:0 0 auto;min-height:252px;max-height:none;padding-top:16px;gap:10px}.azq-body{gap:10px}.azq-q{font-size:19px}.azq-in,.azq-btn{height:52px}.azq-att .azq-btn{height:40px}}',
+    /* úzký telefon: jmenovky i skóre zápasu se musí vejít vedle sebe */
+    '@container (max-width:359px){.azq-pl .nm{min-width:0;padding:0 15px;font-size:14px}.azq-pl .ct{width:38px;height:34px;font-size:15px}.azq-pl{gap:6px}.azq-pl::before{left:20px;right:20px}.azq-q{font-size:16px}}',
+
+    /* ---------- iPad na šířku: deska uprostřed, pod ní po stranách jmenovky a úplně dole časomíra přes celou šířku, stav vlevo nahoře,
+       otázka s oknem vpravo nahoře (panel zasahuje do prázdného rohu vedle špičky pyramidy) ---------- */
+    '.azq.ls{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;padding:24px 24px calc(20px + env(safe-area-inset-bottom));',
+    '--bh:min(calc(100cqh - 150px - env(safe-area-inset-bottom)),calc((100cqw - 440px)/1.153));--bw:calc(var(--bh)*1.153);--in:calc(var(--bw)*-.27)}',
+    '.azq.ls .azq-sb{display:contents}',
+    '.azq.ls .azq-bd{margin:0;grid-column:2;grid-row:1/3;width:var(--bw);height:var(--bh);aspect-ratio:auto;align-self:center}',
+    '.azq.ls .azq-ban{grid-column:1;grid-row:1;justify-content:flex-start;margin-right:var(--in);position:relative;z-index:2}',
+    '.azq.ls .azq-mid{grid-column:1;grid-row:2;align-self:start;justify-self:start;margin-top:8px}',
+    '.azq.ls .azq-pl{grid-row:3;align-self:end;margin-top:14px}.azq.ls .azq-pl[data-pl="teri"]{grid-column:1;justify-self:start}.azq.ls .azq-pl[data-pl="miki"]{grid-column:3;justify-self:end}',
+    '.azq.ls .azq-dock{grid-column:3;grid-row:1/3;align-self:start;flex:none;min-width:0;min-height:0;max-height:none;margin:0 0 0 var(--in);padding:14px;border:2px solid var(--ln);border-radius:16px;background:linear-gradient(180deg,rgba(10,37,98,.94),rgba(6,22,64,.96));transform:none!important;will-change:auto;position:relative;z-index:2}',
+    '.azq.ls .azq-dock.mt{display:none}.azq.ls .azq-tb{grid-column:1/4;grid-row:4;margin:14px 0 0}',
+    '.azq.ls .azq-q{font-size:19px;line-height:1.25;-webkit-line-clamp:4}.azq.ls .azq-live{min-height:0}.azq.ls .azq-live:empty{display:none}',
+    '.azq.ls .azq-row{flex-wrap:wrap}.azq.ls .azq-in{flex:1 1 150px}.azq.ls .azq-btn{flex:1 1 auto}.azq.ls .azq-att .azq-btn{flex:none}',
+    '.azq.ls .azq-off{top:auto;left:24px;bottom:calc(128px + env(safe-area-inset-bottom))}',
+    /* jmenovky jako ve studiu: dlouhý štítek a vedle něj dlaždice s počtem polí */
+    '.azq.ls .azq-pl{gap:18px}.azq.ls .azq-pl::before{left:40px;right:40px}.azq.ls .azq-pl .nm{height:52px;min-width:176px;padding:0 34px;font-size:25px;clip-path:' + plate('21px') + '}.azq.ls .azq-pl .nm::before{clip-path:' + plate('19.3px') + '}.azq.ls .azq-pl .nm::after{clip-path:' + plate('18.7px') + '}.azq.ls .azq-pl .ct{width:66px;height:57px;font-size:25px}.azq.ls .azq-ban{font-size:18px;height:36px}',
+
+    /* ---------- telefon otočený na šířku: stejné rozložení jako na výšku, jen se dá posouvat ---------- */
+    '@container (max-height:470px){.azq{overflow-y:auto;-webkit-overflow-scrolling:touch}.azq-bd{flex:none;width:min(100%,400px);margin:0 auto 8px}.azq-dock{flex:none;min-height:184px;max-height:none}}',
+
+    /* ---------- klid pro ty, kdo nechtějí pohyb ---------- */
+    '@media (prefers-reduced-motion:reduce){.azq *,.azq *::before,.azq *::after{animation:none!important;transition:none!important}}',
+
+    /* ---------- nápověda (světlý list her): jen obrázek pyramidy ---------- */
     '.azq-how svg{display:block;width:100%;max-width:280px;margin:16px auto 8px}',
-    '.azq-how ul{margin:16px 0 0;padding-left:20px;font-size:14px;line-height:1.45;color:var(--muted)}.azq-how li{margin:0 0 8px}',
-    /* barvy a pohyb podle televizní pyramidy: tmavě modré studio, oranžová proti modré, propadlé pole černé, vybrané pole bliká */
-    '.azq{--bg:#0A1E4A;--ink:#fff;--mut:#A9B9DD;--hair:#2A4586;--o:#F39200;--b:#2E9BF0;--y:#FFD93B;background:#0A1E4A;color:#fff}',
-    '.azq-pl[data-pl="teri"]{--pc:var(--o)!important}.azq-pl[data-pl="miki"]{--pc:var(--b)!important}',
-    '.azq-pl{padding:0 8px;border-radius:8px 8px 0 0;border-bottom-width:3px}.azq-pl.on{background:rgba(255,255,255,.08)}',
-    '.azq-off{color:#FF7A6B}',
-    '.azq-bd .hx-bg{fill:#E8EDF7;stroke:#0A1E4A;stroke-width:3}.azq-bd .hx-n{fill:#0A1E4A;font-weight:600}',
-    '.azq-bd .hx.o1 .hx-bg{fill:#F39200;stroke:#0A1E4A}.azq-bd .hx.o2 .hx-bg{fill:#2E9BF0;stroke:#0A1E4A}.azq-bd .hx.o3 .hx-bg{fill:#000;stroke:#3B4A6B}',
-    '.azq-bd .hx.o1 .hx-n,.azq-bd .hx.o2 .hx-n{fill:#fff}.azq-bd .hx.o3 .hx-n{fill:rgba(255,255,255,.45)}',
-    '.azq-bd .hx-ring{stroke:var(--y);stroke-width:6}.azq-bd .hx.sel2 .hx-ring{stroke:#8FA3D1}.azq-bd .hx.win .hx-ring{stroke:#fff}',
-    '.azq-bd .side{stroke:#2A4586;stroke-width:4}.azq-bd .side.lit{stroke:var(--y)}',
-    '.azq-tb{height:8px;border-radius:4px;background:#1A3470}.azq-tb i{background:var(--y)}.azq-tb.urg i{background:#FF4B3A}',
-    '.azq-in{color:#0A1E4A;border-color:#fff}.azq-in:focus{border-color:var(--y);box-shadow:0 0 0 2px var(--y)}',
-    '.azq-btn{background:var(--y);color:#0A1E4A}.azq-btn.gh{background:transparent;color:#fff;border:1px solid #5C76B5}.azq-btn .dr{background:#0A1E4A}',
-    '.azq-ini{color:var(--y)}',
-    '.azq-cd{background:rgba(10,30,74,.94)}.azq-cd .n{color:var(--y)}',
-    '.azq-pres .dot,.azq-pl .dot{border-color:#8FA3D1}.azq-pres .dot.on,.azq-pl .dot.on{background:#5BD08A;border-color:#5BD08A}',
-    '@keyframes azq-bl{0%,49%{fill:#FFD93B}50%,100%{fill:#E8EDF7}}@keyframes azq-wn{0%,49%{opacity:1}50%,100%{opacity:.35}}',
-    '@media (prefers-reduced-motion:no-preference){.azq-bd .hx.open:not(.o1):not(.o2):not(.o3) .hx-bg{animation:azq-bl .7s linear infinite}.azq-bd .hx.win .hx-in{animation:azq-wn .36s linear 5}}'
+    '.azq-how ul{margin:16px 0 0;padding-left:20px;font-size:14px;line-height:1.45;color:var(--muted)}.azq-how li{margin:0 0 8px}'
   ].join('');
   Z.addCss = function () {
     if (document.getElementById('azq-css')) return;
@@ -562,17 +627,29 @@
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
-/* Pyramida — deska: 28 šestiúhelníků v SVG (ostré na každém displeji) a jejich animace. */
+/* Pyramida — deska: 28 šestiúhelníkových dlaždic v SVG (ostré na každém displeji) a jejich animace.
+   Každé pole = tmavý podklad (dohromady tvoří mřížku pod pyramidou), tenký okraj, plocha, obrys výběru, kruh časomíry a číslo. Žádné SVG filtry;
+   hýbe se jen transform, opacity, stroke-dashoffset a třídy. */
 (function (G) {
   'use strict';
   var Z = G.TukAZQ = G.TukAZQ || {};
-  var C = Z.core, NS = 'http://www.w3.org/2000/svg', R = 50, W = 86.6, RH = 46.5;
+  var C = Z.core, NS = 'http://www.w3.org/2000/svg', R = 50, W = 86.6, RH = 48;
   function cx(i) { var p = C.RC[i]; return 303 + (p[1] - p[0] / 2) * W; }
   function cy(i) { return 50 + C.RC[i][0] * 75; }
   function hexPts(r) { var a = []; for (var k = 0; k < 6; k++) { var t = (-90 + 60 * k) * Math.PI / 180; a.push((r * Math.cos(t)).toFixed(1) + ',' + (r * Math.sin(t)).toFixed(1)); } return a.join(' '); }
-  var HEX = hexPts(RH), RING = hexPts(RH - 3.5);
+  var HEX = hexPts(RH), FACE = hexPts(RH - 3.4), BASE = hexPts(R + 0.4), RING = hexPts(RH + 1);
+  /* kruh časomíry uvnitř hraného pole: světlá dráha s tmavým obrysem, ubývající prstenec v barvě hráče, bílý střed s písmeny */
+  var TD = 38, TR = 33.75, TI = 29.5, TC = 2 * Math.PI * TR;
+  var FS = [0, 40, 36, 27, 21, 17], FIT = 2 * TI - 8;
+  /* přechody: g = plocha, r = tenký okraj; 0 volné, 1 oranžová, 2 tyrkysová, 3 černé. Směr: d = z levého horního rohu do pravého dolního, v = shora dolů */
+  var GRAD = {
+    g0: ['d', [0, '#FFFFFF'], [0.5, '#FCFCFD'], [0.8, '#D8DBDF'], [1, '#868C93']], r0: ['d', [0, '#F2F4F6'], [0.5, '#C9CDD2'], [1, '#70767D']],
+    g1: ['d', [0, '#FF7A00'], [0.5, '#FF9208'], [1, '#FFB424']], r1: ['d', [0, '#FFB95A'], [0.5, '#F28A10'], [1, '#D96400']],
+    g2: ['v', [0, '#A9F0FB'], [0.45, '#4FBBD8'], [1, '#1D84AE']], r2: ['v', [0, '#C9F7FF'], [0.5, '#7AD6EA'], [1, '#3FA9C8']],
+    g3: ['d', [0, '#7A8088'], [0.28, '#1D1F22'], [1, '#000000']], r3: ['d', [0, '#E3E6E9'], [0.5, '#9AA0A7'], [1, '#4A4F55']]
+  };
+  var COL = ['#FFFFFF', '#FF8A00', '#3DB4D4', '#15171A'];
   var VB = [-36, -22, 678, 588];
-  /* tři strany trojúhelníku: [levá, pravá, spodní] */
   /* tři strany trojúhelníku [levá, pravá, spodní]: stejně silné linky rovnoběžné s řadami polí, stejně daleko od nich a přesně na délku krajní řady */
   var SIDES = (function () {
     var d = R + 10, h = W / 2, ux = -0.5, uy = 0.866, nx = -0.866, ny = -0.5, x1 = 303, y1 = 50, x2 = 303 - 3 * W, y2 = 500;
@@ -580,85 +657,138 @@
     return [L, [606 - L[0], L[1], 606 - L[2], L[3]], [x2 - h, 500 + d, 606 - x2 + h, 500 + d]].map(function (l) { return l.map(function (v) { return +v.toFixed(1); }); });
   })();
   function sv(tag, at, kids) { var e = document.createElementNS(NS, tag); if (at) Object.keys(at).forEach(function (k) { e.setAttribute(k, at[k]); }); (kids || []).forEach(function (c) { e.appendChild(c); }); return e; }
-  var COL = ['#E8EDF7', '#F39200', '#2E9BF0', '#000000'];
   function reduced() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
   function anim(el, kf, o) { try { return el.animate(kf, o); } catch (e) { return null; } }
+  /* <defs> jako text: pro živou desku (předpona azq) i pro statické obrázky (vlastní předpona, aby se id nepletla) */
+  function defsStr(pre) {
+    var s = '';
+    Object.keys(GRAD).forEach(function (k) {
+      s += '<linearGradient id="' + pre + '-' + k + '" x1="0" y1="0" x2="' + (GRAD[k][0] === 'd' ? 1 : 0) + '" y2="1">';
+      GRAD[k].slice(1).forEach(function (c) { s += '<stop offset="' + c[0] + '" stop-color="' + c[1] + '"/>'; });
+      s += '</linearGradient>';
+    });
+    return s;
+  }
+  /* jedna statická dlaždice jako text (nápověda, znak v čekárně) */
+  function tileStr(pre, v, x, y, mark) {
+    return '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"><polygon points="' + BASE + '" fill="#0E4F74"/>' +
+      '<polygon points="' + HEX + '" fill="url(#' + pre + '-r' + v + ')"/><polygon points="' + FACE + '" fill="url(#' + pre + '-g' + v + ')"/>' +
+      (mark ? '<polygon points="' + HEX + '" fill="none" stroke="#0B1B33" stroke-width="7" stroke-linejoin="round"/>' : '') + '</g>';
+  }
 
   Z.board = function (host, onTap) {
     var svg = sv('svg', { viewBox: VB.join(' '), preserveAspectRatio: 'xMidYMid meet', role: 'group', 'aria-label': 'Pyramida' });
-    var gs = sv('g'), gh = sv('g'), gb = sv('g'), gf = sv('g');
+    var gs = sv('g'), gh = sv('g'), gt = sv('g');     /* strany, pole, pole vytažená navrch */
     var sides = SIDES.map(function (s, k) { var l = sv('line', { x1: s[0], y1: s[1], x2: s[2], y2: s[3], 'class': 'side', 'data-side': k }); gs.appendChild(l); return l; });
-    var cells = [], cur = [], label = {}, timers = [];
+    var cells = [], cur = [], label = {}, up = {}, timers = [], openF = -1, lastOff = '';
     for (var i = 0; i < C.N; i++) (function (i) {
-      var n = sv('text', { 'class': 'hx-n', y: 1.5 }); n.textContent = String(i + 1);
-      var inn = sv('g', { 'class': 'hx-in' }, [sv('polygon', { 'class': 'hx-bg', points: HEX }), n]);
-      var ring = sv('polygon', { 'class': 'hx-ring', points: RING }), fx = sv('polygon', { 'class': 'hx-fx', points: HEX });
-      var g = sv('g', { 'class': 'hx', 'data-f': i, transform: 'translate(' + cx(i).toFixed(1) + ' ' + cy(i).toFixed(1) + ')', role: 'button', 'aria-label': 'Pole ' + (i + 1) }, [fx, inn, ring]);
+      var n = sv('text', { 'class': 'hx-n', y: 2 }); n.textContent = String(i + 1);
+      var tp = sv('circle', { 'class': 'hx-tp', r: TR, transform: 'rotate(-90)', 'stroke-dasharray': TC.toFixed(1), 'stroke-dashoffset': 0 });
+      var tm = sv('g', { 'class': 'hx-tm' }, [sv('circle', { 'class': 'hx-td', r: TD }), tp, sv('circle', { 'class': 'hx-ti', r: TI })]);
+      var inn = sv('g', { 'class': 'hx-in' }, [sv('polygon', { 'class': 'hx-sh', points: BASE }), sv('polygon', { 'class': 'hx-rim', points: HEX }), sv('polygon', { 'class': 'hx-bg', points: FACE }),
+        sv('polygon', { 'class': 'hx-ring', points: RING }), tm, n]);
+      var fx = sv('polygon', { 'class': 'hx-fx', points: HEX });
+      var g = sv('g', { 'class': 'hx', 'data-f': i, 'data-o': 0, transform: 'translate(' + cx(i).toFixed(1) + ' ' + cy(i).toFixed(1) + ')', role: 'button', 'aria-label': 'Pole ' + (i + 1) }, [fx, inn]);
       g.addEventListener('click', function () { onTap(i); });
-      gh.appendChild(g); cells.push({ g: g, inn: inn, n: n, ring: ring, fx: fx }); cur.push(0);
+      gh.appendChild(g); cells.push({ g: g, inn: inn, n: n, fx: fx, tp: tp, tm: tm }); cur.push(0);
     })(i);
-    svg.appendChild(gs); svg.appendChild(gh); svg.appendChild(gb); svg.appendChild(gf);
+    var defs = sv('defs'); defs.innerHTML = defsStr('azq');
+    svg.appendChild(defs); svg.appendChild(gs); svg.appendChild(gh); svg.appendChild(gt);
     host.appendChild(svg);
     function later(fn, ms) { var t = setTimeout(function () { timers = timers.filter(function (x) { return x !== t; }); fn(); }, ms); timers.push(t); }
     function cls(i, v) { var g = cells[i].g; g.classList.remove('o1', 'o2', 'o3'); if (v) g.classList.add('o' + v); g.setAttribute('data-o', v); }
-    function ripple(i, color, big) {
+    /* pole navrch (zvětšené nesmí zakrýt sousedé) a zpět na své místo v pořadí */
+    function lift(i, on) {
+      if (!!up[i] === on) return; up[i] = on; var g = cells[i].g;
+      if (on) { gt.appendChild(g); g.getBoundingClientRect(); return; }     /* přečtení = přechod zvětšení se po přesunu opravdu přehraje */
+      var nx = null; for (var j = i + 1; j < C.N; j++) if (!up[j]) { nx = cells[j].g; break; }
+      gh.insertBefore(g, nx);
+    }
+    function settle(i) { var l = cells[i].g.classList; if (!l.contains('open') && !l.contains('sel') && !l.contains('win')) lift(i, false); }
+    function ripple(i, color) {
       var c = cells[i]; c.fx.style.stroke = color;
-      anim(c.fx, [{ transform: 'scale(1)', opacity: 0.95 }, { transform: 'scale(' + (big ? 2.1 : 1.5) + ')', opacity: 0 }], { duration: big ? 700 : 420, easing: 'cubic-bezier(.2,.7,.3,1)' });
+      anim(c.fx, [{ transform: 'scale(1)', opacity: 0.9 }, { transform: 'scale(1.9)', opacity: 0 }], { duration: 620, easing: 'cubic-bezier(.2,.7,.3,1)' });
     }
-    /* pole několikrát problikne mezi volnou a novou barvou a pak v ní zůstane (jako na televizní pyramidě) */
-    function blink(i, v, n, step) {
-      var c = cells[i], bg = c.inn.firstChild, kfB = [], kfN = [], k;
-      cls(i, v);
-      if (reduced()) return;
-      for (k = 0; k < n; k++) { kfB.push({ fill: COL[0], offset: k / n }, { fill: COL[v], offset: (k + 0.5) / n }); kfN.push({ fill: '#0A1E4A', offset: k / n }, { fill: '#FFFFFF', offset: (k + 0.5) / n }); }
-      kfB.push({ fill: COL[v], offset: 1 }); kfN.push({ fill: '#FFFFFF', offset: 1 });
-      anim(bg, kfB, { duration: n * step, easing: 'steps(1, end)' }); anim(c.n, kfN, { duration: n * step, easing: 'steps(1, end)' });
+    /* pole několikrát problikne mezi bílou a novou dlaždicí a v nové zůstane; pak zavolá done */
+    function blink(i, v, n, step, wait, done) {
+      if (reduced()) { cls(i, v); return; }
+      var g = cells[i].g;
+      later(function () {
+        cls(i, v);
+        for (var k = 0; k < n; k++) (function (k) { later(function () { g.classList.add('bk'); }, (k + 0.5) * step); later(function () { g.classList.remove('bk'); }, (k + 1) * step); })(k);
+        later(done, n * step);
+      }, wait);
     }
-    function capture(i, v) {
-      blink(i, v, 4, 190);
-      if (reduced()) return;
-      later(function () { anim(cells[i].inn, [{ transform: 'scale(1)' }, { transform: 'scale(1.2)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.3,1)' }); ripple(i, COL[v], true); }, 4 * 190);
+    /* zisk pole: čtyři probliknutí, pak se usadí s malým poskočením a vlnou v barvě hráče */
+    function capture(i, v, wait) {
+      blink(i, v, 4, 170, wait, function () {
+        anim(cells[i].inn, [{ transform: 'scale(1)' }, { transform: 'scale(1.2)', offset: 0.35 }, { transform: 'scale(.97)', offset: 0.75 }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
+        ripple(i, COL[v]);
+      });
     }
-    /* pole zčerná: dvě probliknutí a krátký tupý dopad desky */
-    function thud(i) {
-      blink(i, 3, 2, 220);
-      if (reduced()) return;
-      later(function () { anim(host, [{ transform: 'translateY(0)' }, { transform: 'translateY(6px)', offset: 0.3 }, { transform: 'translateY(-2px)', offset: 0.65 }, { transform: 'translateY(0)' }], { duration: 300, easing: 'ease-out', composite: 'add' }); }, 440);
+    /* pole zčerná: tři probliknutí a krátký tupý dopad celé desky */
+    function thud(i, wait) {
+      blink(i, 3, 3, 190, wait, function () {
+        anim(cells[i].inn, [{ transform: 'scale(1.14)' }, { transform: 'scale(.94)', offset: 0.45 }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' });
+        anim(host, [{ transform: 'translateY(0)' }, { transform: 'translateY(6px)', offset: 0.3 }, { transform: 'translateY(-2px)', offset: 0.65 }, { transform: 'translateY(0)' }], { duration: 300, easing: 'ease-out', composite: 'add' });
+      });
     }
     var api = {
       svg: svg, cells: cells,
-      /* nastaví vlastníky polí; animate = přehraj změny oproti tomu, co je vidět */
+      /* nastaví vlastníky polí; animate = přehraj změny oproti tomu, co je vidět. Právě hrané pole se nejdřív zmenší zpátky. */
       set: function (b, animate) {
         var ch = [];
         for (var i = 0; i < C.N; i++) {
           if (cur[i] === b[i]) continue;
-          if (animate && b[i] === 3) thud(i); else if (animate && b[i]) capture(i, b[i]); else cls(i, b[i]);
+          var wait = label[i] ? 300 : 0;
+          if (animate && b[i] === 3) thud(i, wait); else if (animate && b[i]) capture(i, b[i], wait); else cls(i, b[i]);
           ch.push(i); cur[i] = b[i];
         }
         return ch;
       },
       shown: function () { return cur.slice(); },
-      open: function (f, txt) {
+      /* kruh v hraném poli: frac 1 → 0, urg = posledních pět vteřin */
+      timer: function (frac, urg) {
+        if (openF < 0) return; var c = cells[openF], o = (TC * (1 - Math.max(0, Math.min(1, frac)))).toFixed(1);
+        if (o !== lastOff) { lastOff = o; c.tp.setAttribute('stroke-dashoffset', o); }
+        if (c.g.classList.contains('urg') !== !!urg) c.g.classList.toggle('urg', !!urg);
+      },
+      /* tiknutí vteřiny v závěru: kruh krátce poskočí */
+      tick: function () { if (openF >= 0 && !reduced()) anim(cells[openF].tm, [{ transform: 'scale(1.16)' }, { transform: 'scale(1)' }], { duration: 340, easing: 'cubic-bezier(.2,.8,.3,1)' }); },
+      open: function (f, txt, who) {
+        if (f !== openF) lastOff = '';
+        openF = f;
         for (var i = 0; i < C.N; i++) {
-          var on = i === f, c = cells[i]; c.g.classList.toggle('open', on);
-          var t = on && txt ? txt : String(i + 1);
-          if (c.n.textContent !== t) { c.n.textContent = t; c.n.style.fontSize = t.length <= 2 ? '' : (t.length === 3 ? '24px' : (t.length === 4 ? '19px' : '15px')); }
-          if (on && !label[i] && !reduced()) anim(c.inn, [{ transform: 'scale(1)' }, { transform: 'scale(1.22)', offset: 0.5 }, { transform: 'scale(1.08)' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
-          if (on && !label[i]) { gh.appendChild(c.g); }
-          if (!on && label[i]) { c.inn.getAnimations && c.inn.getAnimations().forEach(function (a) { if (a.effect && a.effect.getTiming().fill === 'forwards') a.cancel(); }); }
+          var on = i === f, c = cells[i], l = c.g.classList, t = on && txt ? txt : String(i + 1);
+          if (c.n.textContent !== t) {
+            c.n.textContent = t; c.n.removeAttribute('textLength'); c.n.removeAttribute('lengthAdjust'); c.n.style.fontSize = on ? FS[Math.min(5, t.length)] + 'px' : '';
+          }
+          if (on && !label[i]) {
+            lift(i, true); l.add('open');
+            try { if (c.n.getComputedTextLength() > FIT) { c.n.setAttribute('textLength', FIT); c.n.setAttribute('lengthAdjust', 'spacingAndGlyphs'); } } catch (e) {}
+          }
+          if (!on && label[i]) { l.remove('open', 'urg'); (function (i) { later(function () { settle(i); }, 280); })(i); }
+          l.toggle('w1', on && who === 1); l.toggle('w2', on && who === 2);
           label[i] = on;
         }
       },
-      sel: function (f, mine) { for (var i = 0; i < C.N; i++) { cells[i].g.classList.toggle('sel', mine && i === f); cells[i].g.classList.toggle('sel2', !mine && i === f); } },
+      sel: function (f, mine) {
+        for (var i = 0; i < C.N; i++) {
+          var l = cells[i].g.classList, a = !!mine && i === f, b = !mine && i === f;
+          if (a && !l.contains('sel')) { lift(i, true); l.add('sel'); }
+          else if (!a && l.contains('sel')) { l.remove('sel'); (function (i) { later(function () { settle(i); }, 220); })(i); }
+          if (l.contains('sel2') !== b) l.toggle('sel2', b);
+        }
+      },
       dim: function (on) { host.classList.toggle('dim', !!on); },
-      /* vítězná spojnice se rozsvítí pole po poli, od strany ke straně ke straně */
+      /* vítězná spojnice se rozsvítí pole po poli od strany ke straně; nakonec zabliká celá najednou */
       win: function (path, animate) {
         if (!path) { api.clearWin(); return; }
         var step = reduced() || !animate ? 0 : 170;
         host.setAttribute('data-win', path.cells.join(','));
         path.cells.forEach(function (i, k) {
           var go = function () {
-            var c = cells[i]; c.g.classList.add('win'); gh.appendChild(c.g);
+            var c = cells[i]; lift(i, true); c.g.classList.add('win');
             if (step) anim(c.inn, [{ transform: 'scale(1)' }, { transform: 'scale(1.26)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
             path.ends.forEach(function (e, s) { if (e === i) sides[s].classList.add('lit'); });
           };
@@ -669,25 +799,35 @@
         if (step) later(fin, total + 200); else fin();
         return total + 400;
       },
-      clearWin: function () { host.classList.remove('fin'); host.removeAttribute('data-win'); host.removeAttribute('data-win-done'); cells.forEach(function (c) { c.g.classList.remove('win'); }); sides.forEach(function (s) { s.classList.remove('lit'); }); },
-      reset: function () { timers.forEach(clearTimeout); timers = []; api.clearWin(); for (var i = 0; i < C.N; i++) { cls(i, 0); cur[i] = 0; } api.open(-1); api.sel(-1); api.dim(false); },
+      clearWin: function () {
+        host.classList.remove('fin'); host.removeAttribute('data-win'); host.removeAttribute('data-win-done');
+        cells.forEach(function (c, i) { if (c.g.classList.contains('win')) { c.g.classList.remove('win'); settle(i); } }); sides.forEach(function (s) { s.classList.remove('lit'); });
+      },
+      reset: function () {
+        timers.forEach(clearTimeout); timers = []; cells.forEach(function (c) { c.g.classList.remove('bk'); }); api.clearWin();
+        for (var i = 0; i < C.N; i++) { cls(i, 0); cur[i] = 0; } api.open(-1); api.sel(-1); api.dim(false);
+        timers.forEach(clearTimeout); timers = []; for (var j = 0; j < C.N; j++) settle(j);
+      },
       destroy: function () { timers.forEach(clearTimeout); timers = []; }
     };
     return api;
   };
-  /* malý statický obrázek pyramidy do nápovědy */
+  /* malý statický obrázek pyramidy do nápovědy: stejné dlaždice, vítězná spojnice má tmavý obrys */
   Z.miniBoard = function (b, win) {
-    var s = '<svg viewBox="' + VB.join(' ') + '" aria-hidden="true">';
-    SIDES.forEach(function (l) { s += '<line x1="' + l[0] + '" y1="' + l[1] + '" x2="' + l[2] + '" y2="' + l[3] + '" stroke="#2B1E22" stroke-width="4" stroke-linecap="round"/>'; });
-    for (var i = 0; i < C.N; i++) {
-      s += '<g transform="translate(' + cx(i).toFixed(1) + ' ' + cy(i).toFixed(1) + ')"><polygon points="' + HEX + '" fill="' + COL[b[i]] + '" stroke="' + (b[i] ? COL[b[i]] : '#DCCBC2') + '" stroke-width="2"/>' +
-        (win.indexOf(i) >= 0 ? '<polygon points="' + RING + '" fill="none" stroke="#2B1E22" stroke-width="6"/>' : '') + '</g>';
-    }
+    var s = '<svg viewBox="' + VB.join(' ') + '" aria-hidden="true"><defs>' + defsStr('azqm') + '</defs>', top = '';
+    SIDES.forEach(function (l) { s += '<line x1="' + l[0] + '" y1="' + l[1] + '" x2="' + l[2] + '" y2="' + l[3] + '" stroke="#0B1B33" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/>'; });
+    for (var i = 0; i < C.N; i++) { var t = tileStr('azqm', b[i], cx(i), cy(i), win.indexOf(i) >= 0); if (win.indexOf(i) >= 0) top += t; else s += t; }
+    return s + top + '</svg>';
+  };
+  /* znak hry do čekárny: tři řady dlaždic */
+  Z.emblem = function () {
+    var b = [0, 1, 2, 0, 2, 1], s = '<svg class="azq-emb" viewBox="160 -4 286 264" aria-hidden="true"><defs>' + defsStr('azqe') + '</defs>';
+    for (var i = 0; i < 6; i++) s += tileStr('azqe', b[i], cx(i), cy(i), false);
     return s + '</svg>';
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
-/* Pyramida — obrazovka hry: studio, deska, časomíra, otázky, živé spojení. Stav = view.state, vše ostatní se z něj dopočítá. */
+/* Pyramida — obrazovka hry: jmenovky, deska, časomíra, otázky, živé spojení. Stav = view.state, vše ostatní se z něj dopočítá. */
 (function (G) {
   'use strict';
   var Z = G.TukAZQ = G.TukAZQ || {};
@@ -725,8 +865,9 @@
 
     /* ---------- DOM ---------- */
     function panel(r, right) {
+      /* štítek se jménem a malá dlaždice s počtem polí; u soupeře na jejím rohu světlo přítomnosti */
       var dot = r === me ? null : el('span', 'dot'), ct = el('span', { class: 'ct', 'data-count': r, text: '0' }), nm = el('span', { class: 'nm', text: names[r] });
-      var p = el('div', { class: 'azq-pl' + (right ? ' r' : ''), 'data-pl': r, style: '--pc:' + ui.color(r) }, right ? [ct, dot, nm] : [nm, dot, ct]);
+      var p = el('div', { class: 'azq-pl' + (right ? ' r' : ''), 'data-pl': r }, right ? [ct, nm, dot] : [nm, ct, dot]);
       return { el: p, dot: dot, ct: ct, n: -1 };
     }
     var P = { teri: panel('teri', false), miki: panel('miki', true) };
@@ -741,7 +882,7 @@
     var inRow = el('div', { class: 'azq-row', style: 'display:none' }, [input, sendB]);
     var dock = el('div', 'azq-dock', [tm, body, inRow, act]);
     var off = el('div', { class: 'azq-off', style: 'display:none' }, [el('span')]);
-    var root = el('div', { class: 'azq', 'data-azq': view.id }, [sb, ban, bd, off, dock]);
+    var root = el('div', { class: 'azq', 'data-azq': view.id, 'data-me': me }, [sb, ban, bd, off, dock]);
     stage.appendChild(root);
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(false); } });
     var tyAt = 0;
@@ -783,13 +924,13 @@
     function frame() {
       raf = 0; if (dead || !tmr) return;
       var n = now(), left = Math.max(0, tmr.t1 - Math.max(n, tmr.t0)), frac = left / (tmr.t1 - tmr.t0), sec = Math.ceil(left / 1000);
-      barI.style.transform = 'scaleX(' + frac.toFixed(4) + ')';
+      barI.style.transform = 'scaleX(' + frac.toFixed(4) + ')'; board.timer(n < tmr.t0 ? 1 : frac, left <= 5000);
       if (sec !== lastSec) {
         var running = n >= tmr.t0 && left > 0, u = (running && sec <= 5) || left <= 0;
         root.setAttribute('data-left', String(sec)); tm.setAttribute('aria-label', 'Zbývá ' + sec + ' s');
         if (u !== lastUrg) { lastUrg = u; tm.classList.toggle('urg', u); }
-        /* posledních pět vteřin: linka zčervená a s každou vteřinou „tikne" */
-        if (running && u && lastSec !== null) { if (!reduced()) anim(tm, [{ transform: 'scaleY(3)' }, { transform: 'scaleY(1)' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.3,1)' }); if (tmr.mine) api.haptic(sec <= 3 ? 22 : 12); }
+        /* posledních pět vteřin: linka i kruh v poli zčervenají a s každou vteřinou „tiknou" */
+        if (running && u && lastSec !== null) { if (!reduced()) anim(tm, [{ transform: 'scaleY(2.2)' }, { transform: 'scaleY(1)' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.3,1)' }); board.tick(); if (tmr.mine) api.haptic(sec <= 3 ? 22 : 12); }
         lastSec = sec;
       }
       if (left > 0 || n < tmr.t0) raf = requestAnimationFrame(frame);
@@ -819,8 +960,8 @@
       if (!cd) { cd = el('div', 'azq-cd', [el('div', 'n'), el('div', 'l')]); root.appendChild(cd); }
       cd.lastChild.textContent = label || '';
       if (txt !== cdTxt) {
-        cdTxt = txt; var n = cd.firstChild; n.textContent = txt; n.style.fontSize = txt.length > 2 ? '48px' : ''; cd.setAttribute('data-cd', txt);
-        if (!reduced()) anim(n, [{ transform: 'scale(1.5)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.2,.8,.3,1)' });
+        cdTxt = txt; var n = cd.firstChild; n.textContent = txt; n.classList.toggle('w', txt.length > 2); cd.setAttribute('data-cd', txt);
+        if (!reduced()) anim(n, [{ transform: 'scale(1.6)', opacity: 0 }, { transform: 'scale(.94)', opacity: 1, offset: 0.7 }, { transform: 'scale(1)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.8,.3,1)' });
         api.haptic(txt.length > 2 ? 30 : 10);
       }
     }
@@ -830,7 +971,7 @@
       return dl;
     }
     function presLine() { var on = peerHere(); return el('div', { class: 'azq-pres', 'data-pres': on ? 'on' : 'off' }, [el('span', 'dot' + (on ? ' on' : '')), names[ot] + (on ? ' je tady' : ' tu teď není')]); }
-    function card(kids) { return el('div', 'azq-ov', [el('div', 'azq-card', kids)]); }
+    function card(kids) { var e = el('div'); e.innerHTML = Z.emblem(); return el('div', 'azq-ov', [el('div', 'azq-card', [e.firstChild].concat(kids))]); }
     function row(kids) { return el('div', 'azq-row', kids); }
 
     /* ---------- akce hráče ---------- */
@@ -869,9 +1010,9 @@
       /* skóre */
       ['teri', 'miki'].forEach(function (r) {
         var c = C.count(b, C.ROLE[r]), pp = P[r];
-        if (c !== pp.n) { if (pp.n >= 0 && firstDone && !reduced()) anim(pp.ct, [{ transform: 'scale(1.4)' }, { transform: 'scale(1)' }], { duration: 360, delay: 300, easing: 'cubic-bezier(.2,.8,.3,1)' }); pp.n = c; pp.ct.textContent = String(c); }
-        var on = (k === 'pick' || k === 'ans' || k === 'ans2' || k === 'offer' || k === 'yn') && p.who === r && !(k === 'pick' && n < p.t0);
-        pp.el.classList.toggle('on', on);
+        if (c !== pp.n) { if (pp.n >= 0 && firstDone && !reduced()) anim(pp.ct, [{ transform: 'scale(1)' }, { transform: 'scale(1.5)', offset: 0.35 }, { transform: 'scale(1)' }], { duration: 460, delay: 900, easing: 'cubic-bezier(.2,.8,.3,1)' }); pp.n = c; pp.ct.textContent = String(c); }
+        var turn = (k === 'pick' || k === 'ans' || k === 'ans2' || k === 'offer' || k === 'yn') && !(k === 'pick' && n < p.t0), on = turn && p.who === r;
+        pp.el.classList.toggle('on', on); pp.el.classList.toggle('off', turn && !on);
         var here = r === me ? true : peerHere(); if (pp.dot) { pp.dot.className = 'dot' + (here ? ' on' : ''); pp.dot.setAttribute('aria-label', here ? 'je tady' : 'není tady'); }
         pp.el.setAttribute('data-here', here ? '1' : '0');
       });
@@ -882,7 +1023,7 @@
       else board.set(b, firstDone);
       var lab = null;
       if (k === 'ans' || k === 'ans2' || k === 'offer') lab = String(p.q.init || '').replace(/[.\s…_]/g, '').slice(0, 5) || '?'; else if (k === 'yn') lab = '?';
-      board.open(lab ? f : -1, lab);
+      board.open(lab ? f : -1, lab, p.who === 'miki' ? 2 : 1);
       board.dim(k === 'offer');
       board.sel(k === 'pick' ? (mine ? sf : peerSel) : -1, mine);
       if (k !== 'pick') { sf = -1; peerSel = -1; }
@@ -941,7 +1082,7 @@
         setBody('yn|' + f + '|' + E.r + '|' + (mine ? 'm' : 'o'), function () {
           var q = [el('div', { class: 'azq-q', 'data-q': p.q.id, text: p.q.q })];
           if (!mine) return { body: q };
-          return { body: q, act: [btn('f', 'Ano', function () { userAct({ t: 'yn', f: f, yes: true }); }, { 'data-act': 'yn1' }), btn('gh f', 'Ne', function () { userAct({ t: 'yn', f: f, yes: false }); }, { 'data-act': 'yn0' })] };
+          return { body: q, act: [btn('wt f', 'Ano', function () { userAct({ t: 'yn', f: f, yes: true }); }, { 'data-act': 'yn1' }), btn('wt f', 'Ne', function () { userAct({ t: 'yn', f: f, yes: false }); }, { 'data-act': 'yn0' })] };
         });
       } else if (k === 'res') {
         setTimer(0, 0);
@@ -960,7 +1101,7 @@
             p.att.forEach(function (a, i) { rows.push(attRow(a, i, a.x ? null : names[a.w] + ' to nestihl' + a_(a.w))); });
             if (p.said === 0) rows.push(el('div', 'azq-sm', names[C.other(p.att[0].w)] + ' odpovídat nechtěl' + a_(C.other(p.att[0].w))));
           }
-          rows.push(reported[p.q.id] ? el('span', { class: 'azq-link', style: 'text-decoration:none', text: 'Nahlášeno' }) : el('button', { class: 'azq-link', 'data-act': 'report', text: 'Nahlásit chybu', onclick: function () { reported[p.q.id] = 1; doAct({ t: 'report', id: p.q.id }, true); paint(); } }));
+          rows.push(reported[p.q.id] ? el('span', { class: 'azq-link done', text: 'Nahlášeno' }) : el('button', { class: 'azq-link', 'data-act': 'report', text: 'Nahlásit chybu', onclick: function () { reported[p.q.id] = 1; doAct({ t: 'report', id: p.q.id }, true); paint(); } }));
           return { body: rows };
         });
       } else if (k === 'end' || k === 'done') {
@@ -997,11 +1138,12 @@
       if (off.firstChild.textContent !== offT) off.firstChild.textContent = offT; off.style.display = offT ? 'block' : 'none'; root.setAttribute('data-off', offT ? '1' : '0');
       root.setAttribute('data-ph', k); root.setAttribute('data-who', p.who || ''); root.setAttribute('data-rt', rt.mode()); root.setAttribute('data-board', b.join(''));
       lastK = k === 'res' ? 'res' + f + p.att.map(function (a) { return a.ov ? 1 : 0; }).join('') : k;
+      dock.classList.toggle('mt', !body.firstChild && !act.firstChild && inRow.style.display === 'none');
       firstDone = true; fitKb();
     }
     function attRow(a, i, plain) {
       var okk = a.ok || a.ov, canOv = i >= 0 && !okk && a.x && a.w !== me && E.p.k === 'res' && now() < E.p.t + T.OVER;
-      var r = el('div', 'azq-att', [el('span', { class: 'mk', style: 'color:' + (okk ? '#4E8F6B' : '#C0392B'), text: okk ? '✓' : '✗' }),
+      var r = el('div', 'azq-att', [el('span', { class: 'mk ' + (okk ? 'ok' : 'no'), text: okk ? '✓' : '✗' }),
         el('span', 'tx', plain ? plain : [names[a.w] + ': ' + a.x + (a.ov ? ' · uznáno' : '')])]);
       if (canOv) { var b = el('button', { class: 'azq-btn gh', 'data-act': 'over' + i, text: 'Uznat', onclick: function () { userAct({ t: 'over', i: i }); } }); drain(b, E.p.t, E.p.t + T.OVER); r.appendChild(b); setTimeout(function () { if (b.parentNode) b.remove(); }, Math.max(0, E.p.t + T.OVER - now())); }
       return r;
@@ -1020,21 +1162,27 @@
     }
 
     /* ---------- klávesnice: otázka, čas i okno zůstanou vidět nad ní ---------- */
+    /* iPad na šířku: deska uprostřed, jmenovky dole po stranách, otázka vpravo nahoře, časomíra dole přes celou šířku; telefon má vždy rozložení na výšku */
+    var wide = false;
+    function lay() { var w = G.innerWidth > G.innerHeight && G.innerHeight >= 600 && G.innerWidth >= 900; if (w === wide) return; wide = w; root.classList.toggle('ls', w); if (w) root.appendChild(tm); else dock.insertBefore(tm, dock.firstChild); }
     function fitKb() {
-      var vv = Z._vv || G.visualViewport, shift = 0, r = root.getBoundingClientRect();
-      if (vv) shift = Math.max(0, Math.round((r.bottom - 16) - (vv.offsetTop + vv.height - 8)));
+      lay();
+      var vv = Z._vv || G.visualViewport, shift = 0, sc = 1, r = root.getBoundingClientRect();
+      if (vv && !wide) shift = Math.max(0, Math.round((r.bottom - 16) - (vv.offsetTop + vv.height - 8)));
       if (shift < 40) shift = 0;
-      var cur = dock._shift || 0; if (cur === shift && shift === 0) return;
-      dock._shift = shift; root.classList.toggle('kb', !!shift); dock.style.transform = shift ? 'translateY(' + (-shift) + 'px)' : '';
+      /* na šířku se nic neposouvá (otázka je nahoře); pyramida se jen zmenší do místa nad klávesnicí */
+      if (vv && wide && r.bottom - (vv.offsetTop + vv.height) > 60) sc = Math.max(0.3, Math.min(1, (vv.offsetTop + vv.height - 6 - bd.getBoundingClientRect().top) / bd.offsetHeight));
+      var cur = dock._shift || 0, csc = dock._sc || 1; if (cur === shift && shift === 0 && csc === sc && sc === 1) return;
+      dock._shift = shift; dock._sc = sc; root.classList.toggle('kb', !!shift); dock.style.transform = shift ? 'translateY(' + (-shift) + 'px)' : '';
       if (shift) {     /* pyramida se zmenší do místa, které nad otázkou zbylo */
-        var top = bd.getBoundingClientRect().top, avail = tm.getBoundingClientRect().top - top - 16, h = bd.offsetHeight, sc = Math.max(0.2, Math.min(1, avail / h));
+        var top = bd.getBoundingClientRect().top, avail = tm.getBoundingClientRect().top - top - 16, h = bd.offsetHeight; sc = Math.max(0.2, Math.min(1, avail / h));
         bd.style.transform = 'scale(' + sc.toFixed(3) + ')'; bd.style.visibility = avail < 72 ? 'hidden' : '';
-      } else { bd.style.transform = ''; bd.style.visibility = ''; }
+      } else { bd.style.transform = sc < 1 ? 'scale(' + sc.toFixed(3) + ')' : ''; bd.style.visibility = ''; }
       root.setAttribute('data-kb', String(shift));
     }
     var vvT = G.visualViewport; Z._fit = fitKb;
     if (vvT) { vvT.addEventListener('resize', fitKb); vvT.addEventListener('scroll', fitKb); }
-    window.addEventListener('resize', fitKb);
+    window.addEventListener('resize', fitKb); lay();
 
     /* ---------- hodiny hry: kroky, které plynou z času a z přítomnosti ---------- */
     var autoAt = {}, pollAt = 0, hbT = 0;
@@ -1066,7 +1214,7 @@
     return {
       update: function (nv) { v = nv; paint(); },
       destroy: function () {
-        dead = true; clearInterval(iv); cancelAnimationFrame(raf); rt.destroy(); board.destroy();
+        dead = true; window.removeEventListener('resize', fitKb); clearInterval(iv); cancelAnimationFrame(raf); rt.destroy(); board.destroy();
         document.removeEventListener('visibilitychange', onVis); window.removeEventListener('online', onVis); window.removeEventListener('offline', paint); window.removeEventListener('resize', fitKb);
         if (vvT) { vvT.removeEventListener('resize', fitKb); vvT.removeEventListener('scroll', fitKb); }
       },
@@ -1093,7 +1241,7 @@
     var pic = el('div'); pic.innerHTML = Z.miniBoard(b, win);
     sh.appendChild(el('div', { class: 'h-title', text: 'Jak se hraje Pyramida' }));
     sh.appendChild(pic);
-    sh.appendChild(el('div', { style: 'font-size:13px;color:var(--muted);text-align:center;line-height:1.35', text: 'Růžová spojila levou, pravou i spodní stranu — vyhrává.' }));
+    sh.appendChild(el('div', { style: 'font-size:13px;color:var(--muted);text-align:center;line-height:1.35', text: 'Oranžová spojila levou, pravou i spodní stranu — vyhrává.' }));
     var ul = el('ul');
     ['Kdo je na tahu, ťukne na pole a potvrdí. Otázku vidíte oba, v poli svítí první písmena odpovědi.',
       'Odpověď napiš, než doběhne čas. Na háčky, čárky a malý překlep se nehraje.',
