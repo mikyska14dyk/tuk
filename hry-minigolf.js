@@ -1087,6 +1087,7 @@
         if (!local.hs[n]) local.hs[n] = [];
         var fl = local.hs[n], from = ballAt(C[hi], fl), st = shotResult(C[hi], from[0], from[1], a, p);
         for (var i = 0; i < 5; i++) fl.push(st[i]);
+        tell(hi, fl.length / 5 - 1, st);
         saveLocal();                                  // dřív, než se míček rozjede — reload už ránu nevrátí
         hintN++; ls(KS + 'hint', String(hintN)); hintHide();
         mode = 'roll'; haptic(8); paintHud();
@@ -1101,7 +1102,10 @@
         var vt = verdict(q.score, HOLES[C[hi]].par, q.holed);
         showBanner(vt, 'Jamka ' + (hi + 1) + ' · ' + q.score + ' ' + ranW(q.score) + ' · par ' + HOLES[C[hi]].par, 1700);
         if (q.holed && q.score === 1) { try { api.confetti(); } catch (e) {} }
-        later(1750, function () {
+        /* konec tahu odešli hned, ať druhý nečeká na můj nápis; poslední jamku partie nech doznít */
+        var endG = turnDone() && hi === NH - 1 && v.state.s[v.other].length >= NH;
+        if (turnDone() && !endG) { tryCommit(); return; }
+        later(endG ? 1000 : 1150, function () {
           if (dead || !local) return;
           if (turnDone()) { mode = 'commit'; paintHud(); tryCommit(); }
           else startHole(curHole(), true);
@@ -1132,7 +1136,7 @@
         })).then(function (r) {
           committing = false;
           if (dead) return;
-          if (r) { ls(key, null); markSeen(r.state ? r.state.n : seen); if (!r.done) { cardOpen = true; paintHud(); } return; }
+          if (r) { ls(key, null); markSeen(r.state ? r.state.n : seen); if (!r.done) later(1300, function () { if (!v.myTurn && mode === 'idle') { cardOpen = true; hudSig = ''; paintHud(); } }); return; }
           if (local && v.myTurn && turnDone()) later(2500, tryCommit);
         }, function () { committing = false; if (!dead) later(3000, tryCommit); });
       }
@@ -1168,16 +1172,48 @@
           if (dead || !replay || replay.n !== n) return;
           if (i * 5 >= fl.length) {
             var q = holeInfo(fl);
-            showBanner(nm + ': ' + verdict(q.score, HOLES[C[hi]].par, q.holed), q.score + ' ' + ranW(q.score) + ' · par ' + HOLES[C[hi]].par, 1300);
-            later(1350, function () { if (replay && replay.n === n) endReplay(); });
+            showBanner(nm + ': ' + verdict(q.score, HOLES[C[hi]].par, q.holed), q.score + ' ' + ranW(q.score) + ' · par ' + HOLES[C[hi]].par, 1000);
+            later(800, function () { if (replay && replay.n === n) endReplay(); });
             return;
           }
           var st = fl.slice(i * 5, i * 5 + 5), from = pos.slice(); i++;
           pos = [st[2] / 10, st[3] / 10];
-          playShot({ hi: hi, from: from, st: st, k: 1.7, ring: ui.color(o), onEnd: function () { if (st[4] === 2) showBanner('Voda!', '+1', 700); later(st[4] === 2 ? 600 : 260, step); } });
+          playShot({ hi: hi, from: from, st: st, k: 2.1, ring: ui.color(o), onEnd: function () { if (st[4] === 2) showBanner('Voda!', '+1', 700); later(st[4] === 2 ? 450 : 120, step); } });
         };
-        later(650, step); kick();
+        later(300, step); kick();
       }
+      /* ----- živé sledování: soupeř je ve hře taky, jeho rány vidím hned a záznam se pak nepřehrává ----- */
+      var watch = null;             // { n, hi, got:[a,p,X,Y,f…], q:[], pos, busy, hold }
+      function tell(hi, k, st) { if (api.link) api.link.send('shot', { n: v.state.n || 0, hi: hi, k: k, st: st }); }
+      function onShot(m) {
+        if (dead || !L || v.myTurn || v.done || replay || m.e !== 'shot' || m.n !== (v.state.n || 0)) return;
+        var st = m.st, ok = Array.isArray(st) && st.length === 5 && st.every(function (x) { return typeof x === 'number' && isFinite(x); });
+        if (!ok || !(m.hi >= 0 && m.hi < NH) || m.hi !== Math.floor(m.hi)) return;
+        if (!watch) watch = { n: m.n, got: {}, q: [], busy: false, hold: false };
+        var g = watch.got[m.hi] || (watch.got[m.hi] = []);
+        if (g.length !== m.k * 5) return;          // něco mi uteklo → tahle jamka se normálně přehraje ze záznamu
+        for (var i = 0; i < 5; i++) g.push(st[i]);
+        watch.q.push({ hi: m.hi, k: m.k, st: st }); if (!watch.busy) nextWatch();
+      }
+      function nextWatch() {
+        if (dead || !watch) return;
+        var it = watch.q.shift();
+        if (!it) { watch.busy = false; if (watch.hold) { watch.hold = false; reconcile(true); } return; }
+        watch.busy = true; cardOpen = false; mode = 'watch'; setDisp(it.hi); ball.ring = ui.color(v.other);
+        var g = watch.got[it.hi], from = it.k ? [g[it.k * 5 - 3] / 10, g[it.k * 5 - 2] / 10] : HOLES[C[it.hi]].tee.slice();
+        ball.x = from[0]; ball.y = from[1]; ball.vis = true; ball.sc = 1; ball.al = 1; hintHide(); paintHud();
+        playShot({ hi: it.hi, from: from, st: it.st, k: watch.q.length ? 2 : 1.1, ring: ui.color(v.other), onEnd: function () {
+          if (dead || !watch) return;
+          var q = holeInfo(g.slice(0, (it.k + 1) * 5));
+          if (it.st[4] === 2) showBanner('Voda!', '+1', 700);
+          if (!q.done) { nextWatch(); return; }
+          showBanner(v.names[v.other] + ': ' + verdict(q.score, HOLES[C[it.hi]].par, q.holed), q.score + ' ' + ranW(q.score) + ' · par ' + HOLES[C[it.hi]].par, 1000);
+          later(700, nextWatch);
+        } });
+      }
+      function sawLive(hi) { var fl = v.state.s[v.other][hi], g = watch && watch.got[hi]; return !!(fl && g && JSON.stringify(g) === JSON.stringify(fl)); }
+      if (api.link) api.link.on = onShot;
+
       function endReplay() {
         if (!replay) return;
         var n = replay.n; replay = null; anim = null; timers = []; trail = []; fx = [];
@@ -1290,7 +1326,7 @@
         var hi = disp, h = HOLES[C[hi]], q = null;
         if ((mode === 'aim' || mode === 'roll' || mode === 'between') && local) { var fl = local.hs[curHole() - local.base] || (mode === 'between' ? local.hs[local.hs.length - 1] : null); q = fl ? holeInfo(fl) : null; }
         var strokes = q ? q.n : 0, txt;
-        if (mode === 'replay') txt = capTxt || (v.names[v.other] + ' · jamka ' + (hi + 1));
+        if (mode === 'replay' || mode === 'watch') txt = capTxt || (v.names[v.other] + ' · jamka ' + (hi + 1));
         else if (mode === 'aim' || mode === 'roll' || mode === 'between') txt = 'Jamka ' + (hi + 1) + '/' + NH + ' · par ' + h.par + ' · rány ' + strokes;
         else { var tm = totalOf(v.state.s[v.me]), to = totalOf(v.state.s[v.other]); txt = 'Skóre · ty ' + tm + ' : ' + to + ' ' + v.names[v.other]; }
         if (firstEver()) txt = '👆 Zatáhni kamkoli dozadu a pusť';
@@ -1300,7 +1336,7 @@
         pillTxt.textContent = txt; pillCar.style.transform = cardOpen ? 'rotate(180deg)' : 'none';
         if (L.side) {
           sideTitle.textContent = 'Jamka ' + (hi + 1) + ' · ' + h.name;
-          sideSub.textContent = mode === 'replay' ? (v.names[v.other] + ' hraje…') : (mode === 'idle' ? (v.done ? 'Konec hry' : 'Hraje ' + v.names[v.other] + '…') : ('par ' + h.par + ' · rány ' + strokes));
+          sideSub.textContent = mode === 'replay' || mode === 'watch' ? (v.names[v.other] + ' hraje…') : (mode === 'idle' ? (v.done ? 'Konec hry' : 'Hraje ' + v.names[v.other] + '…') : ('par ' + h.par + ' · rány ' + strokes));
           sideCard.textContent = ''; sideCard.appendChild(tableEl());
           sidePow.style.display = mode === 'aim' || mode === 'roll' ? 'flex' : 'none';
           if (mode !== 'replay' && !capTxt) sideCap.textContent = briefTxt || ((firstEver() ? 'Zatáhni prstem kamkoli dozadu a pusť. Tah zpátky k místu dotyku ránu zruší. ' : '') + (mode !== 'idle' ? turnText() : ''));
@@ -1397,7 +1433,11 @@
         if (local && (s.s[v.me].length !== local.base || !v.myTurn || v.done)) { local = null; if (mode !== 'replay') mode = 'idle'; }
         if (s.last && s.last.by === v.me) markSeen(s.n);
         if (replay) return;
+        /* právě sleduju soupeřovu ránu živě → dokoukej ji a pak pokračuj */
+        if (watch && watch.busy && s.n >= watch.n) { watch.hold = true; return; }
         var rt = replayTarget();
+        if (rt !== null && rt !== undefined && !v.done && sawLive(rt)) { markSeen(s.n); rt = null; }
+        if (watch && s.n !== watch.n) { watch = null; mode = 'idle'; ball.ring = null; }
         if (rt !== null && rt !== undefined) { startReplay(rt); return; }
         if (v.myTurn && !v.done) {
           if (!local) initLocal();

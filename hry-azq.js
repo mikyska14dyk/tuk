@@ -1159,7 +1159,9 @@
       Z.bank.load().then(function () { return userAct({ t: 'accept', seen: Z.seen.get(me).slice(-260), seed: (Math.random() * 4294967296) >>> 0 }); });
     }
     function rematchGame() {
-      var gs = (api.games ? api.games() : []).filter(function (g) { return g.kind === 'azq' && g.id !== v.id && g.by === ot && g.state && g.state.p && g.state.p.k === 'invite'; });
+      /* odveta je jen výzva založená po téhle hře, ne stará nepřijatá */
+      var cur = api.game(), t0 = cur ? Date.parse(cur.created_at) || 0 : 0;
+      var gs = (api.games ? api.games() : []).filter(function (g) { return g.kind === 'azq' && g.id !== v.id && !(Date.parse(g.created_at) < t0) && g.by === ot && g.state && g.state.p && g.state.p.k === 'invite'; });
       return gs[0] || null;
     }
 
