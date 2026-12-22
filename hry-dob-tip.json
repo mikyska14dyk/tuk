@@ -1,0 +1,935 @@
+{
+"q": [
+{
+"id": "t001",
+"cat": "zem",
+"q": "Kolik metrů nad mořem měří Sněžka?",
+"a": 1603,
+"unit": "m"
+},
+{
+"id": "t002",
+"cat": "his",
+"q": "V kterém roce se odehrála bitva u Hastingsu?",
+"a": 1066,
+"unit": ""
+},
+{
+"id": "t003",
+"cat": "pri",
+"q": "Kolik kostí má kostra dospělého člověka (standardně udávaný počet)?",
+"a": 206,
+"unit": ""
+},
+{
+"id": "t004",
+"cat": "ved",
+"q": "Jakou rychlostí se šíří světlo ve vakuu? (celé km/s)",
+"a": 299792,
+"unit": "km/s"
+},
+{
+"id": "t005",
+"cat": "kul",
+"q": "Kolik kláves má standardní koncertní klavír?",
+"a": 88,
+"unit": ""
+},
+{
+"id": "t006",
+"cat": "spo",
+"q": "Kolik metrů měří maratonský běh?",
+"a": 42195,
+"unit": "m"
+},
+{
+"id": "t007",
+"cat": "cz",
+"q": "V kterém roce vydal Karel IV. zakládací listinu pražské univerzity?",
+"a": 1348,
+"unit": ""
+},
+{
+"id": "t008",
+"cat": "mix",
+"q": "Kolik písmen má česká abeceda (včetně písmen s diakritikou a CH)?",
+"a": 42,
+"unit": ""
+},
+{
+"id": "t010",
+"cat": "his",
+"q": "V kterém roce byla v Anglii vydána Magna charta?",
+"a": 1215,
+"unit": ""
+},
+{
+"id": "t011",
+"cat": "pri",
+"q": "Kolik chromozomů má běžná tělní buňka člověka?",
+"a": 46,
+"unit": ""
+},
+{
+"id": "t012",
+"cat": "ved",
+"q": "Kolika stupňům Fahrenheita odpovídá bod varu vody za normálního tlaku?",
+"a": 212,
+"unit": "°F"
+},
+{
+"id": "t013",
+"cat": "kul",
+"q": "Kolik pedálů má koncertní pedálová harfa?",
+"a": 7,
+"unit": ""
+},
+{
+"id": "t014",
+"cat": "spo",
+"q": "V jaké výšce nad podlahou je obroučka basketbalového koše? (v cm)",
+"a": 305,
+"unit": "cm"
+},
+{
+"id": "t015",
+"cat": "cz",
+"q": "V kterém roce byl položen základní kámen Karlova mostu?",
+"a": 1357,
+"unit": ""
+},
+{
+"id": "t016",
+"cat": "mix",
+"q": "Kolik písmen má řecká abeceda?",
+"a": 24,
+"unit": ""
+},
+{
+"id": "t017",
+"cat": "zem",
+"q": "Jaká je oficiálně udávaná nadmořská výška Kilimandžára (v metrech)?",
+"a": 5895,
+"unit": "m"
+},
+{
+"id": "t018",
+"cat": "his",
+"q": "V kterém roce dobyli Osmané Konstantinopol?",
+"a": 1453,
+"unit": ""
+},
+{
+"id": "t019",
+"cat": "pri",
+"q": "Kolik chromozomů má tělní buňka psa domácího?",
+"a": 78,
+"unit": ""
+},
+{
+"id": "t020",
+"cat": "ved",
+"q": "Jaké protonové číslo má zlato?",
+"a": 79,
+"unit": ""
+},
+{
+"id": "t021",
+"cat": "kul",
+"q": "Kolik sonetů obsahuje Shakespearova sbírka Sonety z roku 1609?",
+"a": 154,
+"unit": ""
+},
+{
+"id": "t022",
+"cat": "spo",
+"q": "Kolik centimetrů měří vnitřní šířka fotbalové branky?",
+"a": 732,
+"unit": "cm"
+},
+{
+"id": "t023",
+"cat": "cz",
+"q": "V kterém roce byl položen základní kámen katedrály sv. Víta?",
+"a": 1344,
+"unit": ""
+},
+{
+"id": "t025",
+"cat": "zem",
+"q": "Kolik metrů nad mořem měří Elbrus?",
+"a": 5642,
+"unit": "m"
+},
+{
+"id": "t026",
+"cat": "his",
+"q": "V kterém roce skončila třicetiletá válka vestfálským mírem?",
+"a": 1648,
+"unit": ""
+},
+{
+"id": "t029",
+"cat": "kul",
+"q": "Kolik zpěvů má Dantova Božská komedie?",
+"a": 100,
+"unit": ""
+},
+{
+"id": "t030",
+"cat": "spo",
+"q": "Kolik centimetrů měří vnitřní výška fotbalové branky?",
+"a": 244,
+"unit": "cm"
+},
+{
+"id": "t031",
+"cat": "cz",
+"q": "V kterém roce se odehrála bitva u Lipan?",
+"a": 1434,
+"unit": ""
+},
+{
+"id": "t033",
+"cat": "zem",
+"q": "Kolik metrů nad mořem měří Triglav, nejvyšší hora Slovinska?",
+"a": 2864,
+"unit": "m"
+},
+{
+"id": "t034",
+"cat": "his",
+"q": "V kterém roce zachvátil Londýn velký požár?",
+"a": 1666,
+"unit": ""
+},
+{
+"id": "t037",
+"cat": "kul",
+"q": "Na kolik zpěvů se dělí Homérova Ilias?",
+"a": 24,
+"unit": ""
+},
+{
+"id": "t038",
+"cat": "spo",
+"q": "Jak vysoko je horní okraj volejbalové sítě mužů? (v cm)",
+"a": 243,
+"unit": "cm"
+},
+{
+"id": "t039",
+"cat": "cz",
+"q": "V kterém roce byl vydán Dekret kutnohorský?",
+"a": 1409,
+"unit": ""
+},
+{
+"id": "t041",
+"cat": "zem",
+"q": "Kolik metrů nad mořem měří Grossglockner, nejvyšší hora Rakouska?",
+"a": 3798,
+"unit": "m"
+},
+{
+"id": "t042",
+"cat": "his",
+"q": "V kterém roce byl Napoleon poražen u Waterloo?",
+"a": 1815,
+"unit": ""
+},
+{
+"id": "t045",
+"cat": "kul",
+"q": "Kolik karet má standardní tarotový balíček (velká i malá arkána dohromady)?",
+"a": 78,
+"unit": ""
+},
+{
+"id": "t047",
+"cat": "cz",
+"q": "V kterém roce zrušil Josef II. v českých zemích nevolnictví?",
+"a": 1781,
+"unit": ""
+},
+{
+"id": "t048",
+"cat": "mix",
+"q": "Kolik metrů měří námořní míle?",
+"a": 1852,
+"unit": "m"
+},
+{
+"id": "t049",
+"cat": "zem",
+"q": "Kolik metrů nad mořem měří Zugspitze, nejvyšší hora Německa?",
+"a": 2962,
+"unit": "m"
+},
+{
+"id": "t050",
+"cat": "his",
+"q": "V kterém roce byl Karel Veliký korunován císařem v Římě?",
+"a": 800,
+"unit": ""
+},
+{
+"id": "t051",
+"cat": "pri",
+"q": "Kolik zubů má úplný trvalý chrup dospělého psa?",
+"a": 42,
+"unit": ""
+},
+{
+"id": "t053",
+"cat": "kul",
+"q": "V kterém roce byla dokončena Eiffelova věž?",
+"a": 1889,
+"unit": ""
+},
+{
+"id": "t054",
+"cat": "spo",
+"q": "Kolik centimetrů je dlouhý stůl na stolní tenis?",
+"a": 274,
+"unit": "cm"
+},
+{
+"id": "t055",
+"cat": "cz",
+"q": "V kterém roce byla v Plzni uvařena první várka piva Pilsner Urquell?",
+"a": 1842,
+"unit": ""
+},
+{
+"id": "t056",
+"cat": "mix",
+"q": "Kolik milimetrů měří delší strana papíru formátu A4?",
+"a": 297,
+"unit": "mm"
+},
+{
+"id": "t057",
+"cat": "zem",
+"q": "Kolik metrů nad mořem měří japonská hora Fudži?",
+"a": 3776,
+"unit": "m"
+},
+{
+"id": "t058",
+"cat": "his",
+"q": "V kterém roce vyplenili Vizigóti pod Alarichem Řím?",
+"a": 410,
+"unit": ""
+},
+{
+"id": "t060",
+"cat": "ved",
+"q": "Na kolik souhvězdí dělí oblohu Mezinárodní astronomická unie?",
+"a": 88,
+"unit": ""
+},
+{
+"id": "t061",
+"cat": "kul",
+"q": "V kterém roce byla v New Yorku odhalena socha Svobody?",
+"a": 1886,
+"unit": ""
+},
+{
+"id": "t063",
+"cat": "cz",
+"q": "V kterém roce byl v Praze založen Sokol?",
+"a": 1862,
+"unit": ""
+},
+{
+"id": "t066",
+"cat": "his",
+"q": "V kterém roce došlo k velkému schizmatu mezi Římem a Konstantinopolí?",
+"a": 1054,
+"unit": ""
+},
+{
+"id": "t068",
+"cat": "ved",
+"q": "Kolik lidí se v programu Apollo prošlo po Měsíci?",
+"a": 12,
+"unit": ""
+},
+{
+"id": "t069",
+"cat": "kul",
+"q": "V kterém roce vyšel první díl Cervantesova Dona Quijota?",
+"a": 1605,
+"unit": ""
+},
+{
+"id": "t070",
+"cat": "spo",
+"q": "Jaký je nejvyšší možný součet bodů třemi šipkami v klasických šipkách?",
+"a": 180,
+"unit": "bodů"
+},
+{
+"id": "t071",
+"cat": "cz",
+"q": "V kterém roce byl zahájen provoz pražského metra?",
+"a": 1974,
+"unit": ""
+},
+{
+"id": "t072",
+"cat": "mix",
+"q": "Kolik polí má hrací plán klasických Monopolů?",
+"a": 40,
+"unit": ""
+},
+{
+"id": "t073",
+"cat": "zem",
+"q": "Kolik metrů měří největší hloubka jezera Bajkal?",
+"a": 1642,
+"unit": "m"
+},
+{
+"id": "t074",
+"cat": "his",
+"q": "V kterém roce Martin Luther zveřejnil svých 95 tezí?",
+"a": 1517,
+"unit": ""
+},
+{
+"id": "t075",
+"cat": "pri",
+"q": "Kolik mléčných zubů má úplný dětský chrup?",
+"a": 20,
+"unit": ""
+},
+{
+"id": "t076",
+"cat": "ved",
+"q": "V kterém roce vyšlo Newtonovo dílo Principia?",
+"a": 1687,
+"unit": ""
+},
+{
+"id": "t077",
+"cat": "kul",
+"q": "V kterém roce měl v Praze premiéru Mozartův Don Giovanni?",
+"a": 1787,
+"unit": ""
+},
+{
+"id": "t078",
+"cat": "spo",
+"q": "Jaké je nejvyšší skóre, které lze v šipkách (501) zavřít jedním kolem?",
+"a": 170,
+"unit": "bodů"
+},
+{
+"id": "t079",
+"cat": "cz",
+"q": "V kterém roce proběhla v Československu měnová reforma za Zápotockého?",
+"a": 1953,
+"unit": ""
+},
+{
+"id": "t080",
+"cat": "mix",
+"q": "Kolik průsečíků má standardní deska na hru go?",
+"a": 361,
+"unit": ""
+},
+{
+"id": "t081",
+"cat": "zem",
+"q": "S kolika státy sousedí Německo po souši?",
+"a": 9,
+"unit": ""
+},
+{
+"id": "t082",
+"cat": "his",
+"q": "V kterém roce Turci neúspěšně obléhali Vídeň podruhé?",
+"a": 1683,
+"unit": ""
+},
+{
+"id": "t084",
+"cat": "ved",
+"q": "V kterém roce vydal Darwin knihu O původu druhů?",
+"a": 1859,
+"unit": ""
+},
+{
+"id": "t085",
+"cat": "kul",
+"q": "V kterém roce měla premiéru Smetanova Prodaná nevěsta?",
+"a": 1866,
+"unit": ""
+},
+{
+"id": "t086",
+"cat": "spo",
+"q": "Kolik bodů má maximální break ve snookeru bez volné koule?",
+"a": 147,
+"unit": "bodů"
+},
+{
+"id": "t087",
+"cat": "cz",
+"q": "Na kolik oblouků se klene Karlův most?",
+"a": 16,
+"unit": ""
+},
+{
+"id": "t089",
+"cat": "zem",
+"q": "Na kolik kantonů se dělí Švýcarsko?",
+"a": 26,
+"unit": ""
+},
+{
+"id": "t090",
+"cat": "his",
+"q": "V kterém roce byla podepsána Ústava USA?",
+"a": 1787,
+"unit": ""
+},
+{
+"id": "t091",
+"cat": "pri",
+"q": "Kolik párů hlavových nervů má člověk?",
+"a": 12,
+"unit": ""
+},
+{
+"id": "t092",
+"cat": "ved",
+"q": "V kterém roce Mendělejev zveřejnil periodickou tabulku prvků?",
+"a": 1869,
+"unit": ""
+},
+{
+"id": "t093",
+"cat": "kul",
+"q": "V kterém roce měla premiéru Dvořákova opera Rusalka?",
+"a": 1901,
+"unit": ""
+},
+{
+"id": "t094",
+"cat": "spo",
+"q": "V kterém roce se konal první ročník Tour de France?",
+"a": 1903,
+"unit": ""
+},
+{
+"id": "t095",
+"cat": "cz",
+"q": "Kolik křížů na dlažbě Staroměstského náměstí připomíná popravu z roku 1621?",
+"a": 27,
+"unit": ""
+},
+{
+"id": "t096",
+"cat": "mix",
+"q": "Kolik kamenů má základní sada domina (do dvojité šestky)?",
+"a": 28,
+"unit": ""
+},
+{
+"id": "t097",
+"cat": "zem",
+"q": "V kterém roce byl otevřen Suezský průplav?",
+"a": 1869,
+"unit": ""
+},
+{
+"id": "t098",
+"cat": "his",
+"q": "Kolik let vládl francouzský král Ludvík XIV.?",
+"a": 72,
+"unit": "let"
+},
+{
+"id": "t099",
+"cat": "pri",
+"q": "Kolik kostí má jedna lidská ruka, počítáme-li i zápěstní kůstky (bez sezamských)?",
+"a": 27,
+"unit": ""
+},
+{
+"id": "t100",
+"cat": "ved",
+"q": "V kterém roce Röntgen objevil paprsky X?",
+"a": 1895,
+"unit": ""
+},
+{
+"id": "t101",
+"cat": "kul",
+"q": "V kterém roce vyšel poprvé Máchův Máj?",
+"a": 1836,
+"unit": ""
+},
+{
+"id": "t102",
+"cat": "spo",
+"q": "V kterém roce se hrálo první mistrovství světa ve fotbale?",
+"a": 1930,
+"unit": ""
+},
+{
+"id": "t103",
+"cat": "cz",
+"q": "Kolik metrů měří Žižkovský televizní vysílač na výšku včetně antény?",
+"a": 216,
+"unit": "m"
+},
+{
+"id": "t104",
+"cat": "mix",
+"q": "V kterém roce se potopil Titanic?",
+"a": 1912,
+"unit": ""
+},
+{
+"id": "t105",
+"cat": "zem",
+"q": "V kterém roce byl otevřen Panamský průplav?",
+"a": 1914,
+"unit": ""
+},
+{
+"id": "t106",
+"cat": "his",
+"q": "Kolik let vládla britská královna Viktorie (celých let)?",
+"a": 63,
+"unit": "let"
+},
+{
+"id": "t108",
+"cat": "ved",
+"q": "V kterém roce Fleming objevil penicilin?",
+"a": 1928,
+"unit": ""
+},
+{
+"id": "t109",
+"cat": "kul",
+"q": "V kterém roce vyšla poprvé Babička Boženy Němcové?",
+"a": 1855,
+"unit": ""
+},
+{
+"id": "t110",
+"cat": "spo",
+"q": "V kterém roce se konaly první zimní olympijské hry?",
+"a": 1924,
+"unit": ""
+},
+{
+"id": "t111",
+"cat": "cz",
+"q": "Kolik metrů nad mořem měří Ještěd?",
+"a": 1012,
+"unit": "m"
+},
+{
+"id": "t112",
+"cat": "mix",
+"q": "V kterém roce poprvé vzlétli bratři Wrightové motorovým letadlem?",
+"a": 1903,
+"unit": ""
+},
+{
+"id": "t113",
+"cat": "zem",
+"q": "V kterém roce vybuchla sopka Krakatoa v ničivé erupci?",
+"a": 1883,
+"unit": ""
+},
+{
+"id": "t114",
+"cat": "his",
+"q": "Kolika let se dožil Napoleon Bonaparte?",
+"a": 51,
+"unit": "let"
+},
+{
+"id": "t115",
+"cat": "pri",
+"q": "Kolik dní sedí slepice kura domácího na vejcích, než se vylíhnou kuřata?",
+"a": 21,
+"unit": "dní"
+},
+{
+"id": "t116",
+"cat": "ved",
+"q": "V kterém roce byla objevena planeta Neptun?",
+"a": 1846,
+"unit": ""
+},
+{
+"id": "t117",
+"cat": "kul",
+"q": "V kterém roce se v Paříži konalo první veřejné placené promítání bratří Lumièrů?",
+"a": 1895,
+"unit": ""
+},
+{
+"id": "t118",
+"cat": "spo",
+"q": "V kterém roce se hrál první wimbledonský turnaj?",
+"a": 1877,
+"unit": ""
+},
+{
+"id": "t119",
+"cat": "cz",
+"q": "Kolik metrů nad mořem měří Klínovec, nejvyšší vrchol Krušných hor?",
+"a": 1244,
+"unit": "m"
+},
+{
+"id": "t120",
+"cat": "mix",
+"q": "V kterém roce se začalo platit eurovými bankovkami a mincemi?",
+"a": 2002,
+"unit": ""
+},
+{
+"id": "t121",
+"cat": "zem",
+"q": "V kterém roce zničilo velké zemětřesení Lisabon?",
+"a": 1755,
+"unit": ""
+},
+{
+"id": "t122",
+"cat": "his",
+"q": "Kolik delegátů podepsalo americké Prohlášení nezávislosti?",
+"a": 56,
+"unit": ""
+},
+{
+"id": "t123",
+"cat": "pri",
+"q": "Kolik obratlů tvoří dohromady krční, hrudní a bederní páteř člověka?",
+"a": 24,
+"unit": ""
+},
+{
+"id": "t124",
+"cat": "ved",
+"q": "V kterém roce William Herschel objevil planetu Uran?",
+"a": 1781,
+"unit": ""
+},
+{
+"id": "t125",
+"cat": "kul",
+"q": "V kterém roce byla slavnostně otevřena budova Opery v Sydney?",
+"a": 1973,
+"unit": ""
+},
+{
+"id": "t126",
+"cat": "spo",
+"q": "Kolik zlatých olympijských medailí získala Věra Čáslavská?",
+"a": 7,
+"unit": ""
+},
+{
+"id": "t128",
+"cat": "mix",
+"q": "V kterém roce byl představen první iPhone?",
+"a": 2007,
+"unit": ""
+},
+{
+"id": "t129",
+"cat": "zem",
+"q": "V kterém roce Amundsen jako první dosáhl jižního pólu?",
+"a": 1911,
+"unit": ""
+},
+{
+"id": "t130",
+"cat": "ved",
+"q": "V kterém roce byl na oběžnou dráhu vynesen Hubbleův teleskop?",
+"a": 1990,
+"unit": ""
+},
+{
+"id": "t202",
+"cat": "cz",
+"q": "V kterém roce byla dokončena Petřínská rozhledna?",
+"a": 1891,
+"unit": ""
+},
+{
+"id": "t203",
+"cat": "cz",
+"q": "Kolik schodů má Petřínská rozhledna?",
+"a": 299,
+"unit": "schodů"
+},
+{
+"id": "t206",
+"cat": "cz",
+"q": "V kterém roce se narodil Karel IV.?",
+"a": 1316,
+"unit": ""
+},
+{
+"id": "t207",
+"cat": "cz",
+"q": "V kterém roce se narodil Jan Amos Komenský?",
+"a": 1592,
+"unit": ""
+},
+{
+"id": "t208",
+"cat": "his",
+"q": "V kterém roce byl v Kostnici upálen Jan Hus?",
+"a": 1415,
+"unit": ""
+},
+{
+"id": "t209",
+"cat": "spo",
+"q": "V kterém roce vyhráli čeští hokejisté olympijský turnaj v Naganu?",
+"a": 1998,
+"unit": ""
+},
+{
+"id": "t211",
+"cat": "ved",
+"q": "V kterém roce dostal Jaroslav Heyrovský Nobelovu cenu za chemii?",
+"a": 1959,
+"unit": ""
+},
+{
+"id": "t212",
+"cat": "kul",
+"q": "V kterém roce dostal Jaroslav Seifert Nobelovu cenu za literaturu?",
+"a": 1984,
+"unit": ""
+},
+{
+"id": "t213",
+"cat": "kul",
+"q": "Kolik obřích miminek od Davida Černého leze po Žižkovském vysílači?",
+"a": 10,
+"unit": ""
+},
+{
+"id": "t214",
+"cat": "cz",
+"q": "V kterém roce bylo po požáru znovu otevřeno Národní divadlo v Praze?",
+"a": 1883,
+"unit": ""
+},
+{
+"id": "t215",
+"cat": "his",
+"q": "V kterém roce našeho letopočtu zničil Vesuv Pompeje?",
+"a": 79,
+"unit": ""
+},
+{
+"id": "t216",
+"cat": "his",
+"q": "V kterém roce byl sesazen poslední západořímský císař Romulus Augustulus?",
+"a": 476,
+"unit": ""
+},
+{
+"id": "t217",
+"cat": "his",
+"q": "V kterém roce došlo k havárii jaderné elektrárny v Černobylu?",
+"a": 1986,
+"unit": ""
+},
+{
+"id": "t218",
+"cat": "ved",
+"q": "V kterém roce letěl Jurij Gagarin jako první člověk do vesmíru?",
+"a": 1961,
+"unit": ""
+},
+{
+"id": "t219",
+"cat": "zem",
+"q": "V kterém roce dokončila loď Victoria z Magellanovy výpravy první obeplutí světa návratem do Španělska?",
+"a": 1522,
+"unit": ""
+},
+{
+"id": "t222",
+"cat": "zem",
+"q": "V kterém roce byl otevřen Eurotunel pod Lamanšským průlivem?",
+"a": 1994,
+"unit": ""
+},
+{
+"id": "t223",
+"cat": "zem",
+"q": "Kolik metrů měří architektonická výška mrakodrapu Burdž Chalífa v Dubaji?",
+"a": 828,
+"unit": "m"
+},
+{
+"id": "t224",
+"cat": "mix",
+"q": "Kolik pater má Empire State Building v New Yorku?",
+"a": 102,
+"unit": "pater"
+},
+{
+"id": "t225",
+"cat": "kul",
+"q": "Kolik metrů měří socha Krista Spasitele v Riu de Janeiru bez podstavce?",
+"a": 30,
+"unit": "m"
+},
+{
+"id": "t226",
+"cat": "zem",
+"q": "Kolik celých metrů měří na výšku londýnská věž s Big Benem (Elizabeth Tower)?",
+"a": 96,
+"unit": "m"
+},
+{
+"id": "t227",
+"cat": "spo",
+"q": "Kolik gramů váží oštěp pro dospělé muže v atletice?",
+"a": 800,
+"unit": "g"
+},
+{
+"id": "t229",
+"cat": "kul",
+"q": "Kolik symfonií složil Antonín Dvořák?",
+"a": 9,
+"unit": ""
+},
+{
+"id": "t230",
+"cat": "cz",
+"q": "V kterém roce vstoupila Česká republika do NATO?",
+"a": 1999,
+"unit": ""
+},
+{
+"id": "t231",
+"cat": "kul",
+"q": "Kolik číslovaných klavírních sonát složil Ludwig van Beethoven?",
+"a": 32,
+"unit": ""
+}
+]
+}

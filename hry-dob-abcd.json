@@ -1,0 +1,2864 @@
+{
+"q": [
+{
+"id": "zem001",
+"cat": "zem",
+"q": "Které město je hlavním městem Kazachstánu?",
+"o": [
+"Astana",
+"Almaty",
+"Šymkent",
+"Karaganda"
+]
+},
+{
+"id": "zem002",
+"cat": "zem",
+"q": "Kterým hlavním městem protéká řeka Vardar?",
+"o": [
+"Skopje",
+"Sofie",
+"Tirana",
+"Podgorica"
+]
+},
+{
+"id": "zem003",
+"cat": "zem",
+"q": "Které město je hlavním městem Myanmaru?",
+"o": [
+"Neipyijto",
+"Rangún",
+"Mandalaj",
+"Bago"
+]
+},
+{
+"id": "zem004",
+"cat": "zem",
+"q": "Který průliv odděluje Austrálii od Tasmánie?",
+"o": [
+"Bassův",
+"Torresův",
+"Cookův",
+"Foveauxův"
+]
+},
+{
+"id": "zem005",
+"cat": "zem",
+"q": "Které zemi se dříve říkalo Horní Volta?",
+"o": [
+"Burkina Faso",
+"Mali",
+"Niger",
+"Benin"
+]
+},
+{
+"id": "zem006",
+"cat": "zem",
+"q": "Která země má hlavní město Windhoek?",
+"o": [
+"Namibie",
+"Botswana",
+"Zambie",
+"Zimbabwe"
+]
+},
+{
+"id": "zem007",
+"cat": "zem",
+"q": "Ve které zemi leží solná pláň Salar de Uyuni?",
+"o": [
+"Bolívie",
+"Chile",
+"Peru",
+"Argentina"
+]
+},
+{
+"id": "zem008",
+"cat": "zem",
+"q": "Ve které zemi leží město Samarkand?",
+"o": [
+"Uzbekistán",
+"Tádžikistán",
+"Turkmenistán",
+"Kyrgyzstán"
+]
+},
+{
+"id": "zem009",
+"cat": "zem",
+"q": "Které jezero leží na hranici Švýcarska a Francie?",
+"o": [
+"Ženevské",
+"Bodamské",
+"Neuchâtelské",
+"Curyšské"
+]
+},
+{
+"id": "zem010",
+"cat": "zem",
+"q": "Která řeka protéká Florencií?",
+"o": [
+"Arno",
+"Pád",
+"Adige",
+"Tibera"
+]
+},
+{
+"id": "zem011",
+"cat": "zem",
+"q": "Ve kterém pohoří pramení řeka Odra?",
+"o": [
+"Oderské vrchy",
+"Hrubý Jeseník",
+"Beskydy",
+"Krkonoše"
+]
+},
+{
+"id": "zem013",
+"cat": "zem",
+"q": "Který průsmyk spojuje Rakousko a Itálii přes hlavní hřeben Alp?",
+"o": [
+"Brennerský",
+"Simplonský",
+"Gotthardský",
+"Velký Svatobernardský"
+]
+},
+{
+"id": "zem014",
+"cat": "zem",
+"q": "Které město je hlavním městem Nigérie?",
+"o": [
+"Abuja",
+"Lagos",
+"Kano",
+"Ibadan"
+]
+},
+{
+"id": "zem015",
+"cat": "zem",
+"q": "Která země obklopuje ze tří stran Gambii?",
+"o": [
+"Senegal",
+"Guinea",
+"Mauritánie",
+"Guinea-Bissau"
+]
+},
+{
+"id": "zem016",
+"cat": "zem",
+"q": "Na kterém ostrově leží sopka Teide?",
+"o": [
+"Tenerife",
+"Gran Canaria",
+"Lanzarote",
+"La Palma"
+]
+},
+{
+"id": "zem017",
+"cat": "zem",
+"q": "Do kterého moře se vlévá řeka Don?",
+"o": [
+"Azovského",
+"Černého",
+"Kaspického",
+"Baltského"
+]
+},
+{
+"id": "zem018",
+"cat": "zem",
+"q": "Která poušť leží převážně v Mongolsku a severní Číně?",
+"o": [
+"Gobi",
+"Taklamakan",
+"Karakum",
+"Kyzylkum"
+]
+},
+{
+"id": "zem019",
+"cat": "zem",
+"q": "Který stát je celý obklopen územím Jihoafrické republiky?",
+"o": [
+"Lesotho",
+"Eswatini",
+"Botswana",
+"Malawi"
+]
+},
+{
+"id": "zem020",
+"cat": "zem",
+"q": "Ve které zemi leží starověké chrámy Bagan?",
+"o": [
+"Myanmar",
+"Thajsko",
+"Kambodža",
+"Laos"
+]
+},
+{
+"id": "zem021",
+"cat": "zem",
+"q": "Které město je hlavním městem australského státu Queensland?",
+"o": [
+"Brisbane",
+"Melbourne",
+"Adelaide",
+"Perth"
+]
+},
+{
+"id": "zem022",
+"cat": "zem",
+"q": "Ve kterém státě leží nejvyšší hora Afriky, Kilimandžáro?",
+"o": [
+"Tanzanie",
+"Keňa",
+"Uganda",
+"Etiopie"
+]
+},
+{
+"id": "zem023",
+"cat": "zem",
+"q": "Ve které zemi leží fjord Milford Sound?",
+"o": [
+"Nový Zéland",
+"Norsko",
+"Chile",
+"Island"
+]
+},
+{
+"id": "zem024",
+"cat": "zem",
+"q": "Která řeka tvoří většinu hranice mezi Rumunskem a Bulharskem?",
+"o": [
+"Dunaj",
+"Prut",
+"Marica",
+"Siret"
+]
+},
+{
+"id": "zem025",
+"cat": "zem",
+"q": "Který vrchol je nejvyšší horou Šumavy na české straně?",
+"o": [
+"Plechý",
+"Boubín",
+"Poledník",
+"Špičák"
+]
+},
+{
+"id": "zem026",
+"cat": "zem",
+"q": "Které město je hlavním městem kanadské provincie Britská Kolumbie?",
+"o": [
+"Victoria",
+"Vancouver",
+"Kelowna",
+"Nanaimo"
+]
+},
+{
+"id": "his001",
+"cat": "his",
+"q": "Ve kterém roce padla Konstantinopol do rukou Osmanů?",
+"o": [
+"1453",
+"1389",
+"1492",
+"1526"
+]
+},
+{
+"id": "his002",
+"cat": "his",
+"q": "Který panovník vydal roku 1781 toleranční patent?",
+"o": [
+"Josef II.",
+"Leopold II.",
+"František I.",
+"Karel VI."
+]
+},
+{
+"id": "his003",
+"cat": "his",
+"q": "Kdo byl prvním římským císařem?",
+"o": [
+"Augustus",
+"Tiberius",
+"Nero",
+"Claudius"
+]
+},
+{
+"id": "his004",
+"cat": "his",
+"q": "Která bitva roku 1415 proslavila anglické lučištníky proti Francii?",
+"o": [
+"U Azincourtu",
+"U Kresčaku",
+"U Poitiers",
+"U Orléansu"
+]
+},
+{
+"id": "his005",
+"cat": "his",
+"q": "Který český král padl v roce 1278 na Moravském poli?",
+"o": [
+"Přemysl Otakar II.",
+"Václav I.",
+"Václav II.",
+"Přemysl Otakar I."
+]
+},
+{
+"id": "his006",
+"cat": "his",
+"q": "Jak se jmenovala dynastie, která vládla Rusku od roku 1613?",
+"o": [
+"Romanovci",
+"Rurikovci",
+"Godunovci",
+"Šujští"
+]
+},
+{
+"id": "his007",
+"cat": "his",
+"q": "Který mír ukončil válku o rakouské dědictví roku 1748?",
+"o": [
+"Cášský",
+"Utrechtský",
+"Hubertusburský",
+"Karlovický"
+]
+},
+{
+"id": "his008",
+"cat": "his",
+"q": "Kterou bitvu roku 1813 nazýváme „bitvou národů“?",
+"o": [
+"U Lipska",
+"U Drážďan",
+"U Wagramu",
+"U Jeny"
+]
+},
+{
+"id": "his009",
+"cat": "his",
+"q": "Který římský vojevůdce porazil Hannibala u Zamy?",
+"o": [
+"Scipio Africanus",
+"Fabius Maximus",
+"Marcus Marcellus",
+"Aemilius Paullus"
+]
+},
+{
+"id": "his010",
+"cat": "his",
+"q": "Který husitský hejtman velel radikálům a padl u Lipan?",
+"o": [
+"Prokop Holý",
+"Jan Roháč z Dubé",
+"Diviš Bořek",
+"Mikuláš z Husi"
+]
+},
+{
+"id": "his011",
+"cat": "his",
+"q": "Která bitva roku 1571 zlomila osmanskou námořní převahu?",
+"o": [
+"U Lepanta",
+"U Actia",
+"U Abúkíru",
+"U Trafalgaru"
+]
+},
+{
+"id": "his012",
+"cat": "his",
+"q": "Ve kterém roce vypukla krymská válka?",
+"o": [
+"1853",
+"1830",
+"1866",
+"1877"
+]
+},
+{
+"id": "his013",
+"cat": "his",
+"q": "Který papež vyhlásil roku 1095 první křížovou výpravu?",
+"o": [
+"Urban II.",
+"Řehoř VII.",
+"Inocenc III.",
+"Lev IX."
+]
+},
+{
+"id": "his014",
+"cat": "his",
+"q": "Kdo stál jako státní prezident v čele protektorátu Čechy a Morava?",
+"o": [
+"Emil Hácha",
+"Alois Eliáš",
+"Jaroslav Krejčí",
+"Rudolf Beran"
+]
+},
+{
+"id": "his015",
+"cat": "his",
+"q": "Který dokument vydal anglický král Jan Bezzemek roku 1215?",
+"o": [
+"Magnu chartu",
+"Listinu práv",
+"Petici o právo",
+"Habeas corpus"
+]
+},
+{
+"id": "his016",
+"cat": "his",
+"q": "Ve kterém městě byl roku 1458 zvolen králem Jiří z Poděbrad?",
+"o": [
+"V Praze",
+"V Kutné Hoře",
+"V Poděbradech",
+"V Brně"
+]
+},
+{
+"id": "his017",
+"cat": "his",
+"q": "Ve které bitvě roku 1485 padl anglický král Richard III.?",
+"o": [
+"U Bosworthu",
+"U Towtonu",
+"U Tewkesbury",
+"U Barnetu"
+]
+},
+{
+"id": "his018",
+"cat": "his",
+"q": "Kdo vedl bolševickou Rudou armádu jako lidový komisař války?",
+"o": [
+"Lev Trockij",
+"Josif Stalin",
+"Grigorij Zinovjev",
+"Felix Dzeržinskij"
+]
+},
+{
+"id": "his019",
+"cat": "his",
+"q": "Ve kterém roce byla vydána Zlatá bula sicilská?",
+"o": [
+"1212",
+"1198",
+"1222",
+"1356"
+]
+},
+{
+"id": "his020",
+"cat": "his",
+"q": "Který francouzský král vydal roku 1598 Edikt nantský?",
+"o": [
+"Jindřich IV.",
+"Jindřich III.",
+"Ludvík XIII.",
+"František I."
+]
+},
+{
+"id": "his021",
+"cat": "his",
+"q": "Která egyptská královna-faraonka dala postavit chrám v Deir el-Bahrí?",
+"o": [
+"Hatšepsut",
+"Nefertiti",
+"Nefertari",
+"Teje"
+]
+},
+{
+"id": "his022",
+"cat": "his",
+"q": "Za kterého knížete byli roku 995 vyvražděni Slavníkovci?",
+"o": [
+"Boleslava II.",
+"Boleslava III.",
+"Břetislava I.",
+"Oldřicha"
+]
+},
+{
+"id": "his023",
+"cat": "his",
+"q": "Ve kterém roce byla postavena Berlínská zeď?",
+"o": [
+"1961",
+"1949",
+"1953",
+"1968"
+]
+},
+{
+"id": "his024",
+"cat": "his",
+"q": "Který státník vedl Velkou Británii při vyhlášení války roku 1939?",
+"o": [
+"Neville Chamberlain",
+"Winston Churchill",
+"Stanley Baldwin",
+"Clement Attlee"
+]
+},
+{
+"id": "his025",
+"cat": "his",
+"q": "Která obchodní aliance severoněmeckých měst ovládala Baltské moře?",
+"o": [
+"Hanza",
+"Švábský spolek",
+"Rýnský spolek",
+"Šmalkaldský spolek"
+]
+},
+{
+"id": "his026",
+"cat": "his",
+"q": "Kdo byl poslední český král korunovaný v Praze?",
+"o": [
+"Ferdinand V.",
+"František I.",
+"František Josef I.",
+"Leopold II."
+]
+},
+{
+"id": "pri001",
+"cat": "pri",
+"q": "Který pták snáší v poměru k tělu největší vejce?",
+"o": [
+"Kivi",
+"Pštros",
+"Tučňák císařský",
+"Albatros"
+]
+},
+{
+"id": "pri002",
+"cat": "pri",
+"q": "Kolik srdcí má chobotnice?",
+"o": [
+"Tři",
+"Dvě",
+"Čtyři",
+"Pět"
+]
+},
+{
+"id": "pri003",
+"cat": "pri",
+"q": "Ve kterém orgánu se tvoří žluč?",
+"o": [
+"Játra",
+"Žlučník",
+"Slinivka břišní",
+"Slezina"
+]
+},
+{
+"id": "pri004",
+"cat": "pri",
+"q": "Jak se nazývá přeměna pevné látky rovnou v plyn?",
+"o": [
+"Sublimace",
+"Desublimace",
+"Vypařování",
+"Kondenzace"
+]
+},
+{
+"id": "pri005",
+"cat": "pri",
+"q": "Který z těchto savců je nejblíže příbuzný slonům?",
+"o": [
+"Daman",
+"Nosorožec",
+"Hroch",
+"Tapír"
+]
+},
+{
+"id": "pri006",
+"cat": "pri",
+"q": "Který strom je jediným opadavým jehličnanem běžným v českých lesích?",
+"o": [
+"Modřín",
+"Smrk",
+"Jedle",
+"Borovice"
+]
+},
+{
+"id": "pri007",
+"cat": "pri",
+"q": "Která žláza se nazývá také podvěsek mozkový?",
+"o": [
+"Hypofýza",
+"Epifýza",
+"Hypotalamus",
+"Brzlík"
+]
+},
+{
+"id": "pri008",
+"cat": "pri",
+"q": "Co je hlavní stavební látkou vnější kostry hmyzu?",
+"o": [
+"Chitin",
+"Keratin",
+"Kolagen",
+"Celulóza"
+]
+},
+{
+"id": "pri009",
+"cat": "pri",
+"q": "Který pták dokáže při vznášení letět i pozpátku?",
+"o": [
+"Kolibřík",
+"Rorýs",
+"Ledňáček",
+"Vlaštovka"
+]
+},
+{
+"id": "pri011",
+"cat": "pri",
+"q": "Které krevní buňky vytvářejí protilátky?",
+"o": [
+"B-lymfocyty",
+"Neutrofily",
+"Erytrocyty",
+"Monocyty"
+]
+},
+{
+"id": "pri012",
+"cat": "pri",
+"q": "Nedostatek kterého vitaminu způsobuje nemoc beri-beri?",
+"o": [
+"Vitaminu B1",
+"Vitaminu B3",
+"Vitaminu B12",
+"Vitaminu C"
+]
+},
+{
+"id": "pri013",
+"cat": "pri",
+"q": "Která krevní skupina systému AB0 je v Česku nejvzácnější?",
+"o": [
+"AB",
+"0",
+"B",
+"A"
+]
+},
+{
+"id": "pri014",
+"cat": "pri",
+"q": "Jak se nazývá pletivo, které v rostlinách vede vodu od kořenů?",
+"o": [
+"Xylém",
+"Floém",
+"Kambium",
+"Parenchym"
+]
+},
+{
+"id": "pri015",
+"cat": "pri",
+"q": "Do které skupiny živočichů patří slepýš?",
+"o": [
+"Ještěři",
+"Hadi",
+"Červoři",
+"Ocasatí obojživelníci"
+]
+},
+{
+"id": "pri016",
+"cat": "pri",
+"q": "Který živočich dokáže dorůstat ztracené končetiny i jako dospělý?",
+"o": [
+"Mlok",
+"Ještěrka zelená",
+"Rosnička",
+"Užovka"
+]
+},
+{
+"id": "pri017",
+"cat": "pri",
+"q": "Který minerál je nejtvrdší po diamantu v Mohsově stupnici?",
+"o": [
+"Korund",
+"Topaz",
+"Křemen",
+"Živec"
+]
+},
+{
+"id": "pri018",
+"cat": "pri",
+"q": "Jak se jmenuje největší žijící hlodavec?",
+"o": [
+"Kapybara",
+"Nutrie",
+"Dikobraz",
+"Paka"
+]
+},
+{
+"id": "pri019",
+"cat": "pri",
+"q": "Ze které rostliny se získává léčivo digoxin?",
+"o": [
+"Náprstník",
+"Rulík",
+"Ocún",
+"Konvalinka"
+]
+},
+{
+"id": "pri020",
+"cat": "pri",
+"q": "Která část mozku řídí dýchání a srdeční činnost?",
+"o": [
+"Prodloužená mícha",
+"Thalamus",
+"Hipokampus",
+"Mozečková kůra"
+]
+},
+{
+"id": "pri021",
+"cat": "pri",
+"q": "Které zvíře má otisky prstů velmi podobné lidským?",
+"o": [
+"Koala",
+"Lenochod",
+"Klokan",
+"Medvídek mýval"
+]
+},
+{
+"id": "pri022",
+"cat": "pri",
+"q": "Jak se nazývá odborně spánek zvířat v horkém a suchém období?",
+"o": [
+"Estivace",
+"Diapauza",
+"Torpor",
+"Anabióza"
+]
+},
+{
+"id": "pri023",
+"cat": "pri",
+"q": "Která hornina vzniká přeměnou vápence?",
+"o": [
+"Mramor",
+"Břidlice",
+"Rula",
+"Křemenec"
+]
+},
+{
+"id": "pri024",
+"cat": "pri",
+"q": "Který prudce jedovatý dvojník žampionu má bílé lupeny?",
+"o": [
+"Muchomůrka zelená",
+"Bedla vysoká",
+"Hřib satan",
+"Václavka obecná"
+]
+},
+{
+"id": "pri025",
+"cat": "pri",
+"q": "Který dravý vačnatec je dnes největší na světě?",
+"o": [
+"Ďábel medvědovitý",
+"Kunovec velký",
+"Vombat obecný",
+"Vakoveverka létavá"
+]
+},
+{
+"id": "pri026",
+"cat": "pri",
+"q": "Kolik krčních obratlů má žirafa?",
+"o": [
+"Sedm",
+"Devět",
+"Dvanáct",
+"Patnáct"
+]
+},
+{
+"id": "ved001",
+"cat": "ved",
+"q": "Který vědec zavedl dnešní písmenné značky chemických prvků?",
+"o": [
+"Jöns Jacob Berzelius",
+"John Dalton",
+"Antoine Lavoisier",
+"Humphry Davy"
+]
+},
+{
+"id": "ved002",
+"cat": "ved",
+"q": "Který prvek má chemickou značku Sb?",
+"o": [
+"Antimon",
+"Stroncium",
+"Selen",
+"Samarium"
+]
+},
+{
+"id": "ved003",
+"cat": "ved",
+"q": "Který vědec formuloval tři zákony pohybu planet?",
+"o": [
+"Johannes Kepler",
+"Tycho Brahe",
+"Galileo Galilei",
+"Isaac Newton"
+]
+},
+{
+"id": "ved004",
+"cat": "ved",
+"q": "Jaká je jednotka elektrické kapacity?",
+"o": [
+"Farad",
+"Henry",
+"Tesla",
+"Weber"
+]
+},
+{
+"id": "ved005",
+"cat": "ved",
+"q": "Kdo objevil elektron?",
+"o": [
+"J. J. Thomson",
+"Ernest Rutherford",
+"James Chadwick",
+"Robert Millikan"
+]
+},
+{
+"id": "ved006",
+"cat": "ved",
+"q": "Který plyn tvoří v suchém vzduchu třetí největší podíl?",
+"o": [
+"Argon",
+"Oxid uhličitý",
+"Neon",
+"Helium"
+]
+},
+{
+"id": "ved007",
+"cat": "ved",
+"q": "Kdo je považován za autorku prvního počítačového programu?",
+"o": [
+"Ada Lovelace",
+"Grace Hopper",
+"Hedy Lamarr",
+"Mary Somerville"
+]
+},
+{
+"id": "ved008",
+"cat": "ved",
+"q": "Jaké je desítkové vyjádření binárního čísla 1010?",
+"o": [
+"10",
+"8",
+"12",
+"5"
+]
+},
+{
+"id": "ved009",
+"cat": "ved",
+"q": "Který český lékař roku 1907 popsal čtyři krevní skupiny?",
+"o": [
+"Jan Janský",
+"Josef Thomayer",
+"Eduard Albert",
+"Karel Maydl"
+]
+},
+{
+"id": "ved010",
+"cat": "ved",
+"q": "Kdo je považován za vynálezce parní turbíny v moderní podobě?",
+"o": [
+"Charles Parsons",
+"George Stephenson",
+"Rudolf Diesel",
+"Nikolaus Otto"
+]
+},
+{
+"id": "ved011",
+"cat": "ved",
+"q": "Která částice zprostředkuje silnou interakci?",
+"o": [
+"Gluon",
+"Foton",
+"Mion",
+"Neutrino"
+]
+},
+{
+"id": "ved012",
+"cat": "ved",
+"q": "Který český chemik stál u vzniku léků proti HIV, například tenofoviru?",
+"o": [
+"Antonín Holý",
+"Otto Wichterle",
+"Rudolf Zahradník",
+"František Šorm"
+]
+},
+{
+"id": "ved013",
+"cat": "ved",
+"q": "Který fyzik přišel s principem neurčitosti?",
+"o": [
+"Werner Heisenberg",
+"Max Born",
+"Wolfgang Pauli",
+"Paul Dirac"
+]
+},
+{
+"id": "ved014",
+"cat": "ved",
+"q": "Který prvek je nejhojnější v zemské kůře?",
+"o": [
+"Kyslík",
+"Křemík",
+"Hliník",
+"Železo"
+]
+},
+{
+"id": "ved015",
+"cat": "ved",
+"q": "Ve které jednotce se měří magnetická indukce?",
+"o": [
+"Tesla",
+"Weber",
+"Henry",
+"Siemens"
+]
+},
+{
+"id": "ved016",
+"cat": "ved",
+"q": "Z kterých dvou kovů se vyrábí mosaz?",
+"o": [
+"Měď a zinek",
+"Měď a cín",
+"Měď a nikl",
+"Zinek a olovo"
+]
+},
+{
+"id": "ved017",
+"cat": "ved",
+"q": "Který fyzik navrhl model atomu s jádrem na základě rozptylu částic alfa?",
+"o": [
+"Ernest Rutherford",
+"J. J. Thomson",
+"James Chadwick",
+"John Dalton"
+]
+},
+{
+"id": "ved018",
+"cat": "ved",
+"q": "Kolik bitů má jeden hexadecimální znak?",
+"o": [
+"4",
+"2",
+"8",
+"16"
+]
+},
+{
+"id": "ved019",
+"cat": "ved",
+"q": "Který matematik je autorem vět o neúplnosti?",
+"o": [
+"Kurt Gödel",
+"David Hilbert",
+"Georg Cantor",
+"Bertrand Russell"
+]
+},
+{
+"id": "ved020",
+"cat": "ved",
+"q": "Kolik je součet vnitřních úhlů šestiúhelníku ve stupních?",
+"o": [
+"720",
+"540",
+"900",
+"1080"
+]
+},
+{
+"id": "ved021",
+"cat": "ved",
+"q": "Která planeta má nejvyšší povrchovou teplotu?",
+"o": [
+"Venuše",
+"Merkur",
+"Mars",
+"Jupiter"
+]
+},
+{
+"id": "ved022",
+"cat": "ved",
+"q": "Jak se nazývá bod dráhy Země nejblíže ke Slunci?",
+"o": [
+"Perihelium",
+"Afélium",
+"Perigeum",
+"Apogeum"
+]
+},
+{
+"id": "ved023",
+"cat": "ved",
+"q": "Kdo objevil radioaktivitu uranu roku 1896?",
+"o": [
+"Henri Becquerel",
+"Pierre Curie",
+"Wilhelm Ostwald",
+"Ernest Rutherford"
+]
+},
+{
+"id": "ved024",
+"cat": "ved",
+"q": "Který český vědec objevil polarografii?",
+"o": [
+"Jaroslav Heyrovský",
+"Antonín Holý",
+"Rudolf Zahradník",
+"Bohuslav Brauner"
+]
+},
+{
+"id": "ved025",
+"cat": "ved",
+"q": "Jak se jmenuje konstanta přibližně rovná 6,022 × 10²³?",
+"o": [
+"Avogadrova",
+"Planckova",
+"Boltzmannova",
+"Faradayova"
+]
+},
+{
+"id": "ved026",
+"cat": "ved",
+"q": "Který kov má nejvyšší teplotu tání?",
+"o": [
+"Wolfram",
+"Platina",
+"Titan",
+"Osmium"
+]
+},
+{
+"id": "kul001",
+"cat": "kul",
+"q": "Kdo napsal román Na cestě?",
+"o": [
+"Jack Kerouac",
+"Allen Ginsberg",
+"William Burroughs",
+"Charles Bukowski"
+]
+},
+{
+"id": "kul002",
+"cat": "kul",
+"q": "Kdo namaloval obraz Zahrada pozemských rozkoší?",
+"o": [
+"Hieronymus Bosch",
+"Pieter Bruegel st.",
+"Jan van Eyck",
+"Albrecht Dürer"
+]
+},
+{
+"id": "kul003",
+"cat": "kul",
+"q": "Kdo složil operu Šárka, dokončenou roku 1897?",
+"o": [
+"Zdeněk Fibich",
+"Antonín Dvořák",
+"Josef B. Foerster",
+"Karel Kovařovic"
+]
+},
+{
+"id": "kul004",
+"cat": "kul",
+"q": "Kdo napsal libreto k opeře Rusalka?",
+"o": [
+"Jaroslav Kvapil",
+"Eliška Krásnohorská",
+"Karel Sabina",
+"Jaroslav Vrchlický"
+]
+},
+{
+"id": "kul005",
+"cat": "kul",
+"q": "Kdo je autorem románu Petrolejové lampy?",
+"o": [
+"Jaroslav Havlíček",
+"Vladimír Neff",
+"Karel Poláček",
+"Egon Hostovský"
+]
+},
+{
+"id": "kul006",
+"cat": "kul",
+"q": "Kdo napsal román Zbabělci?",
+"o": [
+"Josef Škvorecký",
+"Bohumil Hrabal",
+"Ludvík Vaculík",
+"Ivan Klíma"
+]
+},
+{
+"id": "kul007",
+"cat": "kul",
+"q": "Kdo napsal román Spalovač mrtvol?",
+"o": [
+"Ladislav Fuks",
+"Bohumil Hrabal",
+"Jan Otčenášek",
+"Ludvík Vaculík"
+]
+},
+{
+"id": "kul008",
+"cat": "kul",
+"q": "Který český malíř je průkopníkem abstrakce, autor obrazu Amorfa?",
+"o": [
+"František Kupka",
+"Josef Čapek",
+"Emil Filla",
+"Toyen"
+]
+},
+{
+"id": "kul009",
+"cat": "kul",
+"q": "Kdo složil orchestrální suitu Planety?",
+"o": [
+"Gustav Holst",
+"Edward Elgar",
+"Claude Debussy",
+"Benjamin Britten"
+]
+},
+{
+"id": "kul010",
+"cat": "kul",
+"q": "Kdo napsal drama Čekání na Godota?",
+"o": [
+"Samuel Beckett",
+"Eugène Ionesco",
+"Jean Genet",
+"Harold Pinter"
+]
+},
+{
+"id": "kul011",
+"cat": "kul",
+"q": "Kdo namaloval Dívku s perlou?",
+"o": [
+"Jan Vermeer",
+"Frans Hals",
+"Jan Steen",
+"Pieter de Hooch"
+]
+},
+{
+"id": "kul012",
+"cat": "kul",
+"q": "Kdo napsal román Velký Gatsby?",
+"o": [
+"F. Scott Fitzgerald",
+"John Steinbeck",
+"William Faulkner",
+"John Dos Passos"
+]
+},
+{
+"id": "kul013",
+"cat": "kul",
+"q": "Kdo je autorem románu 451 stupňů Fahrenheita?",
+"o": [
+"Ray Bradbury",
+"Aldous Huxley",
+"Isaac Asimov",
+"Philip K. Dick"
+]
+},
+{
+"id": "kul014",
+"cat": "kul",
+"q": "Kdo napsal román Konec civilizace?",
+"o": [
+"Aldous Huxley",
+"H. G. Wells",
+"Jevgenij Zamjatin",
+"Ray Bradbury"
+]
+},
+{
+"id": "kul015",
+"cat": "kul",
+"q": "Kdo složil operu Fidelio?",
+"o": [
+"Ludwig van Beethoven",
+"Carl Maria von Weber",
+"Franz Schubert",
+"Joseph Haydn"
+]
+},
+{
+"id": "kul016",
+"cat": "kul",
+"q": "Kdo je autorem sbírky Květy zla?",
+"o": [
+"Charles Baudelaire",
+"Paul Verlaine",
+"Arthur Rimbaud",
+"Stéphane Mallarmé"
+]
+},
+{
+"id": "kul017",
+"cat": "kul",
+"q": "Který malíř je autorem obrazu Zrození Venuše?",
+"o": [
+"Sandro Botticelli",
+"Tizian",
+"Raffael Santi",
+"Filippino Lippi"
+]
+},
+{
+"id": "kul018",
+"cat": "kul",
+"q": "Kdo vytvořil renesančního bronzového Davida v klobouku?",
+"o": [
+"Donatello",
+"Verrocchio",
+"Ghiberti",
+"Cellini"
+]
+},
+{
+"id": "kul019",
+"cat": "kul",
+"q": "Která skupina vydala album London Calling?",
+"o": [
+"The Clash",
+"Sex Pistols",
+"The Jam",
+"Ramones"
+]
+},
+{
+"id": "kul020",
+"cat": "kul",
+"q": "Kdo napsal román Jméno růže?",
+"o": [
+"Umberto Eco",
+"Italo Calvino",
+"Alberto Moravia",
+"Primo Levi"
+]
+},
+{
+"id": "kul021",
+"cat": "kul",
+"q": "Ve kterém románu vystupuje vyšetřovatel Porfirij Petrovič?",
+"o": [
+"Zločin a trest",
+"Idiot",
+"Běsi",
+"Bratři Karamazovovi"
+]
+},
+{
+"id": "kul022",
+"cat": "kul",
+"q": "Který rakouský spisovatel napsal Svět včerejška?",
+"o": [
+"Stefan Zweig",
+"Joseph Roth",
+"Robert Musil",
+"Arthur Schnitzler"
+]
+},
+{
+"id": "kul023",
+"cat": "kul",
+"q": "Kdo napsal divadelní hru Audience?",
+"o": [
+"Václav Havel",
+"Pavel Kohout",
+"Ivan Klíma",
+"Josef Topol"
+]
+},
+{
+"id": "kul024",
+"cat": "kul",
+"q": "Který architekt navrhl vilu Tugendhat v Brně?",
+"o": [
+"Ludwig Mies van der Rohe",
+"Adolf Loos",
+"Le Corbusier",
+"Walter Gropius"
+]
+},
+{
+"id": "kul025",
+"cat": "kul",
+"q": "Kdo je autorem románu Na západní frontě klid?",
+"o": [
+"Erich Maria Remarque",
+"Ernst Jünger",
+"Thomas Mann",
+"Heinrich Böll"
+]
+},
+{
+"id": "kul026",
+"cat": "kul",
+"q": "Kdo napsal román Cizinec?",
+"o": [
+"Albert Camus",
+"Jean-Paul Sartre",
+"André Gide",
+"André Malraux"
+]
+},
+{
+"id": "fil001",
+"cat": "fil",
+"q": "Kdo režíroval film Musíme si pomáhat?",
+"o": [
+"Jan Hřebejk",
+"Jan Svěrák",
+"Petr Zelenka",
+"David Ondříček"
+]
+},
+{
+"id": "fil002",
+"cat": "fil",
+"q": "Jak se jmenuje bar v seriálu Jak jsem poznal vaši matku?",
+"o": [
+"MacLaren's Pub",
+"Paddy's Pub",
+"Cheers",
+"Moe's Tavern"
+]
+},
+{
+"id": "fil003",
+"cat": "fil",
+"q": "Kdo režíroval pohádku Tři oříšky pro Popelku?",
+"o": [
+"Václav Vorlíček",
+"Bořivoj Zeman",
+"Oldřich Lipský",
+"Martin Frič"
+]
+},
+{
+"id": "fil004",
+"cat": "fil",
+"q": "Za který film Jiřího Menzela získalo Československo Oscara?",
+"o": [
+"Ostře sledované vlaky",
+"Skřivánci na niti",
+"Vesničko má středisková",
+"Postřižiny"
+]
+},
+{
+"id": "fil005",
+"cat": "fil",
+"q": "Jak se jmenuje stát, v němž se odehrávají Hunger Games?",
+"o": [
+"Panem",
+"Gilead",
+"Oceánie",
+"Latveria"
+]
+},
+{
+"id": "fil006",
+"cat": "fil",
+"q": "Ve kterém městě se odehrává seriál Breaking Bad?",
+"o": [
+"Albuquerque",
+"Phoenix",
+"El Paso",
+"Tucson"
+]
+},
+{
+"id": "fil007",
+"cat": "fil",
+"q": "Kdo složil hudbu k filmové sáze Star Wars?",
+"o": [
+"John Williams",
+"Hans Zimmer",
+"Howard Shore",
+"James Horner"
+]
+},
+{
+"id": "fil008",
+"cat": "fil",
+"q": "Který režisér natočil film Parazit?",
+"o": [
+"Pong Džun-ho",
+"Pak Čchan-uk",
+"Kim Ki-duk",
+"Ang Lee"
+]
+},
+{
+"id": "fil009",
+"cat": "fil",
+"q": "Jak se ve Hře o trůny jmenuje sídlo rodu Lannisterů?",
+"o": [
+"Casterlyova skála",
+"Zimohrad",
+"Vysoká zahrada",
+"Dračí kámen"
+]
+},
+{
+"id": "fil011",
+"cat": "fil",
+"q": "Kdo hrál doktora Štrosmajera v seriálu Nemocnice na kraji města?",
+"o": [
+"Miloš Kopecký",
+"Ladislav Frej",
+"Josef Abrhám",
+"Josef Vinklář"
+]
+},
+{
+"id": "fil012",
+"cat": "fil",
+"q": "Kdo režíroval český film Samotáři?",
+"o": [
+"David Ondříček",
+"Petr Zelenka",
+"Jan Hřebejk",
+"Saša Gedeon"
+]
+},
+{
+"id": "fil013",
+"cat": "fil",
+"q": "Kdo natočil film Memento?",
+"o": [
+"Christopher Nolan",
+"David Fincher",
+"Darren Aronofsky",
+"Guy Ritchie"
+]
+},
+{
+"id": "fil014",
+"cat": "fil",
+"q": "Která škola z Francie přijede v Ohnivém poháru do Bradavic?",
+"o": [
+"Krásnohůlky",
+"Kruval",
+"Ilvermorny",
+"Mahoutokoro"
+]
+},
+{
+"id": "fil015",
+"cat": "fil",
+"q": "Jak se jmenuje celovečerní režijní debut Quentina Tarantina?",
+"o": [
+"Gauneři",
+"Jackie Brown",
+"Pravdivá romance",
+"Pulp Fiction"
+]
+},
+{
+"id": "fil016",
+"cat": "fil",
+"q": "Které studio vytvořilo animovaný film Cesta do fantazie?",
+"o": [
+"Ghibli",
+"Toei Animation",
+"Madhouse",
+"Kyoto Animation"
+]
+},
+{
+"id": "fil017",
+"cat": "fil",
+"q": "Kdo hrál hlavní roli ve filmu Pianista z roku 2002?",
+"o": [
+"Adrien Brody",
+"Ralph Fiennes",
+"Liam Neeson",
+"Jude Law"
+]
+},
+{
+"id": "fil018",
+"cat": "fil",
+"q": "Jak se jmenuje papírenská firma v americkém seriálu Kancl?",
+"o": [
+"Dunder Mifflin",
+"Wernham Hogg",
+"Sterling Cooper",
+"Vandelay Industries"
+]
+},
+{
+"id": "fil019",
+"cat": "fil",
+"q": "Kdo natočil český film Knoflíkáři?",
+"o": [
+"Petr Zelenka",
+"Saša Gedeon",
+"Bohdan Sláma",
+"Vladimír Michálek"
+]
+},
+{
+"id": "fil020",
+"cat": "fil",
+"q": "Ve kterém filmu zazní „tohle je začátek krásného přátelství“?",
+"o": [
+"Casablanca",
+"Maltézský sokol",
+"Africká královna",
+"Hluboký spánek"
+]
+},
+{
+"id": "fil021",
+"cat": "fil",
+"q": "Kdo byl režisérem filmu Spalovač mrtvol?",
+"o": [
+"Juraj Herz",
+"Vojtěch Jasný",
+"Jan Němec",
+"Zbyněk Brynych"
+]
+},
+{
+"id": "fil022",
+"cat": "fil",
+"q": "Jak se jmenuje pouštní planeta ze série Duna?",
+"o": [
+"Arrakis",
+"Caladan",
+"Tatooine",
+"Giedi Prime"
+]
+},
+{
+"id": "fil023",
+"cat": "fil",
+"q": "Kdo režíroval film Amélie z Montmartru?",
+"o": [
+"Jean-Pierre Jeunet",
+"Luc Besson",
+"Michel Gondry",
+"François Ozon"
+]
+},
+{
+"id": "fil024",
+"cat": "fil",
+"q": "Která postava je vypravěčkou seriálu Papírový dům?",
+"o": [
+"Tokio",
+"Nairobi",
+"Lisabon",
+"Stockholm"
+]
+},
+{
+"id": "fil025",
+"cat": "fil",
+"q": "Ve kterém filmu krade DiCaprio tajemství ze snů?",
+"o": [
+"Počátek",
+"Prokletý ostrov",
+"Letec",
+"Revenant"
+]
+},
+{
+"id": "fil026",
+"cat": "fil",
+"q": "Kdo namluvil večerníček Bob a Bobek, králíci z klobouku?",
+"o": [
+"Josef Dvořák",
+"Jiří Lábus",
+"Petr Nárožný",
+"Josef Somr"
+]
+},
+{
+"id": "spo001",
+"cat": "spo",
+"q": "Kolik hráčů bránícího týmu je na hřišti v baseballu?",
+"o": [
+"Devět",
+"Osm",
+"Deset",
+"Jedenáct"
+]
+},
+{
+"id": "spo002",
+"cat": "spo",
+"q": "Ve kterém městě se konaly zimní olympijské hry 1994?",
+"o": [
+"Lillehammer",
+"Albertville",
+"Nagano",
+"Calgary"
+]
+},
+{
+"id": "spo003",
+"cat": "spo",
+"q": "Kdo byl hlavním trenérem českých hokejistů v Naganu 1998?",
+"o": [
+"Ivan Hlinka",
+"Slavomír Lener",
+"Luděk Bukač",
+"Josef Augusta"
+]
+},
+{
+"id": "spo005",
+"cat": "spo",
+"q": "Který šachista prohrál roku 1997 zápas s počítačem Deep Blue?",
+"o": [
+"Garri Kasparov",
+"Anatolij Karpov",
+"Vladimir Kramnik",
+"Viswanathan Anand"
+]
+},
+{
+"id": "spo006",
+"cat": "spo",
+"q": "Který český tenista vyhrál Wimbledon v roce 1973?",
+"o": [
+"Jan Kodeš",
+"Ivan Lendl",
+"Jiří Hřebec",
+"Tomáš Šmíd"
+]
+},
+{
+"id": "spo007",
+"cat": "spo",
+"q": "Jakou barvu má trikot lídra cyklistického Gira d'Italia?",
+"o": [
+"Růžovou",
+"Žlutou",
+"Červenou",
+"Zelenou"
+]
+},
+{
+"id": "spo008",
+"cat": "spo",
+"q": "Na jaké trati získala Kateřina Neumannová zlato na ZOH 2006?",
+"o": [
+"30 km",
+"15 km",
+"10 km",
+"5 km"
+]
+},
+{
+"id": "spo009",
+"cat": "spo",
+"q": "Kdo trénoval české fotbalisty na stříbrném ME 1996?",
+"o": [
+"Dušan Uhrin",
+"Karel Brückner",
+"Jozef Chovanec",
+"Václav Ježek"
+]
+},
+{
+"id": "spo011",
+"cat": "spo",
+"q": "Ve kterém sportu získala Štěpánka Hilgertová olympijské zlato?",
+"o": [
+"Vodní slalom",
+"Veslování",
+"Rychlostní kanoistika",
+"Jachting"
+]
+},
+{
+"id": "spo012",
+"cat": "spo",
+"q": "Kolik olympijských zlatých medailí získal oštěpař Jan Železný?",
+"o": [
+"Tři",
+"Dvě",
+"Čtyři",
+"Jednu"
+]
+},
+{
+"id": "spo013",
+"cat": "spo",
+"q": "Na kterém stadionu hraje domácí zápasy FC Liverpool?",
+"o": [
+"Anfield",
+"Old Trafford",
+"Goodison Park",
+"Stamford Bridge"
+]
+},
+{
+"id": "spo014",
+"cat": "spo",
+"q": "Kolik hráčů jednoho týmu nastupuje v ragby union?",
+"o": [
+"15",
+"13",
+"11",
+"12"
+]
+},
+{
+"id": "spo015",
+"cat": "spo",
+"q": "Jak se v golfu říká zahrání jamky dva údery pod par?",
+"o": [
+"Eagle",
+"Albatros",
+"Bogey",
+"Condor"
+]
+},
+{
+"id": "spo016",
+"cat": "spo",
+"q": "Kolik olympijských zlatých medailí získal Emil Zátopek?",
+"o": [
+"Čtyři",
+"Tři",
+"Pět",
+"Šest"
+]
+},
+{
+"id": "spo017",
+"cat": "spo",
+"q": "Ve kterém roce se konaly první novodobé olympijské hry?",
+"o": [
+"1896",
+"1900",
+"1892",
+"1904"
+]
+},
+{
+"id": "spo018",
+"cat": "spo",
+"q": "Jak se jmenuje tým NHL z Pittsburghu?",
+"o": [
+"Penguins",
+"Flyers",
+"Sabres",
+"Capitals"
+]
+},
+{
+"id": "spo019",
+"cat": "spo",
+"q": "Ve které disciplíně zavedl Dick Fosbury nový styl?",
+"o": [
+"Skok do výšky",
+"Skok do dálky",
+"Skok o tyči",
+"Trojskok"
+]
+},
+{
+"id": "spo020",
+"cat": "spo",
+"q": "Na které řece se jezdí veslařský závod Oxfordu s Cambridge?",
+"o": [
+"Temže",
+"Cam",
+"Severn",
+"Avon"
+]
+},
+{
+"id": "spo021",
+"cat": "spo",
+"q": "Kolik minut trvá jeden poločas házené dospělých?",
+"o": [
+"30",
+"20",
+"25",
+"35"
+]
+},
+{
+"id": "spo022",
+"cat": "spo",
+"q": "Která koule má ve snookeru nejvyšší bodovou hodnotu?",
+"o": [
+"Černá",
+"Růžová",
+"Modrá",
+"Hnědá"
+]
+},
+{
+"id": "spo023",
+"cat": "spo",
+"q": "Na kterém okruhu nedaleko Milána se jezdí Velká cena Itálie F1?",
+"o": [
+"Monza",
+"Imola",
+"Mugello",
+"Misano"
+]
+},
+{
+"id": "spo024",
+"cat": "spo",
+"q": "Z kterého klubu přestoupil Pavel Nedvěd v roce 1996 do Lazia?",
+"o": [
+"Sparta Praha",
+"Slavia Praha",
+"Viktoria Plzeň",
+"Baník Ostrava"
+]
+},
+{
+"id": "spo025",
+"cat": "spo",
+"q": "Ve kterém sportu se soutěží o Ryder Cup?",
+"o": [
+"Golf",
+"Tenis",
+"Jachting",
+"Pólo"
+]
+},
+{
+"id": "spo026",
+"cat": "spo",
+"q": "Jak se v judu nazývá plný bod, který ihned ukončí zápas?",
+"o": [
+"Ippon",
+"Waza-ari",
+"Juko",
+"Koka"
+]
+},
+{
+"id": "cz001",
+"cat": "cz",
+"q": "Na kterém horském masivu pramení řeka Morava?",
+"o": [
+"Králický Sněžník",
+"Hrubý Jeseník",
+"Orlické hory",
+"Beskydy"
+]
+},
+{
+"id": "cz002",
+"cat": "cz",
+"q": "Ve kterém městě stojí katedrála svatého Bartoloměje?",
+"o": [
+"V Plzni",
+"V Olomouci",
+"V Hradci Králové",
+"V Litoměřicích"
+]
+},
+{
+"id": "cz003",
+"cat": "cz",
+"q": "Kdo byl posledním českým králem z rodu Přemyslovců?",
+"o": [
+"Václav III.",
+"Václav II.",
+"Přemysl Otakar II.",
+"Rudolf Habsburský"
+]
+},
+{
+"id": "cz004",
+"cat": "cz",
+"q": "Ve kterém roce vydal Rudolf II. Majestát náboženské svobody?",
+"o": [
+"1609",
+"1575",
+"1620",
+"1555"
+]
+},
+{
+"id": "cz005",
+"cat": "cz",
+"q": "Ve kterém městě sídlí výrobce tužek Koh-i-noor Hardtmuth?",
+"o": [
+"V Českých Budějovicích",
+"V Jihlavě",
+"V Táboře",
+"V Písku"
+]
+},
+{
+"id": "cz007",
+"cat": "cz",
+"q": "Soutokem Mže a Radbuzy v Plzni vzniká řeka:",
+"o": [
+"Berounka",
+"Otava",
+"Úhlava",
+"Sázava"
+]
+},
+{
+"id": "cz008",
+"cat": "cz",
+"q": "Ve kterém městě sídlí výrobce klavírů Petrof?",
+"o": [
+"V Hradci Králové",
+"V Liberci",
+"V Pardubicích",
+"V Jihlavě"
+]
+},
+{
+"id": "cz009",
+"cat": "cz",
+"q": "Ve které obci se narodil Antonín Dvořák?",
+"o": [
+"Nelahozeves",
+"Hukvaldy",
+"Jabkenice",
+"Kaliště"
+]
+},
+{
+"id": "cz010",
+"cat": "cz",
+"q": "Jak se jmenuje kanál ze 16. století napájející třeboňské rybníky?",
+"o": [
+"Zlatá stoka",
+"Dlouhá stoka",
+"Schwarzenberský kanál",
+"Opatovický kanál"
+]
+},
+{
+"id": "cz011",
+"cat": "cz",
+"q": "Kdo napsal román Temno?",
+"o": [
+"Alois Jirásek",
+"Zikmund Winter",
+"Václav Beneš Třebízský",
+"Karel V. Rais"
+]
+},
+{
+"id": "cz013",
+"cat": "cz",
+"q": "Která říčka protéká dnem propasti Macocha?",
+"o": [
+"Punkva",
+"Svitava",
+"Svratka",
+"Jihlava"
+]
+},
+{
+"id": "cz014",
+"cat": "cz",
+"q": "Kdo byl prezidentem Československa těsně před Husákem?",
+"o": [
+"Ludvík Svoboda",
+"Antonín Novotný",
+"Antonín Zápotocký",
+"Alexander Dubček"
+]
+},
+{
+"id": "cz015",
+"cat": "cz",
+"q": "Ve které karlštejnské kapli byly uloženy korunovační klenoty?",
+"o": [
+"Svatého Kříže",
+"Svatého Václava",
+"Svaté Kateřiny",
+"Panny Marie"
+]
+},
+{
+"id": "cz016",
+"cat": "cz",
+"q": "Které lázeňské město proslulo Zpívající fontánou?",
+"o": [
+"Mariánské Lázně",
+"Karlovy Vary",
+"Františkovy Lázně",
+"Poděbrady"
+]
+},
+{
+"id": "cz017",
+"cat": "cz",
+"q": "Jaký je nejvyšší vrch Českého středohoří?",
+"o": [
+"Milešovka",
+"Říp",
+"Lovoš",
+"Hazmburk"
+]
+},
+{
+"id": "cz019",
+"cat": "cz",
+"q": "Kde byl Komenský v letech 1618–1621 správcem bratrského sboru?",
+"o": [
+"Ve Fulneku",
+"V Přerově",
+"V Prostějově",
+"V Hranicích"
+]
+},
+{
+"id": "cz020",
+"cat": "cz",
+"q": "Ve kterém městě se narodil Alfons Mucha?",
+"o": [
+"V Ivančicích",
+"V Kyjově",
+"V Boskovicích",
+"V Moravském Krumlově"
+]
+},
+{
+"id": "cz021",
+"cat": "cz",
+"q": "Ve kterém městě je náměstí Zachariáše z Hradce?",
+"o": [
+"V Telči",
+"Ve Slavonicích",
+"V Jindřichově Hradci",
+"V Dačicích"
+]
+},
+{
+"id": "cz022",
+"cat": "cz",
+"q": "Jak se jmenuje les, v němž žije loupežník Rumcajs?",
+"o": [
+"Řáholec",
+"Peklo",
+"Kokořín",
+"Bažantnice"
+]
+},
+{
+"id": "cz024",
+"cat": "cz",
+"q": "Která přehradní nádrž v Česku má největší rozlohu?",
+"o": [
+"Lipno",
+"Orlík",
+"Slapy",
+"Nové Mlýny"
+]
+},
+{
+"id": "jid001",
+"cat": "jid",
+"q": "Jak se jmenuje sezamová pasta, která patří do hummusu?",
+"o": [
+"Tahini",
+"Harissa",
+"Miso",
+"Zaatar"
+]
+},
+{
+"id": "jid002",
+"cat": "jid",
+"q": "Které oříšky patří do pravého pesta alla genovese?",
+"o": [
+"Piniové",
+"Pistácie",
+"Vlašské",
+"Kešu"
+]
+},
+{
+"id": "jid003",
+"cat": "jid",
+"q": "Která bylina dává typickou chuť omáčce béarnaise?",
+"o": [
+"Estragon",
+"Kopr",
+"Šalvěj",
+"Tymián"
+]
+},
+{
+"id": "jid004",
+"cat": "jid",
+"q": "Z jakého mléka se vyrábí pravý sýr roquefort?",
+"o": [
+"Z ovčího",
+"Z kozího",
+"Z kravského",
+"Z buvolího"
+]
+},
+{
+"id": "jid005",
+"cat": "jid",
+"q": "Ze které země pochází sýr havarti?",
+"o": [
+"Z Dánska",
+"Z Norska",
+"Z Nizozemska",
+"Ze Švédska"
+]
+},
+{
+"id": "jid006",
+"cat": "jid",
+"q": "Jak se říká náhražce masa z čisté pšeničné bílkoviny?",
+"o": [
+"Seitan",
+"Tempeh",
+"Natto",
+"Tofu"
+]
+},
+{
+"id": "jid007",
+"cat": "jid",
+"q": "Který vitamin je nezbytný pro správné srážení krve?",
+"o": [
+"Vitamin K",
+"Vitamin A",
+"Vitamin E",
+"Vitamin C"
+]
+},
+{
+"id": "jid008",
+"cat": "jid",
+"q": "Které koření je ve skutečnosti sušené květní poupě?",
+"o": [
+"Hřebíček",
+"Nové koření",
+"Badyán",
+"Jalovec"
+]
+},
+{
+"id": "jid009",
+"cat": "jid",
+"q": "Jak se jmenuje koktejl z prosecca a broskvového pyré?",
+"o": [
+"Bellini",
+"Mimosa",
+"Spritz",
+"Rossini"
+]
+},
+{
+"id": "jid010",
+"cat": "jid",
+"q": "Jak se jmenuje italský dezert ze smetany ztužené želatinou?",
+"o": [
+"Panna cotta",
+"Zabaglione",
+"Semifreddo",
+"Crème brûlée"
+]
+},
+{
+"id": "jid011",
+"cat": "jid",
+"q": "Z čeho se pálí brazilská cachaça?",
+"o": [
+"Z cukrové třtiny",
+"Z agáve",
+"Z manioku",
+"Z kukuřice"
+]
+},
+{
+"id": "jid012",
+"cat": "jid",
+"q": "Ze které obiloviny se vyrábí skotská single malt whisky?",
+"o": [
+"Z ječmene",
+"Ze žita",
+"Z pšenice",
+"Z kukuřice"
+]
+},
+{
+"id": "jid013",
+"cat": "jid",
+"q": "Co doslova znamená italský výraz „al dente“?",
+"o": [
+"Na zub",
+"Na jazyk",
+"Na patro",
+"Na vidličku"
+]
+},
+{
+"id": "jid014",
+"cat": "jid",
+"q": "Který pivní styl pochází z Kolína nad Rýnem?",
+"o": [
+"Kölsch",
+"Altbier",
+"Weizen",
+"Bock"
+]
+},
+{
+"id": "jid015",
+"cat": "jid",
+"q": "Ve které obci se vyrábějí Olomoucké tvarůžky?",
+"o": [
+"V Lošticích",
+"V Litovli",
+"V Mohelnici",
+"V Uničově"
+]
+},
+{
+"id": "jid016",
+"cat": "jid",
+"q": "Jak se jmenuje krkonošská polévka z chlebového kvásku a hub?",
+"o": [
+"Kyselo",
+"Kulajda",
+"Kyselica",
+"Kuba"
+]
+},
+{
+"id": "jid017",
+"cat": "jid",
+"q": "Které ovoce je základem calvadosu?",
+"o": [
+"Jablka",
+"Hrušky",
+"Švestky",
+"Třešně"
+]
+},
+{
+"id": "jid018",
+"cat": "jid",
+"q": "Jak se jmenuje nakládaný zázvor podávaný k sushi?",
+"o": [
+"Gari",
+"Nori",
+"Mirin",
+"Daikon"
+]
+},
+{
+"id": "jid019",
+"cat": "jid",
+"q": "Z čeho se tradičně dělají japonské nudle soba?",
+"o": [
+"Z pohanky",
+"Z rýže",
+"Z mungo fazolí",
+"Z batátů"
+]
+},
+{
+"id": "jid020",
+"cat": "jid",
+"q": "Z čeho se získává agar, rostlinná náhrada želatiny?",
+"o": [
+"Z mořských řas",
+"Z jablečných slupek",
+"Z kořene manioku",
+"Ze lněných semen"
+]
+},
+{
+"id": "jid021",
+"cat": "jid",
+"q": "Jak se jmenuje teplá omáčka ze žloutků, másla a citronu?",
+"o": [
+"Holandská",
+"Bešamelová",
+"Velouté",
+"Remuláda"
+]
+},
+{
+"id": "jid022",
+"cat": "jid",
+"q": "Z jaké části prasete se dělá italská pancetta?",
+"o": [
+"Z bůčku",
+"Z kýty",
+"Z krkovice",
+"Z laloku"
+]
+},
+{
+"id": "jid023",
+"cat": "jid",
+"q": "Která modrá odrůda patří k hlavním hroznům šampaňského?",
+"o": [
+"Pinot Noir",
+"Merlot",
+"Syrah",
+"Cabernet Sauvignon"
+]
+},
+{
+"id": "jid024",
+"cat": "jid",
+"q": "Z jakých nezralých plodů se vyrábí italský likér nocino?",
+"o": [
+"Z vlašských ořechů",
+"Z mandlí",
+"Z lískových oříšků",
+"Z oliv"
+]
+},
+{
+"id": "jid025",
+"cat": "jid",
+"q": "Které rybičky jsou součástí worcesterové omáčky?",
+"o": [
+"Ančovičky",
+"Sardinky",
+"Šproty",
+"Sleďi"
+]
+},
+{
+"id": "jid026",
+"cat": "jid",
+"q": "Jak se jmenuje espresso „zakápnuté“ trochou mléčné pěny?",
+"o": [
+"Macchiato",
+"Lungo",
+"Ristretto",
+"Affogato"
+]
+},
+{
+"id": "mix001",
+"cat": "mix",
+"q": "Kdo byl v řecké mytologii bohem kovářství?",
+"o": [
+"Héfaistos",
+"Arés",
+"Hermés",
+"Dionýsos"
+]
+},
+{
+"id": "mix002",
+"cat": "mix",
+"q": "Jak se v severské mytologii jmenuje Thorovo kladivo?",
+"o": [
+"Mjöllnir",
+"Gungnir",
+"Gram",
+"Draupnir"
+]
+},
+{
+"id": "mix004",
+"cat": "mix",
+"q": "Jakou hodnotu má římská číslice D?",
+"o": [
+"500",
+"50",
+"1000",
+"100"
+]
+},
+{
+"id": "mix005",
+"cat": "mix",
+"q": "Ve které zemi vznikla počítačová hra Tetris?",
+"o": [
+"V Sovětském svazu",
+"V Japonsku",
+"V USA",
+"Ve Velké Británii"
+]
+},
+{
+"id": "mix006",
+"cat": "mix",
+"q": "Co znamená písmeno L ve zkratce URL?",
+"o": [
+"Locator",
+"Link",
+"Language",
+"Location"
+]
+},
+{
+"id": "mix007",
+"cat": "mix",
+"q": "Který jazyk je úředním jazykem v Angole?",
+"o": [
+"Portugalština",
+"Francouzština",
+"Španělština",
+"Angličtina"
+]
+},
+{
+"id": "mix008",
+"cat": "mix",
+"q": "Kdo si v roce 1836 nechal patentovat slavný revolver?",
+"o": [
+"Samuel Colt",
+"Horace Smith",
+"Oliver Winchester",
+"John Browning"
+]
+},
+{
+"id": "mix009",
+"cat": "mix",
+"q": "Jak se říká chorobnému strachu z výšek?",
+"o": [
+"Akrofobie",
+"Agorafobie",
+"Aerofobie",
+"Akvafobie"
+]
+},
+{
+"id": "mix010",
+"cat": "mix",
+"q": "Kolik karet má mariášový balíček?",
+"o": [
+"32",
+"24",
+"36",
+"48"
+]
+},
+{
+"id": "mix011",
+"cat": "mix",
+"q": "Které písmeno řecké abecedy následuje po deltě?",
+"o": [
+"Epsilon",
+"Zéta",
+"Éta",
+"Théta"
+]
+},
+{
+"id": "mix012",
+"cat": "mix",
+"q": "Co slaví křesťané o Letnicích?",
+"o": [
+"Seslání Ducha svatého",
+"Nanebevstoupení Páně",
+"Zjevení Páně",
+"Proměnění Páně"
+]
+},
+{
+"id": "mix013",
+"cat": "mix",
+"q": "Jak se říká přenesení pojmenování na základě vnější podobnosti?",
+"o": [
+"Metafora",
+"Metonymie",
+"Synekdocha",
+"Personifikace"
+]
+},
+{
+"id": "mix014",
+"cat": "mix",
+"q": "Kdo byl v egyptské mytologii hlavním bohem slunce?",
+"o": [
+"Re",
+"Usir",
+"Thovt",
+"Sutech"
+]
+},
+{
+"id": "mix016",
+"cat": "mix",
+"q": "Která firma vyrobila herní konzoli Mega Drive?",
+"o": [
+"Sega",
+"Nintendo",
+"Atari",
+"Sony"
+]
+},
+{
+"id": "mix017",
+"cat": "mix",
+"q": "Jak se říká slovu vzniklému přeskládáním písmen jiného slova?",
+"o": [
+"Anagram",
+"Palindrom",
+"Akronym",
+"Homonymum"
+]
+},
+{
+"id": "mix018",
+"cat": "mix",
+"q": "Který židovský svátek je znám jako svátek světel?",
+"o": [
+"Chanuka",
+"Pesach",
+"Purim",
+"Sukot"
+]
+},
+{
+"id": "mix021",
+"cat": "mix",
+"q": "Který svátek připadá na 2. února?",
+"o": [
+"Hromnice",
+"Dušičky",
+"Letnice",
+"Zvěstování"
+]
+},
+{
+"id": "mix022",
+"cat": "mix",
+"q": "Jak se jmenuje řeka zapomnění v řeckém podsvětí?",
+"o": [
+"Léthé",
+"Styx",
+"Acherón",
+"Kókytos"
+]
+},
+{
+"id": "mix023",
+"cat": "mix",
+"q": "Jaké národnosti je detektiv Hercule Poirot?",
+"o": [
+"Belgické",
+"Francouzské",
+"Švýcarské",
+"Lucemburské"
+]
+},
+{
+"id": "mix024",
+"cat": "mix",
+"q": "Ze které země pochází desková hra go?",
+"o": [
+"Z Číny",
+"Z Japonska",
+"Z Koreje",
+"Z Mongolska"
+]
+},
+{
+"id": "mix025",
+"cat": "mix",
+"q": "Jak se říká nauce o původu slov?",
+"o": [
+"Etymologie",
+"Entomologie",
+"Sémantika",
+"Fonetika"
+]
+},
+{
+"id": "mix026",
+"cat": "mix",
+"q": "Který protokol šifruje přenos u webových adres s https?",
+"o": [
+"TLS",
+"FTP",
+"SMTP",
+"DNS"
+]
+},
+{
+"id": "zem101",
+"cat": "zem",
+"q": "Které město je hlavním městem Nového Zélandu?",
+"o": [
+"Wellington",
+"Auckland",
+"Christchurch",
+"Hamilton"
+]
+},
+{
+"id": "pri101",
+"cat": "pri",
+"q": "Jak se nazývá soužití hub s kořeny rostlin?",
+"o": [
+"Mykorhiza",
+"Lichenismus",
+"Parazitismus",
+"Komenzalismus"
+]
+},
+{
+"id": "fil101",
+"cat": "fil",
+"q": "Kdo režíroval film Forrest Gump?",
+"o": [
+"Robert Zemeckis",
+"Steven Spielberg",
+"Ron Howard",
+"Frank Darabont"
+]
+},
+{
+"id": "spo101",
+"cat": "spo",
+"q": "Které město hostilo letní olympijské hry 1992?",
+"o": [
+"Barcelona",
+"Atlanta",
+"Soul",
+"Sydney"
+]
+},
+{
+"id": "spo102",
+"cat": "spo",
+"q": "Kolik hráčů jednoho týmu je ve vodním pólu ve hře?",
+"o": [
+"7",
+"5",
+"6",
+"9"
+]
+},
+{
+"id": "mix101",
+"cat": "mix",
+"q": "Jak se v řecké mytologii jmenuje převozník mrtvých?",
+"o": [
+"Charón",
+"Kerberos",
+"Thanatos",
+"Morfeus"
+]
+},
+{
+"id": "mix102",
+"cat": "mix",
+"q": "Který jazyk má na světě nejvíce rodilých mluvčích?",
+"o": [
+"Čínština (mandarínština)",
+"Angličtina",
+"Španělština",
+"Hindština"
+]
+},
+{
+"id": "mix103",
+"cat": "mix",
+"q": "Jak se říká nauce o erbech?",
+"o": [
+"Heraldika",
+"Numismatika",
+"Sfragistika",
+"Genealogie"
+]
+},
+{
+"id": "mix104",
+"cat": "mix",
+"q": "Kolik teček obsahuje signál SOS v Morseově abecedě?",
+"o": [
+"6",
+"3",
+"4",
+"9"
+]
+},
+{
+"id": "cz101",
+"cat": "cz",
+"q": "Který hrad stojí nad soutokem Vltavy a Otavy?",
+"o": [
+"Zvíkov",
+"Orlík",
+"Křivoklát",
+"Kost"
+]
+},
+{
+"id": "cz102",
+"cat": "cz",
+"q": "Ve kterém městě se narodil Bedřich Smetana?",
+"o": [
+"V Litomyšli",
+"V Jabkenicích",
+"V Táboře",
+"V Mladé Boleslavi"
+]
+},
+{
+"id": "cz103",
+"cat": "cz",
+"q": "Který rybník je největší v Česku?",
+"o": [
+"Rožmberk",
+"Svět",
+"Bezdrev",
+"Horusický"
+]
+},
+{
+"id": "cz104",
+"cat": "cz",
+"q": "Ve kterém městě leží Květná zahrada s Arcibiskupským zámkem?",
+"o": [
+"V Kroměříži",
+"V Olomouci",
+"V Litomyšli",
+"V Mikulově"
+]
+},
+{
+"id": "cz105",
+"cat": "cz",
+"q": "Ve kterém městě je pohřben Jan Amos Komenský?",
+"o": [
+"V Naardenu",
+"V Amsterdamu",
+"V Lešně",
+"Ve Fulneku"
+]
+},
+{
+"id": "cz106",
+"cat": "cz",
+"q": "Ve kterém městě je zámecké otáčivé hlediště?",
+"o": [
+"V Českém Krumlově",
+"V Litomyšli",
+"V Telči",
+"V Hluboké nad Vltavou"
+]
+}
+]
+}
