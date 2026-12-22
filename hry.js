@@ -627,7 +627,14 @@
   B.ready().then(function () {
     A.role = B.role();
     B.onChange(function () { refresh(); });
-    refresh(true).then(function () { var want = qs.get('g'); if (want && byId(want)) openGame(want); var ws = qs.get('solo'); if (ws && solos[ws]) openSolo(ws); });
+    /* odkaz z notifikace (?g=): když první načtení selže, zkoušej to dál, dokud se hra nenajde nebo neotevřeš něco jiného */
+    var wantT = Date.now();
+    (function openWant() {
+      refresh(true).then(function () {
+        var want = qs.get('g'); if (want && A.view === 'lobby') { if (byId(want)) openGame(want); else if (Date.now() - wantT < 15000) setTimeout(openWant, 900); }
+        var ws = qs.get('solo'); if (ws && solos[ws] && A.view === 'lobby') openSolo(ws);
+      });
+    })();
     /* v otevřené hře bez živého kanálu se ptej častěji */
     var tickN = 0;
     setInterval(function () { if (document.visibilityState !== 'visible') return; tickN++; if ((link && !link.up()) || tickN % 3 === 0) refresh(); }, DEV ? 400 : 1400);
