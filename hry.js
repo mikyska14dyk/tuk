@@ -55,7 +55,12 @@
       document.body.appendChild(c); setTimeout(function (n) { n.remove(); }.bind(null, c), 1900);
     }
   }
-  function fly(emoji) { var f = el('div', { class: 'h-fly', text: emoji }); document.body.appendChild(f); setTimeout(function () { f.remove(); }, 2000); }
+  /* reakce: malá bublina nahoře pod lištou, nic nezakrývá */
+  function fly(emoji, who) {
+    var old = document.querySelector('.h-fly'); if (old) old.remove();
+    var f = el('div', { class: 'h-fly', role: 'status' }, [who ? el('span', { class: 'n', text: who }) : null, el('span', { text: emoji })]);
+    document.body.appendChild(f); setTimeout(function () { f.remove(); }, 2200);
+  }
   var UI = { el: el, clone: clone, haptic: haptic, toast: toast, confetti: confetti, names: NAMES, other: other,
     color: function (r) { return r === 'teri' ? '#BE4668' : '#3F6C8F'; }, light: function (r) { return r === 'teri' ? '#F7E4E9' : '#E3ECF3'; } };
 
@@ -243,7 +248,7 @@
       var opt = clone(g); opt.state = draft; opt.turn = res.turn; if (res.winner) { opt.status = 'done'; opt.winner = res.winner; } opt._pending = true; put(opt); syncGame();
       return B.move(gid, g.rev, draft, res.turn, res.winner || null, res.push || null, note).then(function (out) {
         A.busy = false;
-        if (out && out.game && !out.conflict) { A.note = ''; put(out.game); lastSig = ''; if (link && A.gid === gid) link.send('st'); syncGame(); return mkView(out.game); }
+        if (out && out.game && !out.conflict) { A.note = ''; saveNote(gid, ''); put(out.game); lastSig = ''; if (link && A.gid === gid) link.send('st'); syncGame(); return mkView(out.game); }
         if (out && out.conflict && out.game) { put(out.game); syncGame(); if (++tries < 4 && (out.game.turn === 'both' || out.game.turn === A.role) && out.game.status === 'live') return attempt(); if (!quiet) toast('Tah se nepovedl, zkus to znovu.'); return null; }
         put(prev); syncGame(); if (!quiet) toast('Hra už neexistuje.'); return null;
       }, function (e) { A.busy = false; put(prev); syncGame(); if (!quiet) toast('Tah se neodeslal. Zkontroluj připojení.'); return (o && o.fail) ? Promise.reject(e) : null; });
@@ -469,7 +474,9 @@
     bg.appendChild(sh); document.body.appendChild(bg);
   }
 
-  function openGame(id) { A.view = 'game'; A.gid = id; A.note = ''; try { history.pushState({ hra: id }, ''); A.hist = true; } catch (e) { A.hist = false; } render(); }
+  function noteKey(id) { return 'tuk:vzkaz:' + id; }
+  function saveNote(id, t) { try { if (t) localStorage.setItem(noteKey(id), t); else localStorage.removeItem(noteKey(id)); } catch (e) {} }
+  function openGame(id) { A.view = 'game'; A.gid = id; A.note = ''; try { A.note = localStorage.getItem(noteKey(id)) || ''; } catch (e) {} try { history.pushState({ hra: id }, ''); A.hist = true; } catch (e) { A.hist = false; } render(); }
   function closeGame() { if (A.hist) { A.hist = false; try { history.back(); return; } catch (e) {} } leaveGame(); }
   function leaveGame() { A.view = 'lobby'; A.gid = null; A.sid = null; unmount(); render(); refresh(true); }
   window.addEventListener('popstate', function () { if (A.view === 'game' || A.view === 'solo') { A.hist = false; leaveGame(); } });
@@ -491,8 +498,8 @@
       var status = el('div', { class: 'h-wrap', style: 'padding:2px 20px 8px;display:flex;justify-content:center;flex-shrink:0' });
       var stage = el('div', 'h-stage');
       var noteBox = el('div', { style: 'display:none' });
-      var input = el('input', { class: 'h-input', placeholder: 'Vzkaz k tahu…', maxlength: '120', 'aria-label': 'Vzkaz k tahu', oninput: function () { A.note = input.value; } });
-      var emo = el('div', { style: 'display:flex;gap:6px;align-items:center' });
+      var input = el('input', { class: 'h-input', placeholder: 'Vzkaz k tahu…', maxlength: '120', 'aria-label': 'Vzkaz k tahu', oninput: function () { A.note = input.value; saveNote(A.gid, A.note); } });
+      var emo = el('div', 'h-emorow');
       EMOJI.forEach(function (e) { emo.appendChild(el('button', { class: 'h-emo', 'aria-label': 'Reakce ' + e, text: e, onclick: function () { react(e); } })); });
       emo.appendChild(input);
       var foot = el('div', 'h-foot h-wrap', [noteBox, emo]);
@@ -535,7 +542,7 @@
     /* reakce od druhého */
     if (g.react && g.react.who === o && A.seenReact[g.id] !== g.react.at) {
       var fresh = (Date.now() - new Date(g.react.at).getTime()) < 5 * 60 * 1000;
-      if (A.seenReact[g.id] !== undefined || fresh) { fly(g.react.e); haptic(12); }
+      if (A.seenReact[g.id] !== undefined || fresh) { fly(g.react.e, NAMES[o]); haptic(12); }
       A.seenReact[g.id] = g.react.at;
     } else if (A.seenReact[g.id] === undefined) A.seenReact[g.id] = (g.react && g.react.at) || null;
     /* hra */
@@ -555,7 +562,7 @@
           null
         ])
       ]);
-      gameDom.end = card; gameDom.foot.insertBefore(card, gameDom.foot.firstChild); gameDom.emo.style.display = 'none';
+      gameDom.end = card; gameDom.foot.insertBefore(card, gameDom.foot.firstChild); gameDom.input.style.display = 'none'; gameDom.emo.style.justifyContent = 'center';
     }
   }
   /* ---------- rozšíření pro hry v reálném čase (m.live) ---------- */

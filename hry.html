@@ -41,18 +41,21 @@ input{font-family:inherit;-webkit-user-select:text;user-select:text}
 .h-note{align-self:flex-start;max-width:86%;padding:9px 13px;border-radius:16px 16px 16px 5px;background:var(--card);border:1px solid var(--line);font-size:14px;line-height:1.35}
 .h-emo{all:unset;box-sizing:border-box;cursor:pointer;width:40px;height:40px;border-radius:20px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;transition:transform .12s}
 .h-emo:active{transform:scale(1.25)}
+.h-emorow{display:flex;gap:6px;align-items:center}
+@media (max-width:359px){.h-emorow{gap:4px}.h-emorow .h-emo{width:34px;height:34px;font-size:16px}.h-emorow .h-input{padding:0 10px}}
 .h-saybox{position:fixed;z-index:650;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 72px);width:min(calc(100% - 24px),420px);box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:18px;background:#FBF6F1;border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.28)}
 .h-saybox .h-input{font-size:16px;height:44px;border-radius:22px}
 .h-saybox .h-btn{height:44px!important;min-height:0;padding:0 18px!important;border-radius:22px}
 .h-say{position:fixed;z-index:640;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 72px);max-width:min(calc(100% - 24px),420px);box-sizing:border-box;padding:10px 14px;border-radius:16px;background:#fff;color:#2B1E22;border:2px solid;font-size:15px;line-height:1.35;overflow-wrap:anywhere;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
-.h-input{flex:1 1 0;min-width:0;height:40px;box-sizing:border-box;border:1px solid var(--line);border-radius:20px;background:var(--card);padding:0 14px;font-size:15px;color:var(--ink);outline:none}
+.h-input{flex:1 1 0;min-width:0;height:40px;box-sizing:border-box;border:1px solid var(--line);border-radius:20px;background:var(--card);padding:0 14px;font-size:16px;color:var(--ink);outline:none}
 .h-sheet-bg{position:fixed;inset:0;z-index:500;background:rgba(43,30,34,.45);display:flex;align-items:flex-end;justify-content:center;animation:hFade .18s ease}
 .h-sheet{width:100%;max-width:560px;box-sizing:border-box;max-height:88%;overflow-y:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));animation:hUp .24s cubic-bezier(.2,.8,.2,1)}
-.h-fly{position:fixed;z-index:700;font-size:64px;pointer-events:none;left:50%;top:46%;animation:hFly 1.9s ease forwards}
+.h-fly{position:fixed;z-index:645;right:16px;top:calc(env(safe-area-inset-top) + 72px);display:flex;align-items:center;gap:7px;padding:5px 12px;border-radius:18px;background:#fff;color:#2B1E22;border:1px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.18);font-size:22px;line-height:1.2;pointer-events:none;animation:hFly 2.2s ease forwards}
+.h-fly .n{font-size:13px;font-weight:600}
 .h-end{padding:16px;border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 40px -18px rgba(43,30,34,.45);animation:hUp .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes hFade{from{opacity:0}to{opacity:1}}
 @keyframes hUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
-@keyframes hFly{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}18%{transform:translate(-50%,-50%) scale(1.25);opacity:1}70%{transform:translate(-50%,-90%) scale(1);opacity:1}100%{transform:translate(-50%,-150%) scale(.9);opacity:0}}
+@keyframes hFly{0%{opacity:0;transform:translateY(-8px)}10%,82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-6px)}}
 @keyframes hPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
 @keyframes hConf{to{transform:translate3d(var(--dx),var(--dy),0) rotate(var(--r));opacity:0}}
 .h-conf{position:fixed;z-index:650;width:9px;height:14px;border-radius:2px;pointer-events:none;left:50%;top:38%;animation:hConf 1.5s cubic-bezier(.15,.7,.3,1) forwards}
@@ -61,22 +64,22 @@ input{font-family:inherit;-webkit-user-select:text;user-select:text}
 </head><body>
 <div id="hry"></div>
 <script>window.TUK_CFG={"url": "https://slsgiccunxolbmwnefgq.supabase.co", "key": "sb_publishable_ZdcIsiq8LBrPZuq8JhDURQ_Gm8McSCO"};</script>
-<script src="vendor.js?v=1797974434"></script>
-<script src="sync.js?v=1797974434"></script>
-<script src="hry.js?v=1797974434"></script>
-<script src="hry-azq.js?v=1797974434"></script>
-<script src="hry-dob.js?v=1797974434"></script>
-<script src="hry-c4.js?v=1797974434"></script>
-<script src="hry-piskvorky.js?v=1797974434"></script>
-<script src="hry-lode.js?v=1797974434"></script>
-<script src="hry-sipky.js?v=1797974434"></script>
-<script src="hry-kelimky.js?v=1797974434"></script>
-<script src="hry-slova.js?v=1797974434"></script>
-<script src="hry-minigolf.js?v=1797974434"></script>
-<script src="hry-pexeso.js?v=1797974434"></script>
-<script src="hry-sibenice.js?v=1797974434"></script>
-<script src="hry-missi.js?v=1797974434"></script>
-<script src="hry-utek.js?v=1797974434"></script>
-<script src="hry-vez.js?v=1797974434"></script>
-<script src="hry-d2048.js?v=1797974434"></script>
+<script src="vendor.js?v=1797978771"></script>
+<script src="sync.js?v=1797978771"></script>
+<script src="hry.js?v=1797978771"></script>
+<script src="hry-azq.js?v=1797978771"></script>
+<script src="hry-dob.js?v=1797978771"></script>
+<script src="hry-c4.js?v=1797978771"></script>
+<script src="hry-piskvorky.js?v=1797978771"></script>
+<script src="hry-lode.js?v=1797978771"></script>
+<script src="hry-sipky.js?v=1797978771"></script>
+<script src="hry-kelimky.js?v=1797978771"></script>
+<script src="hry-slova.js?v=1797978771"></script>
+<script src="hry-minigolf.js?v=1797978771"></script>
+<script src="hry-pexeso.js?v=1797978771"></script>
+<script src="hry-sibenice.js?v=1797978771"></script>
+<script src="hry-missi.js?v=1797978771"></script>
+<script src="hry-utek.js?v=1797978771"></script>
+<script src="hry-vez.js?v=1797978771"></script>
+<script src="hry-d2048.js?v=1797978771"></script>
 </body></html>
