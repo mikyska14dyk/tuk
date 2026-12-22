@@ -90,7 +90,7 @@
     '.lo-aimring::after{height:140%;width:2px;margin:-70% 0 0 -1px}',
     '.lo-band{position:absolute;background:rgba(190,70,104,.09)}',
     '@keyframes loPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}',
-    '.lo-ax{position:absolute;font:600 10px/1 Inter,sans-serif;color:#6E595F;display:flex;align-items:center;justify-content:center}',
+    '.lo-ax{position:absolute;font:600 11.5px/1 Inter,sans-serif;color:#6E595F;display:flex;align-items:center;justify-content:center}',
     '.lo-banner{position:absolute;left:50%;z-index:20;pointer-events:none;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid #EFE2DC;box-shadow:0 10px 24px -10px rgba(43,30,34,.55);font:600 14px/1.1 Inter,sans-serif;color:#2B1E22;white-space:nowrap;max-width:96%}',
     '.lo-banner i{display:block;width:10px;height:10px;border-radius:50%;flex:none}',
     '.lo-seg{display:flex;background:#F1E6E0;border-radius:14px;padding:3px;gap:3px;flex:none}',
@@ -467,12 +467,12 @@
           if (rev >= shots.length) { if (rev > seen) { seen = rev; lsSet(SEEN, String(seen)); } return; }
           replayFrom = rev; replayTotal = shots.slice(rev).filter(function (q) { return q.w === ot; }).length;
           pumping = true; replayed = true; if (tab && viewName !== 'mine') setView('mine'); refreshUI();
-          stepT = later(step, inited ? 280 : 520);
+          stepT = later(step, inited ? 120 : 520);
         }
         function finishReplay() {
           pumping = false; replayed = false; var shots = v.state.shots; while (rev < shots.length && shots[rev].w === me) rev++;
           seen = rev; lsSet(SEEN, String(seen)); mine.quiet = false; flash = null; paint(); refreshUI();
-          if (v.myTurn && !v.done) { clearTimeout(autoT); autoT = later(function () { if (tab && viewName === 'mine') setView('enemy'); enemy.banner('Jsi na tahu', MYC, 1500); }, 350); }
+          if (v.myTurn && !v.done) { clearTimeout(autoT); autoT = later(function () { if (tab && viewName === 'mine') setView('enemy'); enemy.banner('Jsi na tahu', MYC, 1500); }, 250); }
         }
         function step() {
           var shots = v.state.shots;
@@ -485,7 +485,7 @@
           mine.banner(d.b, d.c, left > 2 ? 600 : 1000, e.y);
           setFlash(d.t, 4000, d.tone); pumping = true;
           var fast = left > 2 ? .6 : 1;
-          stepT = later(step, left === 1 ? (e.r === 2 ? 700 : 520) : (e.r === 2 ? 760 : e.r ? 560 : 440) * fast);
+          stepT = later(step, left === 1 ? (e.r === 2 ? 700 : 400) : (e.r === 2 ? 760 : e.r ? 560 : 440) * fast);
         }
         function skipReplay() {
           if (!pumping) return; clearTimeout(stepT); var shots = v.state.shots, arr = shots.slice(replayFrom).filter(function (q) { return q.w === ot; }), f = fem(ot);
@@ -543,7 +543,7 @@
             var sideS = Math.min((W - pad * 2 - gap) / 2, H - (CARD + HEAD + BAR + GP * (hasBar ? 3 : 2)), 520);
             var both = Math.max(stackS, sideS), mode = 'tab', S = tabS;
             if (W >= 600 && (both >= 330 || both >= tabS)) { mode = stackS > sideS ? 'stack' : 'side'; S = both; }
-            tab = mode === 'tab'; S = Math.floor(Math.max(S, 170));
+            tab = mode === 'tab'; S = Math.floor(Math.max(S, v.done ? 130 : 170)); /* po konci ubere místo výsledková karta a reakce */
             enemy.setSize(S); mine.setSize(S); pE.style.width = S + 'px'; pM.style.width = S + 'px';
             row.style.flexDirection = mode === 'stack' ? 'column' : 'row'; row.style.gap = mode === 'stack' ? GP + 'px' : gap + 'px'; row.style.alignItems = mode === 'stack' ? 'center' : 'flex-start';
             var tw = mode === 'side' ? S * 2 + gap : S; var cw = tab ? Math.min(W - pad * 2, Math.max(S, 360)) : tw; card.style.width = cw + 'px'; bar.style.width = cw + 'px';

@@ -171,17 +171,21 @@
       function layout() {
         var W = stage.clientWidth, H = stage.clientHeight; if (!W || !H) return;
         var cmp = H < 470, g = Math.max(5, Math.min(12, Math.round(Math.min(W, H) * 0.02))), padB = 10;
-        var topY = cmp ? 82 : 94, aw = W - 20, ah = H - topY - padB, best = bestGrid(aw, ah, g);
+        /* po konci na malém displeji zabírá místo výsledková karta: panely schovej (skóre říká popisek), ať jsou karty čitelné */
+        var endC = H < 380 && finalOn();
+        var topY = endC ? 34 : (cmp ? 82 : 94), aw = W - 20, ah;
+        if (endC) padB = 4;
+        ah = H - topY - padB; var best = bestGrid(aw, ah, g);
         /* panely se skóre: nejvýš 460 px a vystředěné (na široké ploše se nenatahují přes celou šířku) */
         var hw = Math.min(W - 20, 460); hd.style.left = Math.round((W - hw) / 2) + 'px'; hd.style.width = hw + 'px'; hd.style.right = 'auto';
-        hd.style.top = cmp ? '6px' : '8px'; cap.style.top = cmp ? '54px' : '62px';
+        hd.style.top = cmp ? '6px' : '8px'; hd.style.display = endC ? 'none' : ''; cap.style.top = endC ? '4px' : (cmp ? '54px' : '62px');
         root.classList.toggle('cmp', cmp);
         var gw = best.c * best.w + (best.c - 1) * g, gh = best.r * best.h + (best.r - 1) * g;
         var gx = Math.round((W - gw) / 2), gy = Math.round(topY + Math.max(0, (ah - gh) / 2));
         var m = Math.min(best.w, best.h);
         grid.style.cssText = 'left:' + gx + 'px;top:' + gy + 'px;width:' + gw + 'px;height:' + gh + 'px;grid-template-columns:repeat(' + best.c + ',' + best.w + 'px);grid-template-rows:repeat(' + best.r + ',' + best.h + 'px);gap:' + g + 'px;' +
           '--rr:' + Math.round(m * 0.17) + 'px;--pp:' + Math.round(best.w * 6) + 'px;--mo:' + Math.round(m * 0.44) + 'px;--mf:' + Math.round(m * 0.3) + 'px;--mk:' + Math.max(14, Math.round(m * 0.24)) + 'px';
-        lay = { w: W, h: H, c: best.c, r: best.r, cw: best.w, ch: best.h, cmp: cmp, gx: gx, gy: gy, gw: gw, gh: gh, top: topY };
+        lay = { w: W, h: H, end: endC, c: best.c, r: best.r, cw: best.w, ch: best.h, cmp: cmp, gx: gx, gy: gy, gw: gw, gh: gh, top: topY };
       }
       var ro = null;
       if (window.ResizeObserver) { ro = new ResizeObserver(function () { layout(); }); ro.observe(stage); }
@@ -267,7 +271,9 @@
       function leftPairs() { var n = 0; for (var i = 0; i < TOTAL; i++) if (!v.state.own[i] || hold[i]) n++; return n / 2; }
       var lastOn = false;
       function paint() {
-        var s = v.state, fin = finalOn(), cc = lay.c || 5;
+        var s = v.state, fin = finalOn();
+        if (lay.h && lay.end !== (lay.h < 380 && fin)) layout();
+        var cc = lay.c || 5;
         for (var i = 0; i < TOTAL; i++) {
           var mode;
           if (fin) mode = 'fin';

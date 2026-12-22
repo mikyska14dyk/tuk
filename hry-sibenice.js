@@ -73,7 +73,7 @@
   function pismen(n) { return n === 1 ? '1 písmeno' : (n >= 2 && n <= 4 ? n + ' písmena' : n + ' písmen'); }
   function zbyva(n) { return n === 1 ? 'zbývá 1 písmeno' : (n >= 2 && n <= 4 ? 'zbývají ' + n + ' písmena' : 'zbývá ' + n + ' písmen'); }
   function tahu(n) { return n === 1 ? '1 tah' : (n >= 2 && n <= 4 ? n + ' tahy' : n + ' tahů'); }
-  var DAT = { teri: 'Teri', miki: 'Mikimu' }, GEN = { teri: 'Teri', miki: 'Mikiho' };
+  var GEN = { teri: 'Teri', miki: 'Mikiho' };
   var IDEAS = [['PALAČINKY', 'jídlo'], ['ZMRZLINA', 'sladké'], ['HORSKÉ KOLO', 'sport'], ['ŽLUŤOUČKÝ KŮŇ', 'zvíře'], ['VÁNOČNÍ STROMEK', 'svátky'], ['SVÍČKOVÁ', 'jídlo'],
     ['LETNÍ BOUŘKA', 'počasí'], ['VÝLET DO HOR', 'zážitek'], ['KAVÁRNA U ŘEKY', 'místo'], ['HRNEK ČAJE', 'věc'], ['PIKNIK V PARKU', 'zážitek'], ['NOČNÍ SOVA', 'zvíře'],
     ['BORŮVKOVÝ KOLÁČ', 'jídlo'], ['SNĚHULÁK', 'zima'], ['HOROLEZEC', 'povolání'], ['VELRYBA', 'zvíře'], ['ČOKOLÁDA', 'sladké'], ['KOCOUR V BOTÁCH', 'pohádka'],
@@ -643,9 +643,9 @@
         var o = m.o, ptiles = makeTiles(ui), committing = false, sureAt = 0, sureT = 0;
         var inp = el('input', { class: 'sb-inp', type: 'text', maxlength: String(MAXLEN), placeholder: 'tajné slovo nebo fráze', autocomplete: 'off', autocapitalize: 'characters', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'next', 'aria-label': 'Tajné slovo' });
         var hin = el('input', { class: 'sb-inp h', type: 'text', maxlength: String(MAXHINT), placeholder: 'nápověda (nepovinná), např. jídlo', autocomplete: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done', 'aria-label': 'Nápověda' });
-        var cnt = el('div', { class: 'c' }), warn = el('div', { class: 'sb-warn', style: 'display:none' }), prev = el('div', { class: 'sb-prev' }, [el('div', { class: 'c', text: 'Takhle to uvidí ' + GEN[o] + ':' }), ptiles.el, cnt]);
+        var cnt = el('div', { class: 'c' }), warn = el('div', { class: 'sb-warn', style: 'display:none' }), prev = el('div', { class: 'sb-prev' }, [el('div', { class: 'c', text: 'Takhle to uvidí ' + v.names[o] + ':' }), ptiles.el, cnt]);
         var btn = el('button', { class: 'h-btn', type: 'button', text: 'Zadat slovo' }), idea = el('button', { class: 'h-chip', type: 'button', text: '🎲 Nápad' });
-        var children = [el('div', { class: 'sb-st-t', text: 'Vymysli slovo pro ' + DAT[o] }), el('div', { class: 'sb-st-s', text: GEN[o] + ' ho bude hádat po písmenkách. 2–24 znaků, písmena a mezery.' })];
+        var children = [el('div', { class: 'sb-st-t', text: 'Vymysli slovo pro ' + GEN[o] }), el('div', { class: 'sb-st-s', text: v.names[o] + ' ho bude hádat po písmenkách. 2–24 znaků, písmena a mezery.' })];
         var ban = el('div', { class: 'sb-ban' }), steps = el('div', { class: 'sb-steps' });
         children.push(steps, ban);
         children.push(inp, hin, prev, warn, el('div', { class: 'sb-confirm' }, [el('div', { class: 'sb-row' }, [idea, el('div', { style: 'flex:1 1 0' }, btn)])]));
@@ -657,7 +657,7 @@
           ptiles.fit(Math.max(120, prev.clientWidth - 24), setupEl.classList.contains('short') ? 48 : 96, 34, 14);
           cnt.textContent = n.letters ? pismen(n.letters) + ' · ' + n.text.length + '/' + MAXLEN + ' znaků' : 'zatím prázdné';
           var dist = Object.keys(distinctOf(n.text)).length;
-          if (n.letters >= 2 && (n.letters < 4 || dist < 4)) { warn.style.display = ''; warn.textContent = 'Docela krátké — ' + GEN[o] + ' to uhodne rychle.'; } else warn.style.display = 'none';
+          if (n.letters >= 2 && (n.letters < 4 || dist < 4)) { warn.style.display = ''; warn.textContent = 'Docela krátké — ' + v.names[o] + ' to uhodne rychle.'; } else warn.style.display = 'none';
           btn.toggleAttribute('disabled', !n.ok); if (!n.ok) { btn.textContent = 'Zadat slovo'; sureAt = 0; }
           return n;
         }
@@ -693,7 +693,7 @@
         function live(mm) {   // banner + kroky se mění živě, když druhý mezitím zadá slovo
           var has = !!mm.wO, k = has ? 1 : 0;
           if (ban._k === k) return; ban._k = k;
-          ban.textContent = has ? GEN[o] + ' už pro tebe slovo ' + (o === 'teri' ? 'vymyslela' : 'vymyslel') + '. Zadej to své a můžeš rovnou hádat.' : v.names[o] + ' své slovo ještě ' + (o === 'teri' ? 'nenapsala' : 'nenapsal') + ' — nevadí. Zadej to své; až bude i to ' + GEN[o] + ' hotové, začnete hádat.';
+          ban.textContent = has ? v.names[o] + ' už pro tebe slovo ' + (o === 'teri' ? 'vymyslela' : 'vymyslel') + '. Zadej to své a můžeš rovnou hádat.' : v.names[o] + ' své slovo ještě ' + (o === 'teri' ? 'nenapsala' : 'nenapsal') + ' — nevadí. Zadej to své; až bude i to ' + GEN[o] + ' hotové, začnete hádat.';
           ban.style.background = has ? '#E3F1E8' : '#F7E4E9'; ban.style.color = has ? '#2F6B4A' : '#8F2F4C';
           steps.textContent = '';
           [['1 · Tvoje slovo', 'on'], has ? null : ['2 · ' + v.names[o] + ' vymýšlí své', ''], [(has ? '2' : '3') + ' · Hádání', '']].forEach(function (x) { if (x) steps.appendChild(el('span', { class: x[1], text: x[0] })); });
@@ -799,7 +799,7 @@
         /* slovo */
         if (m.phase === 'wait' || m.phase === 'setup') {
           if (tilesKey !== 'm:' + m.wMe && m.wMe) buildTiles(m.wMe, true);
-          setMeta('w:' + m.wMe + '|' + v.state.h[m.me], function () { metaEl.appendChild(document.createTextNode('Tvoje slovo pro ' + DAT[o] + (v.state.h[m.me] ? ' · nápověda: ' + v.state.h[m.me] : ''))); });
+          setMeta('w:' + m.wMe + '|' + v.state.h[m.me], function () { metaEl.appendChild(document.createTextNode('Tvoje slovo pro ' + GEN[o] + (v.state.h[m.me] ? ' · nápověda: ' + v.state.h[m.me] : ''))); });
           setDisp(errEl, 'none');
         } else {
           if (tilesKey !== 'g:' + m.wO) { buildTiles(m.wO, false); shownG = null; }

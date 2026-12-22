@@ -107,7 +107,7 @@
       hud.appendChild(mkChip(v.me)); hud.appendChild(mkChip(v.other));
       var ballsEl = el('div', { style: 'position:absolute;left:calc(50% - min(50%,320px) + 14px);bottom:14px;display:flex;gap:6px;align-items:center;pointer-events:none;transition:opacity .2s' });
       var ballDots = [0, 1].map(function () { var b = el('span', { style: 'width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#F1E4D2);border:1px solid #D9C7B2;display:block;transition:opacity .2s,transform .2s' }); ballsEl.appendChild(b); return b; });
-      var cap = el('div', { style: 'position:absolute;left:50%;bottom:8px;transform:translateX(-50%);max-width:calc(100% - 100px);text-align:center;font-size:12px;line-height:1.3;font-weight:500;color:#6E595F;background:rgba(251,245,240,.88);border-radius:12px;padding:3px 10px;pointer-events:none;opacity:0;transition:opacity .25s;white-space:normal' });
+      var cap = el('div', { style: 'position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:max-content;box-sizing:border-box;max-width:calc(100% - 100px);text-align:center;font-size:12px;line-height:1.3;font-weight:500;color:#6E595F;background:rgba(251,245,240,.88);border-radius:12px;padding:3px 10px;pointer-events:none;opacity:0;transition:opacity .25s;white-space:normal' });
       var banner = el('div', { style: 'position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);pointer-events:none;opacity:0;white-space:nowrap;background:#2B1E22;color:#FFE7A8;border-radius:20px;padding:10px 20px;font:600 26px/1.1 Fraunces,Georgia,serif;box-shadow:0 14px 30px -12px rgba(43,30,34,.6)' });
       var skipEl = el('button', { type: 'button', 'aria-label': 'Přeskočit přehrání', style: 'position:absolute;right:calc(50% - min(50%,320px) + 12px);bottom:10px;min-height:44px;min-width:104px;padding:0 16px;border-radius:22px;border:1px solid #EFE2DC;background:rgba(255,255,255,.94);color:#8F2F4C;font:600 14px Inter,system-ui,sans-serif;display:none;align-items:center;justify-content:center;gap:6px;box-shadow:0 8px 18px -12px rgba(43,30,34,.55);cursor:pointer;touch-action:manipulation', text: 'Přeskočit ⏭' });
       skipEl.addEventListener('click', function (e) { e.preventDefault(); endReplay(); });
@@ -117,7 +117,7 @@
       var vis = { teri: v.state.c.teri, miki: v.state.c.miki };
       var mode = 'throw', modeT0 = -9999;
       var actor = null, ghosts = [], parts = [], floats = [], bumps = {}, timers = [];
-      var pulseT0 = -9999, hintN = 0, local = null, committing = false, ballReady = false, popT0 = 0, drag = null, pullX = 0, pullY = 0, replay = null, capTimer = 0, lastSig = '', toastAt = 0;
+      var pulseT0 = -9999, hintN = 0, local = null, committing = false, ballReady = false, popT0 = 0, drag = null, pullX = 0, pullY = 0, replay = null, watch = null /* soupeřův tah naživo: { n, got, i, busy, hold, summary } */, capTimer = 0, lastSig = '', toastAt = 0;
       var seen = parseInt(ls(KS + 'seen:' + v.id + ':' + v.me), 10); if (isNaN(seen)) seen = -1;
       hintN = parseInt(ls(KS + 'hint'), 10) || 0;
       var raf = 0;
@@ -389,6 +389,7 @@
         if (dead) return;
         var o = v.names[v.other];
         if (replay) { setCap(o + ' hází na tvoje kelímky…'); return; }
+        if (watch) { if (!watch.summary) setCap(o + ' hází na tvoje kelímky…'); return; }
         if (v.done) { setCap(''); return; }
         if (!v.myTurn) { setCap('Čeká se na ' + (v.other === 'teri' ? 'Teri' : 'Mikiho') + '.'); return; }
         if (ballReady && hintN < 4) setCap('Švihni míčkem nahoru ↑'); else setCap('');
@@ -403,7 +404,7 @@
         kick();
       }
       function setMode(m) { if (m !== mode) { mode = m; modeT0 = performance.now(); kick(); } paintHud(); }
-      function wantMode() { return (replay || (v.done && v.winner !== v.me && v.winner !== 'draw')) ? 'defend' : 'throw'; }
+      function wantMode() { return (replay || watch || (v.done && v.winner !== v.me && v.winner !== 'draw')) ? 'defend' : 'throw'; }
 
       /* ----- stav tahu: ukládání ----- */
       function tkey() { return KS + 't:' + v.id + ':' + v.me + ':' + v.rev; }
@@ -503,6 +504,7 @@
         local.th.push(th); saveLocal();
         hintN++; ls(KS + 'hint', String(hintN));
         ballReady = false; setCap(''); api.haptic(6); paintHud();
+        if (api.link) api.link.send('throw', { n: v.state.n, k: local.th.length - 1, th: th.slice() });
         playThrow(th, { owner: v.other, flip: false, mine: true, onEnd: afterThrow });
       }
       function afterThrow() {
@@ -591,14 +593,14 @@
           if (i >= th.length) {
             var h = hitsOf(th);
             setCap(h ? o + ' trefil' + g + ' ' + h + ' ' + cupWord(h) + '.' : o + ' netrefil' + g + ' nic.');
-            later(950, function () { if (replay && replay.n === last.n) endReplay(); });
+            later(550, function () { if (replay && replay.n === last.n) endReplay(); });
             return;
           }
-          playThrow(th[i], { owner: me, flip: false, mine: false, k: 1.4, onEnd: function () {
-            if (i === 1 && th.length > 2) { ballsBack(true); later(620, function () { step(i + 1); }); } else later(140, function () { step(i + 1); });
+          playThrow(th[i], { owner: me, flip: false, mine: false, k: 1.6, onEnd: function () {
+            if (i === 1 && th.length > 2) { ballsBack(true); later(500, function () { step(i + 1); }); } else later(80, function () { step(i + 1); });
           } });
         };
-        later(420, function () { step(0); });
+        later(150, function () { step(0); });
       }
       function endReplay() {
         if (!replay) return;
@@ -607,12 +609,69 @@
         initLocal(); autoCap(); paintHud();
       }
 
+      /* ----- soupeřův tah naživo -----
+         Hody po drátě jen ukazujeme; platí až uložený stav. Když cokoli nesedí, tah se přehraje normálně. */
+      function onThrow(m) {
+        if (dead || !Ly || v.done || v.myTurn || replay || !m || m.e !== 'throw' || document.visibilityState === 'hidden') return;
+        var n = v.state.n, t = m.th, got = watch ? watch.got : [];
+        if (m.n !== n || (watch && watch.n !== n) || m.k !== got.length) return;
+        if (!Array.isArray(t) || t.length !== 3 || !t.every(function (a) { return typeof a === 'number' && Math.floor(a) === a; })) return;
+        if (Math.abs(t[0]) > 950 || t[1] < Math.round(DLO * 1000) || t[1] > Math.round(DHI * 1000)) return;
+        var left = v.state.c[v.me] & ~hitMaskOf(got);
+        if (got.length) { var st = stepOf(got, left); if (st !== 'next' && st !== 'bonus') return; }
+        if (t[2] !== hitTest(t[0] / 1000, t[1] / 1000, left)) return;
+        if (!watch) {
+          if (actor) return;
+          watch = { n: n, got: [], i: 0, busy: false, hold: false, summary: false };
+          vis[v.me] = v.state.c[v.me]; setMode('defend');
+          watch.got.push(t.slice()); autoCap(); watch.busy = true;
+          var w0 = watch; later(200, function () { if (watch === w0) { w0.busy = false; nextWatch(); } });
+          return;
+        }
+        watch.got.push(t.slice()); nextWatch();
+      }
+      function nextWatch() {
+        var w = watch;
+        if (!w || w.busy) return;
+        if (w.i >= w.got.length) { if (w.hold) { w.hold = false; reconcile(); } return; }
+        w.busy = true; w.summary = false; autoCap();
+        var i = w.i;
+        playThrow(w.got[i], { owner: v.me, flip: false, mine: false, k: 1.25, onEnd: function () {
+          if (watch !== w) return;
+          var next = function () { if (watch !== w) return; w.i++; w.busy = false; nextWatch(); };
+          var done = w.got.slice(0, i + 1), st = stepOf(done, vis[v.me]);
+          if (st === 'bonus') { ballsBack(true); later(500, next); }
+          else if (st === 'next') later(80, next);
+          else {
+            var h = hitsOf(done), o = v.names[v.other], g = v.other === 'teri' ? 'a' : '';
+            w.summary = true; setCap(h ? o + ' trefil' + g + ' ' + h + ' ' + cupWord(h) + '.' : o + ' netrefil' + g + ' nic.');
+            later(550, next);
+          }
+        } });
+      }
+      function dropWatch() {
+        if (!watch) return;
+        watch = null; timers = []; actor = null; ghosts = [];
+        syncVis(); setMode(wantMode());
+      }
+      function onVis() {
+        if (document.visibilityState !== 'hidden' || !watch) return;   // skrytou stránku jsi neviděl
+        dropWatch(); reconcile();
+      }
+
       /* ----- aktualizace z hry ----- */
       function sig() { var s = v.state; return [v.rev, v.turn, v.done, v.winner, s.n, s.c.teri, s.c.miki, v.myTurn].join('|'); }
       function reconcile() {
         var s = v.state;
         if (local && s.n !== local.n) { local = null; clearLocal(); ballReady = false; }
         if (s.last && s.last.by === v.me) markSeen(s.last.n);
+        if (watch) {
+          var w = watch, theirs = !!(s.last && s.last.by !== v.me && s.n === w.n + 1 && s.last.n === s.n);
+          if (theirs && (w.busy || w.i < w.got.length)) { w.hold = true; return; }           // nech doletět
+          if (theirs && JSON.stringify(w.got) === JSON.stringify(s.last.th)) { markSeen(s.last.n); watch = null; }   // všechno viděno
+          else if (s.n === w.n && !v.done) return;                                           // tah ještě běží
+          else dropWatch();
+        }
         if (!replay && s.last && s.last.by !== v.me && s.last.n > seen) { startReplay(); return; }
         if (replay) return;
         if (!actor) syncVis();
@@ -630,6 +689,8 @@
         reconcile(); modeT0 = -9999; draw(performance.now()); kick();
       }
       lastSig = sig();
+      if (api.link) api.link.on = onThrow;
+      document.addEventListener('visibilitychange', onVis);
       if (!layout()) { var tries = 0, wait = function () { if (dead) return; if (layout()) boot(); else if (tries++ < 40) setTimeout(wait, 50); }; wait(); }
       else boot();
 
@@ -723,7 +784,7 @@
           if (!Ly) return;
           reconcile();
         },
-        destroy: function () { dead = true; if (raf) cancelAnimationFrame(raf); if (ro) ro.disconnect(); timers = []; try { delete window.__kelimkyTest; } catch (e) { window.__kelimkyTest = undefined; } }
+        destroy: function () { dead = true; document.removeEventListener('visibilitychange', onVis); if (raf) cancelAnimationFrame(raf); if (ro) ro.disconnect(); timers = []; try { delete window.__kelimkyTest; } catch (e) { window.__kelimkyTest = undefined; } }
       };
     }
   });

@@ -114,6 +114,7 @@
       var W = 0, H = 0, k = 1, u = 13, land = false, bs = 300, bsX = 0, bsY = 0, handH = 60, homeTip = { x: 0, y: 0 };
       var timers = [], repTimers = [], raf = 0, dead = false;
       var live = null, flying = false, committing = false, commitFailed = false, replaying = false, repToken = 0;
+      var watch = null; /* soupeřův tah sledovaný naživo: { n, got, i, busy, hold } */
       var skipUntil = 0, rendN = -1, ov = {}, drag = null, frozen = null, noScatter = false, lastInfo = null, shownDarts = [], shownBust = false, stampEl = null;
       var PH = [Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28];
       var T0 = performance.now();
@@ -138,18 +139,18 @@
       var scoreEl = el('div', { style: 'position:absolute;display:grid;gap:6px;box-sizing:border-box', 'data-sipky': 'score' });
       var cards = {};
       ['teri', 'miki'].forEach(function (r) {
-        var name = el('div', { style: 'font-size:.86em;font-weight:700;letter-spacing:.01em;color:' + color(r), text: v.names[r] });
+        var name = el('div', { style: 'font-size:max(11.5px,.86em);font-weight:700;letter-spacing:.01em;color:' + color(r), text: v.names[r] });
         var num = el('div', { style: 'font-family:var(--serif),Fraunces,serif;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;margin:.1em 0 .05em' });
-        var sub = el('div', { style: 'font-size:.78em;color:#6E595F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%' });
+        var sub = el('div', { style: 'font-size:max(11.5px,.78em);color:#6E595F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%' });
         var box = el('div', { style: 'box-sizing:border-box;border-radius:14px;border:2px solid #EFE2DC;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.3em .2em;min-width:0;transition:border-color .25s,background .25s,box-shadow .25s', 'data-sipky-card': r }, [name, num, sub]);
         cards[r] = { box: box, name: name, num: num, sub: sub, val: undefined, shown: undefined, raf: 0 };
       });
-      var midName = el('div', { style: 'font-size:.78em;font-weight:600;color:#6E595F;text-align:center;white-space:nowrap;margin-bottom:.35em', 'data-sipky': 'round' });
+      var midName = el('div', { style: 'font-size:max(11.5px,.78em);font-weight:600;color:#6E595F;text-align:center;white-space:nowrap;margin-bottom:.35em', 'data-sipky': 'round' });
       var chipRow = el('div', { style: 'display:flex;gap:.35em;justify-content:center' });
       var chips = [];
       for (var ci = 0; ci < 3; ci++) {
         var cv = el('div', { style: 'font-weight:700;font-size:1.15em;line-height:1.05' });
-        var cs = el('div', { style: 'font-size:.66em;font-weight:600;line-height:1.1;min-height:1.1em;opacity:.85' });
+        var cs = el('div', { style: 'font-size:max(11.5px,.66em);font-weight:600;line-height:1.1;min-height:1.1em;opacity:.85' });
         var cb = el('div', { style: 'box-sizing:border-box;width:3.2em;height:3em;border-radius:11px;border:1.5px solid #EFE2DC;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .2s', 'data-sipky-chip': ci }, [cv, cs]);
         chips.push({ box: cb, val: cv, sub: cs }); chipRow.appendChild(cb);
       }
@@ -180,8 +181,8 @@
       /* zóna hodu */
       var zone = el('div', { style: 'position:absolute;box-sizing:border-box;border-radius:20px;border:1.5px dashed #E3D3CB;background:rgba(255,255,255,.7);touch-action:none;overflow:visible', 'data-sipky': 'zone' });
       var hint = el('div', { style: 'position:absolute;left:0;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45em;text-align:center;color:#6E595F;pointer-events:none;box-sizing:border-box' });
-      var hintMain = el('div', { style: 'font-size:.9em;line-height:1.35;white-space:pre-line' });
-      var chk = el('div', { 'data-sipky': 'checkout', style: 'display:none;box-sizing:border-box;max-width:100%;border-radius:999px;background:#fff;border:1.5px solid #4E8F6B;color:#2F6B4B;font-weight:700;font-size:.9em;line-height:1.2;padding:.32em .8em;white-space:nowrap' });
+      var hintMain = el('div', { style: 'font-size:max(11.5px,.9em);line-height:1.35;white-space:pre-line' });
+      var chk = el('div', { 'data-sipky': 'checkout', style: 'display:none;box-sizing:border-box;max-width:100%;border-radius:999px;background:#fff;border:1.5px solid #4E8F6B;color:#2F6B4B;font-weight:700;font-size:max(11.5px,.9em);line-height:1.2;padding:.32em .8em;white-space:nowrap' });
       hint.appendChild(hintMain); hint.appendChild(chk);
       var hand = el('div', { style: 'position:absolute;left:0;top:0;transform-origin:50% 0;will-change:transform;pointer-events:none', 'data-sipky': 'hand' });
       var BTN = 'all:unset;box-sizing:border-box;position:absolute;align-items:center;justify-content:center;border-radius:16px;font-weight:700;cursor:pointer;min-height:48px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;';
@@ -199,18 +200,18 @@
       function layout() {
         W = stage.clientWidth; H = stage.clientHeight;
         if (!W || !H) return;
-        land = W / H > 1.3;
+        land = W / H > 1.3 && W >= 480;   /* po konci na malém telefonu je plocha nízká, ale úzká: pořád na výšku */
         k = clamp(land ? Math.min(W / 640, H / 420) : W / 390, 0.9, 1.4);
         u = 13 * k; root.style.fontSize = u + 'px';
         var sx, sy, sw, sh, zx, zy, zw, zh, cols, areas, rows = 'none';
         if (!land) {
           var padX = 10, gap = 6;
-          sh = (H < 470 ? 5.1 : 5.5) * u; zh = clamp(H * 0.17, 72, 128);
-          bs = clamp(Math.min(W - 2 * padX - 6, H - sh - zh - 2 * gap - 14), 180, 680);
+          sh = (H < 470 ? 5.1 : 5.5) * u; zh = v.done && H < 430 ? 0 : clamp(H * 0.17, 72, 128);
+          bs = clamp(Math.min(W - 2 * padX - 6, H - sh - zh - 2 * gap - 14), v.done ? 100 : 180, 680);
           var total = sh + gap + bs + gap + zh, top = Math.max(4, (H - total) / 2);
           sx = padX; sw = W - 2 * padX; sy = top;
           bsX = (W - bs) / 2; bsY = sy + sh + gap;
-          zx = padX; zw = sw; zy = bsY + bs + gap + 2; zh = Math.min(zh, H - zy - 4);
+          zx = padX; zw = sw; zy = bsY + bs + gap + 2; zh = Math.max(0, Math.min(zh, H - zy - 4));
           cols = '1fr 1.4fr 1fr'; areas = '"t m x"';
         } else {
           var M = 14, gp = 18, pMin = 270, pMax = 500;
@@ -230,6 +231,7 @@
         cards.teri.num.style.fontSize = cards.miki.num.style.fontSize = numPx + 'px';
         var bst = boardWrap.style; bst.left = bsX + 'px'; bst.top = bsY + 'px'; bst.width = bs + 'px'; bst.height = bs + 'px';
         zone.style.left = zx + 'px'; zone.style.top = zy + 'px'; zone.style.width = zw + 'px'; zone.style.height = zh + 'px';
+        zone.style.display = zh ? '' : 'none';
         handH = clamp(zh - 12, 44, 86);
         hand.textContent = ''; hand.appendChild(dartHTML(color(v.me), handH));
         hand.style.left = -(handH * 0.4 / 2) + 'px';
@@ -291,7 +293,7 @@
         });
         if (shownBust) { midName.textContent = 'přehozeno · nevadí'; midName.style.color = BUSTC; midName.style.fontSize = '.95em'; midName.style.fontWeight = '800'; }
         else {
-          midName.style.color = '#6E595F'; midName.style.fontSize = '.78em'; midName.style.fontWeight = '600';
+          midName.style.color = '#6E595F'; midName.style.fontSize = 'max(11.5px,.78em)'; midName.style.fontWeight = '600';
           midName.textContent = v.done ? 'konec hry' : 'kolo ' + turnNo(v.turn === 'both' ? v.me : v.turn) + ' / ' + CAP_TURNS;
         }
         for (var i = 0; i < 3; i++) {
@@ -442,6 +444,7 @@
         var d = [r3(x), r3(y), 0], h = hit(d[0], d[1]); d[2] = h.s;
         lastInfo = { aim: a, ox: info.ox, oy: info.oy, e: info.e, lab: info.lab, x: d[0], y: d[1], s: d[2], via: info.via, ratio: info.ratio, speed: info.speed, up: info.up, dur: info.dur };
         live.darts.push(d); persist();
+        if (api.link) api.link.send('dart', { n: v.state.n, k: live.darts.length - 1, d: [d[0], d[1]] });
         flying = true; updateZone();
         var P0 = info.P0 || handTipStage(), rot0 = info.rot || 0;
         hand.style.display = 'none';
@@ -457,7 +460,7 @@
         if (tr.bust) { bustStamp(startRem()); api.haptic(24); try { cards[v.me].box.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(-2px)' }, { transform: 'translateX(0)' }], { duration: 360 }); } catch (e) {} }
         else if (tr.zero) stamp('Dohráno!', GREEN);
         updateZone();
-        if (tr.ended) later(commitTurn, tr.bust ? 1900 : (tr.zero ? 1500 : 1100));
+        if (tr.ended) later(commitTurn, tr.bust ? 1600 : (tr.zero ? 1200 : 700));
         else showHand(true);
       }
       function showHand(pop) {
@@ -507,6 +510,48 @@
         }, function () { committing = false; commitFailed = true; updateZone(); });
       }
 
+      /* ---------- soupeřův tah naživo ----------
+         Šipky po drátě jen ukazujeme; platí až uložený stav. Když cokoli nesedí, tah se přehraje normálně. */
+      function onDart(m) {
+        if (dead || !W || v.done || v.myTurn || replaying || !m || m.e !== 'dart' || document.visibilityState === 'hidden') return;
+        var n = v.state.n, d = m.d;
+        if (m.n !== n || rendN !== n || (m.k !== 0 && m.k !== 1 && m.k !== 2)) return;
+        if (!Array.isArray(d) || d.length !== 2 || !isFinite(d[0]) || !isFinite(d[1]) || typeof d[0] !== 'number' || typeof d[1] !== 'number' || Math.hypot(d[0], d[1]) > 1.21 || r3(d[0]) !== d[0] || r3(d[1]) !== d[1]) return;
+        if (!watch || watch.n !== n) watch = { n: n, got: [], i: 0, busy: false, hold: false };
+        if (m.k !== watch.got.length || (watch.got.length && turnResult(watch.got, v.state.sc[v.other]).ended)) return;
+        if (!watch.got.length) { clearDarts(false); setShown([], false); }
+        watch.got.push([d[0], d[1], hit(d[0], d[1]).s]);
+        nextWatch();
+      }
+      function nextWatch() {
+        var w = watch;
+        if (!w || w.busy) return;
+        if (w.i >= w.got.length) { if (w.hold) { w.hold = false; sync(); } return; }
+        var d = w.got[w.i], who = v.other, before = v.state.sc[who];
+        if (w.hold) before = (lastTurn().b ? lastTurn().r : lastTurn().r + turnSum(lastTurn())); /* tah už je uložený */
+        w.busy = true;
+        flyDart({ x: W * (0.4 + 0.2 * Math.random()), y: H + 30 }, 0, d, color(who), function () {
+          if (dead || watch !== w) return;
+          var shown = w.got.slice(0, w.i + 1), tr = turnResult(shown, before);
+          landFx(d, hit(d[0], d[1]), who, true);
+          ov[who] = tr.rem; setShown(shown, tr.bust);
+          if (tr.bust) bustStamp(before, who);
+          else if (tr.zero) stamp('Dohráno!', GREEN);
+          w.i++; w.busy = false;
+          nextWatch();
+        });
+      }
+      function dropWatch() {
+        if (!watch) return;
+        watch = null; ov = {};
+        clearDarts(false); setShown([], false);
+      }
+      /* true jen když jsme naživo viděli přesně to, co se uložilo */
+      function sawLive(t) {
+        var xy = function (d) { return [d[0], d[1]]; };
+        return !!watch && watch.i === watch.got.length && JSON.stringify(watch.got.map(xy)) === JSON.stringify(t.d.map(xy));
+      }
+
       /* ---------- přehrání soupeřova tahu ---------- */
       function turnSum(t) { var s = 0; t.d.forEach(function (d) { s += d[2]; }); return s; }
       function startReplay(t, keep) {
@@ -527,9 +572,9 @@
               if (isBustDart) bustStamp(before, w);
               else if (i === n - 1 && v.done && v.winner === w) stamp('Dohráno!', GREEN);
             });
-          }, 350 + i * 620);
+          }, 150 + i * 620);
         });
-        laterRep(function () { if (tok === repToken) finishReplay(keep, false); }, 350 + n * 620 + (t.b ? 1500 : 900));
+        laterRep(function () { if (tok === repToken) finishReplay(keep, false); }, 150 + n * 620 + (t.b ? 1300 : 700));
       }
       function finishReplay(keep, instant) {
         if (!replaying) return;
@@ -571,6 +616,13 @@
         if (!W) return;
         var s = v.state, t = lastTurn();
         if (replaying) { updateZone(); renderScore(); return; }
+        if (rendN !== s.n && watch) {
+          if (t && t.w === v.other && watch.n === s.n - 1 && (watch.busy || watch.i < watch.got.length)) { watch.hold = true; return; } /* nech doletět */
+          if (t && t.w === v.other && watch.n === s.n - 1 && sawLive(t)) {
+            lsSet(seenKey(), String(s.n)); watch = null; ov = {}; rendN = s.n; live = null;
+            if (v.done) setShown(t.d, t.b);
+          } else dropWatch();
+        }
         if (rendN !== s.n) {
           if (!t) { clearDarts(false); setShown([], false); rendN = s.n; }
           else if (t.w === v.me) {
@@ -586,7 +638,7 @@
         if (v.done && live) { live = null; }
         if (!v.myTurn && live && live.n !== s.n) live = null;
         if (v.myTurn && !v.done) beginTurn();
-        ov = live && v.myTurn ? ov : {};
+        ov = (live && v.myTurn) || watch ? ov : {};
         renderScore(); updateZone(); ensureLoop();
       }
 
@@ -675,7 +727,10 @@
       /* ---------- start ---------- */
       var ro = null;
       try { ro = new ResizeObserver(function () { layout(); sync(); }); ro.observe(stage); } catch (e) { window.addEventListener('resize', layout); }
-      function onVis() { if (document.visibilityState === 'visible') ensureLoop(); }
+      function onVis() {
+        if (document.visibilityState === 'visible') { ensureLoop(); sync(); }
+        else if (watch) { var hold = watch.hold; dropWatch(); if (hold) sync(); } /* skrytou stránku jsi neviděl */
+      }
       document.addEventListener('visibilitychange', onVis);
       /* smaž staré rozehrané hody jiných revizí téhle hry */
       try {
@@ -683,6 +738,7 @@
         for (var li = 0; li < localStorage.length; li++) { var kk = localStorage.key(li); if (kk && kk.indexOf(pre) === 0 && kk !== curKey()) rm.push(kk); }
         rm.forEach(lsDel);
       } catch (e) {}
+      if (api.link) api.link.on = onDart;
       layout(); sync();
 
       /* zkušební háček (hra na něm nezávisí) */

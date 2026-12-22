@@ -498,7 +498,7 @@
       var status = el('div', { class: 'h-wrap', style: 'padding:2px 20px 8px;display:flex;justify-content:center;flex-shrink:0' });
       var stage = el('div', 'h-stage');
       var noteBox = el('div', { style: 'display:none' });
-      var input = el('input', { class: 'h-input', placeholder: 'Vzkaz k tahu…', maxlength: '120', 'aria-label': 'Vzkaz k tahu', oninput: function () { A.note = input.value; saveNote(A.gid, A.note); } });
+      var input = el('input', { class: 'h-input', placeholder: 'Vzkaz…', maxlength: '120', 'aria-label': 'Vzkaz k tahu', oninput: function () { A.note = input.value; saveNote(A.gid, A.note); } });
       var emo = el('div', 'h-emorow');
       EMOJI.forEach(function (e) { emo.appendChild(el('button', { class: 'h-emo', 'aria-label': 'Reakce ' + e, text: e, onclick: function () { react(e); } })); });
       emo.appendChild(input);

@@ -297,7 +297,7 @@
       function buildPlay() {
         var g = round.g, n = sideOf(g), tiles = [], found = {};
         round.words.forEach(function (w) { found[w] = 1; });
-        var LAB = 'font:600 10px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9B868B;margin-bottom:3px;';
+        var LAB = 'font:600 11.5px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9B868B;margin-bottom:3px;';
         var scoreEl = el('div', { 'data-slova': 'score', style: 'font:600 24px/1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums;transform-origin:left center', text: String(scoreOf(round.words)) });
         var scoreLab = el('div', { style: LAB, text: 'Body' });
         var timeEl = el('div', { 'data-slova': 'time', style: 'font:600 30px/1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums;text-align:center;transition:color .3s;min-width:3.2ch' });

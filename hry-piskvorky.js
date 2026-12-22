@@ -80,7 +80,7 @@
 
       /* spodní řádek: počítadlo tahů + tlačítko */
       var chipTop = el('div', { style: 'display:flex;align-items:center;gap:4px;font:700 18px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums' });
-      var chipLbl = el('div', { style: 'font:600 10px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6E595F;margin-top:3px' });
+      var chipLbl = el('div', { style: 'font:600 11.5px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6E595F;margin-top:3px' });
       var chip = el('div', { 'data-counter': '1', style: 'flex:none;min-width:68px;height:48px;padding:0 10px;box-sizing:border-box;border-radius:16px;background:#fff;border:1px solid #EFE2DC;display:flex;flex-direction:column;align-items:center;justify-content:center' }, [chipTop, chipLbl]);
       var btn = el('button', { type: 'button', style: 'all:unset;box-sizing:border-box;flex:1 1 0;min-width:0;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;font:600 15px Inter,system-ui,sans-serif;text-align:center;cursor:pointer;transition:background .15s,color .15s,transform .1s;-webkit-tap-highlight-color:transparent', 'data-confirm': '1' });
       btn.addEventListener('click', confirm);
