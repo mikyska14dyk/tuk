@@ -4401,7 +4401,7 @@
 "id": "ser001",
 "cat": "ser",
 "d": 1,
-"q": "Kavárna, kde se parta z Přátel nejčastěji schází",
+"q": "Kavárna, kde se parta z Friends nejčastěji schází",
 "a": "Central Perk",
 "init": "C. P.",
 "alt": []
@@ -4419,7 +4419,7 @@
 "id": "ser003",
 "cat": "ser",
 "d": 1,
-"q": "Profese Rosse z Přátel, spojená s dinosaury",
+"q": "Profese Rosse z Friends, spojená s dinosaury",
 "a": "Paleontolog",
 "init": "P.",
 "alt": [
@@ -4517,7 +4517,7 @@
 "id": "ser012",
 "cat": "ser",
 "d": 1,
-"q": "Papírenská firma, ve které pracují hrdinové Kanclu",
+"q": "Papírenská firma, ve které pracují hrdinové The Office",
 "a": "Dunder Mifflin",
 "init": "D. M.",
 "alt": [
@@ -4528,7 +4528,7 @@
 "id": "ser013",
 "cat": "ser",
 "d": 2,
-"q": "Pensylvánské město, kde sídlí pobočka z Kanclu",
+"q": "Pensylvánské město, kde sídlí pobočka z The Office",
 "a": "Scranton",
 "init": "S.",
 "alt": []
@@ -4562,7 +4562,7 @@
 "id": "ser016",
 "cat": "ser",
 "d": 1,
-"q": "Recepční z Kanclu, do které je Jim zamilovaný",
+"q": "Recepční z The Office, do které je Jim zamilovaný",
 "a": "Pam",
 "init": "P.",
 "alt": [
@@ -4587,7 +4587,7 @@
 "id": "ser018",
 "cat": "ser",
 "d": 2,
-"q": "Upjatá účetní z Kanclu, která miluje kočky",
+"q": "Upjatá účetní z The Office, která miluje kočky",
 "a": "Angela",
 "init": "A.",
 "alt": [
@@ -4688,7 +4688,7 @@
 "id": "ser027",
 "cat": "ser",
 "d": 2,
-"q": "Kalifornské město, kde žije parta z Teorie velkého třesku",
+"q": "Kalifornské město, kde žije parta z The Big Bang Theory",
 "a": "Pasadena",
 "init": "P.",
 "alt": []
@@ -4721,12 +4721,12 @@
 "id": "ser030",
 "cat": "ser",
 "d": 2,
-"q": "Zvíře přidané v českém dabingu do hry kámen, nůžky, papír vedle Spocka",
-"a": "Tapír",
-"init": "T.",
+"q": "Zvíře, které Sheldon přidal do hry kámen, nůžky, papír spolu se Spockem",
+"a": "Ještěr",
+"init": "J.",
 "alt": [
-"ještěr",
-"lizard"
+"Tapír",
+"Lizard"
 ]
 },
 {
@@ -4769,10 +4769,10 @@
 "cat": "ser",
 "d": 1,
 "q": "Dívka s telekinetickými schopnostmi ze Stranger Things",
-"a": "Jedenáctka",
-"init": "J.",
+"a": "Eleven",
+"init": "E.",
 "alt": [
-"Eleven",
+"Jedenáctka",
 "El",
 "Jane"
 ]
@@ -4781,7 +4781,7 @@
 "id": "ser035",
 "cat": "ser",
 "d": 1,
-"q": "Přezdívka, pod kterou Walter White vaří drogy v Perníkovém tátovi",
+"q": "Přezdívka, pod kterou Walter White vaří drogy v Breaking Bad",
 "a": "Heisenberg",
 "init": "H.",
 "alt": []
@@ -4790,7 +4790,7 @@
 "id": "ser036",
 "cat": "ser",
 "d": 1,
-"q": "Sukničkář v obleku z Jak jsem poznal vaši matku",
+"q": "Sukničkář v obleku z How I Met Your Mother",
 "a": "Barney",
 "init": "B.",
 "alt": [
@@ -4814,19 +4814,17 @@
 "q": "Netvor z paralelního světa, který unese Willa ve Stranger Things",
 "a": "Demogorgon",
 "init": "D.",
-"alt": [
-"demogorgón"
-]
+"alt": []
 },
 {
 "id": "ser039",
 "cat": "ser",
 "d": 2,
-"q": "Rodové sídlo Starků ve Hře o trůny",
-"a": "Zimohrad",
-"init": "Z.",
+"q": "Rodové sídlo Starků v Game of Thrones",
+"a": "Winterfell",
+"init": "W.",
 "alt": [
-"Winterfell"
+"Zimohrad"
 ]
 },
 {
@@ -4854,11 +4852,13 @@
 "id": "ser042",
 "cat": "ser",
 "d": 3,
-"q": "Přezdívka organizátora loupeže v Papírovém domě",
-"a": "Profesor",
+"q": "Přezdívka organizátora loupeže v Money Heist",
+"a": "Professor",
 "init": "P.",
 "alt": [
-"El Profesor"
+"Profesor",
+"El Profesor",
+"The Professor"
 ]
 },
 {
@@ -4866,10 +4866,10 @@
 "cat": "gen",
 "d": 1,
 "q": "Sport hraný na košťatech se čtyřmi míči",
-"a": "Famfrpál",
-"init": "F.",
+"a": "Quidditch",
+"init": "Q.",
 "alt": [
-"Quidditch"
+"Famfrpál"
 ]
 },
 {
@@ -4886,9 +4886,10 @@
 "cat": "gen",
 "d": 1,
 "q": "Ošoupaná pokrývka hlavy, která žáky rozřazuje do kolejí",
-"a": "Moudrý klobouk",
-"init": "M. K.",
+"a": "Sorting Hat",
+"init": "S. H.",
 "alt": [
+"Moudrý klobouk",
 "klobouk"
 ]
 },
@@ -4897,11 +4898,12 @@
 "cat": "gen",
 "d": 1,
 "q": "Temný strážce Azkabanu, který vysává z lidí radost",
-"a": "Mozkomor",
-"init": "M.",
+"a": "Dementor",
+"init": "D.",
 "alt": [
-"Dementor",
-"mozkomorové"
+"Mozkomor",
+"mozkomorové",
+"Dementors"
 ]
 },
 {
@@ -4909,10 +4911,10 @@
 "cat": "gen",
 "d": 1,
 "q": "Předmět, do kterého černý mág ukryje část své duše",
-"a": "Viteál",
-"init": "V.",
+"a": "Horcrux",
+"init": "H.",
 "alt": [
-"Horcrux"
+"Viteál"
 ]
 },
 {
@@ -4920,10 +4922,10 @@
 "cat": "gen",
 "d": 1,
 "q": "Harryho sněžná sova",
-"a": "Hedvika",
+"a": "Hedwig",
 "init": "H.",
 "alt": [
-"Hedwig"
+"Hedvika"
 ]
 },
 {
@@ -4931,10 +4933,10 @@
 "cat": "gen",
 "d": 2,
 "q": "Hipogryf, kterého Harry s Hermionou zachrání před popravou",
-"a": "Klofan",
-"init": "K.",
+"a": "Buckbeak",
+"init": "B.",
 "alt": [
-"Buckbeak"
+"Klofan"
 ]
 },
 {
@@ -4942,12 +4944,12 @@
 "cat": "gen",
 "d": 2,
 "q": "Kouzelný nápoj, kterým na sebe člověk vezme cizí podobu",
-"a": "Mnoholičný lektvar",
-"init": "M. L.",
+"a": "Polyjuice Potion",
+"init": "P. P.",
 "alt": [
-"Mnoholičný",
 "Polyjuice",
-"mnoholičný dryák"
+"Mnoholičný lektvar",
+"Mnoholičný"
 ]
 },
 {
@@ -4963,13 +4965,14 @@
 "id": "gen010",
 "cat": "gen",
 "d": 2,
-"q": "Snílkovská studentka Havraspáru s ředkvičkovými náušnicemi",
-"a": "Lenka Láskorádová",
+"q": "Zasněná studentka Ravenclaw s ředkvičkovými náušnicemi",
+"a": "Luna Lovegood",
 "init": "L. L.",
 "alt": [
-"Lenka",
 "Luna",
-"Luna Lovegood",
+"Lovegood",
+"Lenka",
+"Lenka Láskorádová",
 "Láskorádová"
 ]
 },
@@ -4977,10 +4980,13 @@
 "id": "gen011",
 "cat": "gen",
 "d": 2,
-"q": "Kouzelná mapa Bradavic ukazující, kde se kdo nachází",
-"a": "Pobertův plánek",
-"init": "P. P.",
+"q": "Kouzelná mapa Hogwarts ukazující, kde se kdo nachází",
+"a": "Marauder's Map",
+"init": "M. M.",
 "alt": [
+"Marauders Map",
+"Marauder Map",
+"Pobertův plánek",
 "Pobertova mapa",
 "plánek"
 ]
@@ -4990,13 +4996,12 @@
 "cat": "gen",
 "d": 3,
 "q": "Okřídlení koně, které vidí jen ti, kdo viděli smrt",
-"a": "Testrálové",
+"a": "Thestrals",
 "init": "T.",
 "alt": [
-"testrál",
-"testrálů",
-"testrali",
-"testrálové"
+"Thestral",
+"Testrálové",
+"testrál"
 ]
 },
 {
@@ -5036,10 +5041,10 @@
 "cat": "gen",
 "d": 3,
 "q": "Mocný upíří klan sídlící v Itálii",
-"a": "Volturiovi",
+"a": "Volturi",
 "init": "V.",
 "alt": [
-"Volturi"
+"Volturiovi"
 ]
 },
 {
@@ -5058,10 +5063,11 @@
 "cat": "gen",
 "d": 1,
 "q": "Bohaté hlavní město státu Panem",
-"a": "Kapitol",
-"init": "K.",
+"a": "Capitol",
+"init": "C.",
 "alt": [
-"Capitol"
+"Kapitol",
+"The Capitol"
 ]
 },
 {
@@ -5080,7 +5086,7 @@
 "id": "gen020",
 "cat": "gen",
 "d": 1,
-"q": "Hrdinka Divergence, která si zkrátí jméno z Beatrice",
+"q": "Hrdinka Divergent, která si zkrátí jméno z Beatrice",
 "a": "Tris",
 "init": "T.",
 "alt": [
@@ -5092,23 +5098,23 @@
 "id": "gen021",
 "cat": "gen",
 "d": 2,
-"q": "Pták, který se stane symbolem povstání v Hladových hrách",
-"a": "Reprodrozd",
-"init": "R.",
+"q": "Pták, který se stane symbolem povstání v The Hunger Games",
+"a": "Mockingjay",
+"init": "M.",
 "alt": [
-"Mockingjay"
+"Reprodrozd"
 ]
 },
 {
 "id": "gen022",
 "cat": "gen",
 "d": 2,
-"q": "Frakce v Divergenci, kterou si hrdinka vybere",
-"a": "Neohrožení",
-"init": "N.",
+"q": "Frakce v Divergent, kterou si hrdinka vybere",
+"a": "Dauntless",
+"init": "D.",
 "alt": [
-"Neohrožených",
-"Dauntless"
+"Neohrožení",
+"Neohrožených"
 ]
 },
 {
@@ -5127,7 +5133,7 @@
 "id": "gen024",
 "cat": "gen",
 "d": 3,
-"q": "Americký autor knižní předlohy filmu Labyrint: Útěk",
+"q": "Americký autor knižní předlohy filmu The Maze Runner",
 "a": "James Dashner",
 "init": "J. D.",
 "alt": [
@@ -5138,7 +5144,7 @@
 "id": "gen025",
 "cat": "gen",
 "d": 3,
-"q": "Jediná dívka, kterou v Labyrintu přiveze výtah mezi chlapce",
+"q": "Jediná dívka, kterou v The Maze Runner přiveze výtah mezi chlapce",
 "a": "Teresa",
 "init": "T.",
 "alt": [
@@ -5149,11 +5155,12 @@
 "id": "gen026",
 "cat": "gen",
 "d": 1,
-"q": "Rezavý odtahovák, nejlepší kamarád Bleska McQueena",
-"a": "Burák",
-"init": "B.",
+"q": "Rezavý odtahovák, nejlepší kamarád závoďáka Lightninga McQueena",
+"a": "Mater",
+"init": "M.",
 "alt": [
-"Mater"
+"Burák",
+"Tow Mater"
 ]
 },
 {
@@ -5169,7 +5176,7 @@
 "id": "gen028",
 "cat": "gen",
 "d": 1,
-"q": "Sněhulák z Ledového království, který miluje léto",
+"q": "Sněhulák z Frozen, který miluje léto",
 "a": "Olaf",
 "init": "O.",
 "alt": []
@@ -5178,7 +5185,7 @@
 "id": "gen029",
 "cat": "gen",
 "d": 2,
-"q": "Chameleon, věrný společník princezny Lociky",
+"q": "Chameleon, věrný společník princezny Rapunzel",
 "a": "Pascal",
 "init": "P.",
 "alt": []
@@ -5187,7 +5194,7 @@
 "id": "gen030",
 "cat": "gen",
 "d": 2,
-"q": "Holčička, kterou v Příšerkách s.r.o. ochraňuje Sulley",
+"q": "Holčička, kterou v Monsters, Inc. ochraňuje Sulley",
 "a": "Boo",
 "init": "B.",
 "alt": [
@@ -5198,7 +5205,7 @@
 "id": "gen031",
 "cat": "gen",
 "d": 2,
-"q": "Zapomenutý imaginární kamarád z filmu V hlavě",
+"q": "Zapomenutý imaginární kamarád z filmu Inside Out",
 "a": "Bing Bong",
 "init": "B. B.",
 "alt": [
@@ -5209,7 +5216,7 @@
 "id": "gen032",
 "cat": "gen",
 "d": 2,
-"q": "Malá rázná návrhářka superhrdinských obleků v Úžasňákových",
+"q": "Malá rázná návrhářka superhrdinských obleků v The Incredibles",
 "a": "Edna",
 "init": "E.",
 "alt": [
@@ -5221,11 +5228,11 @@
 "id": "gen033",
 "cat": "gen",
 "d": 3,
-"q": "Ospalé městečko na silnici číslo 66 z filmu Auta",
-"a": "Kardanová Lhota",
-"init": "K. L.",
+"q": "Ospalé městečko na silnici číslo 66 z filmu Cars",
+"a": "Radiator Springs",
+"init": "R. S.",
 "alt": [
-"Radiator Springs"
+"Kardanová Lhota"
 ]
 },
 {
@@ -5233,21 +5240,21 @@
 "cat": "gen",
 "d": 3,
 "q": "Místo v Jižní Americe, kam chce Carl dopravit svůj dům",
-"a": "Rajské vodopády",
-"init": "R. V.",
+"a": "Paradise Falls",
+"init": "P. F.",
 "alt": [
-"Paradise Falls"
+"Rajské vodopády"
 ]
 },
 {
 "id": "gen035",
 "cat": "gen",
 "d": 1,
-"q": "Černý dráček ze snímku Jak vycvičit draka",
-"a": "Bezzubka",
-"init": "B.",
+"q": "Černý dráček z How to Train Your Dragon",
+"a": "Toothless",
+"init": "T.",
 "alt": [
-"Toothless"
+"Bezzubka"
 ]
 },
 {
@@ -5255,11 +5262,12 @@
 "cat": "gen",
 "d": 1,
 "q": "Mluvící sušenka, která se v Shrekovi vzpírá mučení",
-"a": "Perníček",
-"init": "P.",
+"a": "Gingy",
+"init": "G.",
 "alt": [
-"Gingy",
-"Perník"
+"Perníček",
+"Perník",
+"Gingerbread Man"
 ]
 },
 {
@@ -5277,7 +5285,7 @@
 "id": "gen038",
 "cat": "gen",
 "d": 2,
-"q": "Velitel tučňačí čtveřice z Madagaskaru",
+"q": "Velitel tučňačí čtveřice z filmu Madagascar",
 "a": "Skipper",
 "init": "S.",
 "alt": []
@@ -5287,11 +5295,12 @@
 "cat": "gen",
 "d": 1,
 "q": "Loď, o kterou Jack Sparrow přišel a chce ji zpět",
-"a": "Černá perla",
-"init": "Č. P.",
+"a": "Black Pearl",
+"init": "B. P.",
 "alt": [
+"Černá perla",
 "Perla",
-"Black Pearl"
+"The Black Pearl"
 ]
 },
 {
@@ -5307,7 +5316,7 @@
 "id": "gen041",
 "cat": "gen",
 "d": 2,
-"q": "Veverka z Doby ledové posedlá žaludem",
+"q": "Veverka z Ice Age posedlá žaludem",
 "a": "Scrat",
 "init": "S.",
 "alt": [
@@ -5319,7 +5328,7 @@
 "id": "gen042",
 "cat": "gen",
 "d": 3,
-"q": "Rozmazlená blondýna z filmu Muzikál ze střední",
+"q": "Rozmazlená blondýna z High School Musical",
 "a": "Sharpay",
 "init": "S.",
 "alt": [
@@ -6451,28 +6460,28 @@
 {
 "id": "yn161",
 "cat": "ser",
-"q": "Pracuje Chandler na začátku Přátel s analýzou dat?",
+"q": "Pracuje Chandler na začátku Friends s analýzou dat?",
 "a": true,
 "note": "Chandler se zabývá statistickou analýzou a zpracováním dat."
 },
 {
 "id": "yn162",
 "cat": "ser",
-"q": "Byl Ross v Přátelích třikrát rozvedený?",
+"q": "Byl Ross ve Friends třikrát rozvedený?",
 "a": true,
 "note": "Rozvedl se s Carol, Emily i Rachel."
 },
 {
 "id": "yn163",
 "cat": "ser",
-"q": "Odnosí Phoebe v Přátelích trojčata svému bratrovi?",
+"q": "Odnosí Phoebe ve Friends trojčata svému bratrovi?",
 "a": true,
 "note": "Jako náhradní matka porodí trojčata Frankovi a Alice."
 },
 {
 "id": "yn164",
 "cat": "ser",
-"q": "Byl Dwight z Kanclu dobrovolným zástupcem šerifa?",
+"q": "Byl Dwight z The Office dobrovolným zástupcem šerifa?",
 "a": true,
 "note": "Sloužil jako dobrovolný pomocník šerifa v okrese Lackawanna."
 },
@@ -6493,21 +6502,21 @@
 {
 "id": "yn167",
 "cat": "ser",
-"q": "Trpí Leonard z Teorie velkého třesku nesnášenlivostí laktózy?",
+"q": "Trpí Leonard z The Big Bang Theory nesnášenlivostí laktózy?",
 "a": true,
 "note": "Leonardova nesnášenlivost laktózy se v seriálu často vrací."
 },
 {
 "id": "yn168",
 "cat": "ser",
-"q": "Učí Walter White na začátku Perníkového táty chemii?",
+"q": "Učí Walter White na začátku Breaking Bad chemii?",
 "a": true,
 "note": "Walter je na začátku středoškolským učitelem chemie."
 },
 {
 "id": "yn169",
 "cat": "ser",
-"q": "Umí Joey z Přátel dobře francouzsky?",
+"q": "Umí Joey z Friends dobře francouzsky?",
 "a": false,
 "note": "Ani s Phoebinou pomocí se francouzsky nenaučí."
 },
@@ -6528,14 +6537,14 @@
 {
 "id": "yn172",
 "cat": "ser",
-"q": "Je Jim z Kanclu Dwightův bratranec?",
+"q": "Je Jim z The Office Dwightův bratranec?",
 "a": false,
 "note": "Dwightův bratranec je Mose, Jim je jen kolega."
 },
 {
 "id": "yn173",
 "cat": "ser",
-"q": "Má Howard z Teorie velkého třesku doktorát?",
+"q": "Má Howard z The Big Bang Theory doktorát?",
 "a": false,
 "note": "Howard je inženýr s magisterským titulem."
 },
@@ -6549,23 +6558,23 @@
 {
 "id": "yn175",
 "cat": "ser",
-"q": "Pochází Penny z Teorie velkého třesku z New Yorku?",
+"q": "Pochází Penny z The Big Bang Theory z New Yorku?",
 "a": false,
 "note": "Penny pochází z Nebrasky."
 },
 {
 "id": "yn176",
 "cat": "ser",
-"q": "Odehrává se Jak jsem poznal vaši matku v Chicagu?",
+"q": "Odehrává se How I Met Your Mother v Chicagu?",
 "a": false,
 "note": "Seriál se odehrává v New Yorku."
 },
 {
 "id": "yn177",
 "cat": "gen",
-"q": "Zvažoval Moudrý klobouk, že Harryho pošle do Zmijozelu?",
+"q": "Zvažoval Sorting Hat, že Harryho pošle do Slytherinu?",
 "a": true,
-"note": "Harry ho prosil, aby to nebyl Zmijozel."
+"note": "Harry ho prosil, aby to nebyl Slytherin."
 },
 {
 "id": "yn178",
@@ -6577,21 +6586,21 @@
 {
 "id": "yn179",
 "cat": "gen",
-"q": "Je krysa Prašivka ve skutečnosti Petr Pettigrew?",
+"q": "Je krysa Scabbers ve skutečnosti Peter Pettigrew?",
 "a": true,
 "note": "Pettigrew se léta skrýval ve zvířecí podobě u Weasleyových."
 },
 {
 "id": "yn180",
 "cat": "gen",
-"q": "Hraje Cedrika Diggoryho stejný herec jako Edwarda Cullena?",
+"q": "Hraje Cedrica Diggoryho stejný herec jako Edwarda Cullena?",
 "a": true,
 "note": "Obě role hraje Robert Pattinson."
 },
 {
 "id": "yn181",
 "cat": "gen",
-"q": "Přihlásí se Katniss do Hladových her dobrovolně?",
+"q": "Přihlásí se Katniss do Hunger Games dobrovolně?",
 "a": true,
 "note": "Nahradí svou vylosovanou sestru Prim."
 },
@@ -6612,7 +6621,7 @@
 {
 "id": "yn184",
 "cat": "gen",
-"q": "Prodával Carl z filmu Vzhůru do oblak před důchodem balónky?",
+"q": "Prodával Carl z filmu Up před důchodem balónky?",
 "a": true,
 "note": "Carl pracoval jako prodavač balónků."
 },
@@ -6626,30 +6635,30 @@
 {
 "id": "yn186",
 "cat": "gen",
-"q": "Je Bella v prvním filmu Stmívání upírka?",
+"q": "Je Bella v prvním filmu Twilight upírka?",
 "a": false,
-"note": "Upírkou se stane až v sáze Rozbřesk."
+"note": "Upírkou se stane až v sáze Breaking Dawn."
 },
 {
 "id": "yn187",
 "cat": "gen",
-"q": "Vyrobila Olafa v Ledovém království Anna?",
+"q": "Vyrobila Olafa v Frozen Anna?",
 "a": false,
 "note": "Olafa vykouzlila Elsa."
 },
 {
 "id": "yn188",
 "cat": "gen",
-"q": "Vyhraje Blesk McQueen závěrečný závod v prvních Autech?",
+"q": "Vyhraje Lightning McQueen závěrečný závod v prvních Cars?",
 "a": false,
-"note": "Zastaví před cílem, aby pomohl havarovanému Králi."
+"note": "Zastaví před cílem, aby pomohl havarovanému soupeři The King."
 },
 {
 "id": "yn189",
 "cat": "gen",
-"q": "Je Hurikán druhým tributem z Katniina kraje v prvních Hladových hrách?",
+"q": "Je Gale druhým tributem z Katniina kraje v prvním díle The Hunger Games?",
 "a": false,
-"note": "S Katniss jde do arény Peeta, Hurikán zůstává doma."
+"note": "S Katniss jde do arény Peeta, Gale zůstává doma."
 },
 {
 "id": "yn190",
@@ -6661,16 +6670,16 @@
 {
 "id": "yn191",
 "cat": "gen",
-"q": "Patří Tris na začátku Divergence k frakci Sečtělých?",
+"q": "Patří Tris na začátku Divergent k frakci Erudite?",
 "a": false,
-"note": "Vyrůstá ve frakci Odevzdaných."
+"note": "Vyrůstá ve frakci Abnegation."
 },
 {
 "id": "yn192",
 "cat": "gen",
-"q": "Je Bezzubka z Jak vycvičit draka samice?",
+"q": "Je Toothless z How to Train Your Dragon samice?",
 "a": false,
-"note": "Bezzubka je dračí samec."
+"note": "Toothless je dračí samec."
 }
 ]
 }
