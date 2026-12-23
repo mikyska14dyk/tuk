@@ -30,8 +30,11 @@ input{font-family:inherit;-webkit-user-select:text;user-select:text}
 .h-chip{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:0 14px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-size:14px;display:inline-flex;align-items:center;gap:6px}
 .h-chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .h-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.h-tile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:16px;min-height:118px;background:var(--card);border:1px solid var(--line);border-radius:20px;transition:transform .12s}
+.h-tile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:14px;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:20px;transition:transform .12s}
 .h-tile:active,.h-row:active{transform:scale(.97)}
+.h-art{display:block;flex-shrink:0;line-height:0}
+.h-art svg{display:block;width:100%;height:100%}
+@media (max-width:351px){.h-grid{gap:10px}.h-tile{display:grid;grid-template-columns:56px 1fr;grid-auto-rows:max-content;column-gap:12px;row-gap:3px;align-content:center;min-height:0;padding:12px}.h-tile>*{grid-column:2;margin:0!important;padding-top:0!important}.h-tile>:first-child{grid-column:1;grid-row:1/span 3}}
 .h-row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:18px;width:100%;transition:transform .12s}
 .h-ico{width:46px;height:46px;border-radius:14px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
 .h-dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
@@ -65,24 +68,24 @@ input{font-family:inherit;-webkit-user-select:text;user-select:text}
 </head><body>
 <div id="hry"></div>
 <script>window.TUK_CFG={"url": "https://slsgiccunxolbmwnefgq.supabase.co", "key": "sb_publishable_ZdcIsiq8LBrPZuq8JhDURQ_Gm8McSCO"};</script>
-<script src="vendor.js?v=1797986331"></script>
-<script src="sync.js?v=1797986331"></script>
-<script src="hry.js?v=1797986331"></script>
-<script src="hry-azq.js?v=1797986331"></script>
-<script src="hry-dob.js?v=1797986331"></script>
-<script src="hry-duel.js?v=1797986331"></script>
-<script src="hry-mydva.js?v=1797986331"></script>
-<script src="hry-c4.js?v=1797986331"></script>
-<script src="hry-piskvorky.js?v=1797986331"></script>
-<script src="hry-lode.js?v=1797986331"></script>
-<script src="hry-sipky.js?v=1797986331"></script>
-<script src="hry-kelimky.js?v=1797986331"></script>
-<script src="hry-slova.js?v=1797986331"></script>
-<script src="hry-minigolf.js?v=1797986331"></script>
-<script src="hry-pexeso.js?v=1797986331"></script>
-<script src="hry-sibenice.js?v=1797986331"></script>
-<script src="hry-missi.js?v=1797986331"></script>
-<script src="hry-utek.js?v=1797986331"></script>
-<script src="hry-vez.js?v=1797986331"></script>
-<script src="hry-d2048.js?v=1797986331"></script>
+<script src="vendor.js?v=1797988270"></script>
+<script src="sync.js?v=1797988270"></script>
+<script src="hry.js?v=1797988270"></script>
+<script src="hry-azq.js?v=1797988270"></script>
+<script src="hry-dob.js?v=1797988270"></script>
+<script src="hry-duel.js?v=1797988270"></script>
+<script src="hry-mydva.js?v=1797988270"></script>
+<script src="hry-c4.js?v=1797988270"></script>
+<script src="hry-piskvorky.js?v=1797988270"></script>
+<script src="hry-lode.js?v=1797988270"></script>
+<script src="hry-sipky.js?v=1797988270"></script>
+<script src="hry-kelimky.js?v=1797988270"></script>
+<script src="hry-slova.js?v=1797988270"></script>
+<script src="hry-minigolf.js?v=1797988270"></script>
+<script src="hry-pexeso.js?v=1797988270"></script>
+<script src="hry-sibenice.js?v=1797988270"></script>
+<script src="hry-missi.js?v=1797988270"></script>
+<script src="hry-utek.js?v=1797988270"></script>
+<script src="hry-vez.js?v=1797988270"></script>
+<script src="hry-d2048.js?v=1797988270"></script>
 </body></html>
