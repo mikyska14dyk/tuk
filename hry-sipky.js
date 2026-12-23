@@ -6,9 +6,10 @@
   /* poloměry normalizované na vnější okraj double (=1); skutečné rozměry terče v mm / 170 */
   var R = { bull: 6.35 / 170, ob: 15.9 / 170, ti: 99 / 170, to: 107 / 170, di: 162 / 170 };
   var START = 201, CAP_TURNS = 15, KEEP = 6;
-  var BUSTC = '#A8586B', DARK = '#2F2226', CREAM = '#F1E3CF', ROSE = '#BE4668', GREEN = '#4E8F6B', GOLD = '#E8B23A';
+  var BUSTC = '#F59AAF', DARK = '#21181B', CREAM = '#EFDFC6', ROSE = '#C33F60', GREEN = '#3F8561', GOLD = '#E8B23A';
+  var WALL = '#33242A', INK = '#F6EADB', SLOT = '#251A1F';
   var VB = 1.25;            /* viewBox terče: -VB..VB */
-  var DART_LEN = 0.34;      /* délka zapíchnuté šipky v jednotkách terče */
+  var DART_LEN = 0.4;      /* délka zapíchnuté šipky v jednotkách terče */
   var STUCK_ROT = 12;
   /* švih: rychlost se měří z posledních ~80 ms gesta v px/s (CSS px, nezávislé na velikosti plochy).
      Běžný jistý švih (120–260 px za 90–180 ms) skončí v „mrtvém pásmu“ NEUTRAL ± BAND a trefí přesně do křížku. */
@@ -51,7 +52,17 @@
     return 'M' + p1 + 'A' + r2 + ' ' + r2 + ' 0 0 1 ' + p2 + 'L' + p3 + 'A' + r1 + ' ' + r1 + ' 0 0 0 ' + p4 + 'Z';
   }
   function buildBoard(svg) {
-    sv('circle', { cx: 0, cy: 0, r: 1.235, fill: '#2B1E22' }, svg);
+    var defs = sv('defs', null, svg);
+    function grad(id, attrs, stops, tag) {
+      var g = sv(tag || 'radialGradient', attrs, defs); g.setAttribute('id', id);
+      stops.forEach(function (st) { sv('stop', { offset: st[0], 'stop-color': st[1], 'stop-opacity': st[2] }, g); });
+    }
+    /* světlo shora zleva přes celou desku */
+    grad('sipkyLight', { cx: -0.42, cy: -0.62, r: 1.9, gradientUnits: 'userSpaceOnUse' }, [[0, '#FFF3DC', 0.17], [0.4, '#FFF3DC', 0.03], [0.68, '#000', 0.14], [1, '#000', 0.44]]);
+    grad('sipkyRim', { x1: 0.2, y1: 0, x2: 0.8, y2: 1 }, [[0, '#6A555C', 1], [0.35, '#2A1E22', 1], [1, '#0D090A', 1]], 'linearGradient');
+    var ring = function (r, fill, stroke, w, dy) { return sv('circle', { cx: 0, cy: dy || 0, r: r, fill: fill, stroke: stroke || 'none', 'stroke-width': w || 0 }, svg); };
+    ring(1.245, 'url(#sipkyRim)');
+    ring(1.205, '#151012');
     var i, a1, a2, dark;
     for (i = 0; i < 20; i++) {
       a1 = i * 18 - 9; a2 = a1 + 18; dark = i % 2 === 0;
@@ -60,47 +71,69 @@
       sv('path', { d: sector(R.ti, R.to, a1, a2), fill: dark ? ROSE : GREEN }, svg);
       sv('path', { d: sector(R.di, 1, a1, a2), fill: dark ? ROSE : GREEN }, svg);
     }
-    sv('circle', { cx: 0, cy: 0, r: R.ob, fill: GREEN }, svg);
-    sv('circle', { cx: 0, cy: 0, r: R.bull, fill: ROSE }, svg);
-    [R.bull, R.ob, R.ti, R.to, R.di, 1].forEach(function (r) { sv('circle', { cx: 0, cy: 0, r: r, fill: 'none', stroke: 'rgba(255,255,255,.3)', 'stroke-width': 0.005 }, svg); });
-    for (i = 0; i < 20; i++) { var p = pol(R.ob, i * 18 - 9), q = pol(1, i * 18 - 9); sv('line', { x1: p[0], y1: p[1], x2: q[0], y2: q[1], stroke: 'rgba(255,255,255,.3)', 'stroke-width': 0.005 }, svg); }
+    ring(R.ob, GREEN);
+    ring(R.bull, ROSE);
+    ring(1.205, 'url(#sipkyLight)');
+    /* drátěný pavouk: stín pod drátem a lesklý drát */
+    [['rgba(0,0,0,.55)', 0.009, 0.006], ['#BDB6B1', 0.0065, 0], ['rgba(255,255,255,.75)', 0.0022, -0.0015]].forEach(function (w) {
+      [R.bull, R.ob, R.ti, R.to, R.di, 1].forEach(function (r) { ring(r, 'none', w[0], w[1], w[2]); });
+      for (var j = 0; j < 20; j++) { var p = pol(R.ob, j * 18 - 9), q = pol(1, j * 18 - 9); sv('line', { x1: p[0], y1: p[1] + w[2], x2: q[0], y2: q[1] + w[2], stroke: w[0], 'stroke-width': w[1] }, svg); }
+    });
+    ring(1.035, 'none', 'rgba(216,208,202,.55)', 0.007);
+    ring(1.19, 'none', 'rgba(216,208,202,.55)', 0.007);
     for (i = 0; i < 20; i++) {
-      var c = pol(1.118, i * 18), t = sv('text', { x: c[0], y: c[1] + 0.045, 'text-anchor': 'middle', 'font-size': 0.13, 'font-weight': 700, 'font-family': 'Inter,system-ui,sans-serif', fill: CREAM }, svg);
-      t.textContent = ORDER[i];
+      var c = pol(1.113, i * 18);
+      [['#000', 0.009], ['#F4EEE8', 0]].forEach(function (l) {
+        var t = sv('text', { x: c[0], y: c[1] + 0.049 + l[1], 'text-anchor': 'middle', 'font-size': 0.135, 'font-weight': 800, 'font-family': 'Inter,system-ui,sans-serif', fill: l[0] }, svg);
+        t.textContent = ORDER[i];
+      });
     }
   }
   /* šipka: špička v (0,0), tělo dolů, délka 100 jednotek; barrel + stonek + křidélka v barvě házejícího */
   function dartInner(color, parent) {
+    var path = function (d, fill, extra) { var a = { d: d, fill: fill }; for (var k in extra) a[k] = extra[k]; sv('path', a, parent); };
+    /* zadní křidélko (kolmé k ostatním) */
+    path('M0 63 L-3.6 72 L-3.6 98 L0 101 L3.6 98 L3.6 72 Z', color);
+    path('M0 63 L-3.6 72 L-3.6 98 L0 101 L3.6 98 L3.6 72 Z', 'rgba(0,0,0,.45)');
     /* stonek */
-    sv('rect', { x: -1.8, y: 44, width: 3.6, height: 24, rx: 1.4, fill: '#2B1E22' }, parent);
-    /* střední (přivrácené) křidélko, světlejší; boční křidélka: lichoběžník se zkoseným týlem */
-    sv('path', { d: 'M0 64 L-3.4 70 L-3.4 99 L0 100 L3.4 99 L3.4 70 Z', fill: color, opacity: 0.5 }, parent);
-    sv('path', { d: 'M0 62 L-15 70 L-16.5 98 L-5 99 L0 90 Z', fill: color, stroke: '#fff', 'stroke-width': 1.2, 'stroke-linejoin': 'round' }, parent);
-    sv('path', { d: 'M0 62 L15 70 L16.5 98 L5 99 L0 90 Z', fill: color, stroke: '#fff', 'stroke-width': 1.2, 'stroke-linejoin': 'round' }, parent);
-    sv('path', { d: 'M-2 69 L-12 75 L-13 94', fill: 'none', stroke: 'rgba(255,255,255,.5)', 'stroke-width': 1, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, parent);
-    sv('path', { d: 'M2 69 L12 75 L13 94', fill: 'none', stroke: 'rgba(0,0,0,.2)', 'stroke-width': 1, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, parent);
-    sv('rect', { x: -3.2, y: 60, width: 6.4, height: 4, rx: 1.6, fill: '#6E595F' }, parent);
+    sv('rect', { x: -2.3, y: 45, width: 4.6, height: 27, rx: 1.4, fill: '#D9D2CC' }, parent);
+    sv('rect', { x: 0, y: 45, width: 2.3, height: 27, fill: 'rgba(0,0,0,.35)' }, parent);
+    /* boční křidélka */
+    path('M-0.8 61 C-9 66 -18 72 -18 81 L-15 97 L-4 99 L-0.8 92 Z', color, { stroke: 'rgba(255,255,255,.7)', 'stroke-width': 1.1, 'stroke-linejoin': 'round' });
+    path('M0.8 61 C9 66 18 72 18 81 L15 97 L4 99 L0.8 92 Z', color, { stroke: 'rgba(255,255,255,.45)', 'stroke-width': 1.1, 'stroke-linejoin': 'round' });
+    path('M0.8 61 C9 66 18 72 18 81 L15 97 L4 99 L0.8 92 Z', 'rgba(0,0,0,.24)');
+    path('M-3 68 C-9 72 -14 76 -14.5 82 L-12.5 93', 'none', { stroke: 'rgba(255,255,255,.55)', 'stroke-width': 1.6, 'stroke-linecap': 'round' });
     /* špička */
-    sv('path', { d: 'M-1.6 17 L0 0 L1.6 17 Z', fill: '#D9D3CD' }, parent);
-    /* barrel s rýhováním */
-    sv('rect', { x: -6.2, y: 15, width: 12.4, height: 32, rx: 4.5, fill: '#8E8782', stroke: '#4B3B40', 'stroke-width': 1.2 }, parent);
-    sv('rect', { x: -4.2, y: 17, width: 3, height: 28, rx: 1.5, fill: 'rgba(255,255,255,.5)' }, parent);
-    for (var gy = 22; gy <= 40; gy += 4.5) sv('line', { x1: -6, y1: gy, x2: 6, y2: gy, stroke: '#4B3B40', 'stroke-width': 0.9 }, parent);
+    path('M-1.9 17 L0 0 L1.9 17 Z', '#EEEAE6');
+    path('M0 0 L1.9 17 L0 17 Z', '#8A837F');
+    /* mosazný soudek s rýhováním */
+    path('M-4 13 C-8 17 -8.6 27 -7.6 39 L-4 48 L4 48 L7.6 39 C8.6 27 8 17 4 13 Z', '#C9A45C');
+    path('M0 13 L4 13 C8 17 8.6 27 7.6 39 L4 48 L0 48 Z', 'rgba(52,30,8,.42)');
+    for (var gy = 24; gy <= 38; gy += 4.6) sv('rect', { x: -7.6, y: gy, width: 15.2, height: 1.5, fill: 'rgba(48,28,8,.62)' }, parent);
+    sv('rect', { x: -5, y: 17, width: 2.6, height: 27, rx: 1.3, fill: 'rgba(255,248,224,.75)' }, parent);
+    sv('rect', { x: -6.6, y: 18.5, width: 13.2, height: 3, fill: color }, parent);
+    sv('rect', { x: -3.2, y: 47, width: 6.4, height: 4, rx: 1.4, fill: '#6E595F' }, parent);
+  }
+  /* stín zapíchnuté šipky na desce: vychází ze stejného vpichu, padá dolů doprava */
+  function dartShadow(parent) {
+    var g = sv('g', { transform: 'rotate(-24) scale(.9)' }, parent);
+    sv('path', { d: 'M0 0 L2 15 L8 20 L7 41 L2.5 48 L2.5 62 L18 80 L15 98 L0 101 L-15 98 L-18 80 L-2.5 62 L-2.5 48 L-7 41 L-8 20 L-2 15 Z', fill: '#000', 'fill-opacity': 0.4 }, g);
+    return g;
   }
   function dartHTML(color, h) {
     var s = document.createElementNS(NS, 'svg');
-    s.setAttribute('viewBox', '-20 0 40 100'); s.setAttribute('width', h * 0.4); s.setAttribute('height', h);
+    s.setAttribute('viewBox', '-20 0 40 101'); s.setAttribute('width', h * 0.4); s.setAttribute('height', h);
     s.style.display = 'block'; s.style.overflow = 'visible';
     dartInner(color, s);
     return s;
   }
   function chipStyle(h) {
-    if (!h) return { bg: '#fff', fg: '#9B868B', bd: '#EFE2DC' };
-    if (h.k === 'miss') return { bg: '#F3ECE8', fg: '#6E595F', bd: '#E3D3CB' };
-    if (h.k === 'T') return { bg: GOLD, fg: '#2B1E22', bd: GOLD };
-    if (h.k === 'D') return { bg: '#8F2F4C', fg: '#fff', bd: '#8F2F4C' };
-    if (h.k === 'bull' || h.k === 'ob') return { bg: GREEN, fg: '#fff', bd: GREEN };
-    return { bg: '#2B1E22', fg: '#fff', bd: '#2B1E22' };
+    if (!h) return { bg: SLOT, fg: '#8C7479', bd: '#4A373E' };
+    if (h.k === 'miss') return { bg: '#5B474E', fg: '#F6EADB', bd: '#6E5860' };
+    if (h.k === 'T') return { bg: GOLD, fg: '#2B1E22', bd: '#FFD97A' };
+    if (h.k === 'D') return { bg: ROSE, fg: '#fff', bd: '#E5708C' };
+    if (h.k === 'bull' || h.k === 'ob') return { bg: GREEN, fg: '#fff', bd: '#6FB28D' };
+    return { bg: CREAM, fg: '#2B1E22', bd: '#FFF6E6' };
   }
 
   TukGames.register({
@@ -113,8 +146,10 @@
       var ui = api.ui, el = ui.el, v = view;
       var W = 0, H = 0, k = 1, u = 13, land = false, bs = 300, bsX = 0, bsY = 0, handH = 60, homeTip = { x: 0, y: 0 };
       var timers = [], repTimers = [], raf = 0, dead = false;
+      var still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       var live = null, flying = false, committing = false, commitFailed = false, replaying = false, repToken = 0;
       var watch = null; /* soupeřův tah sledovaný naživo: { n, got, i, busy, hold } */
+      var tight = false;
       var skipUntil = 0, rendN = -1, ov = {}, drag = null, frozen = null, noScatter = false, lastInfo = null, shownDarts = [], shownBust = false, stampEl = null;
       var PH = [Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28];
       var T0 = performance.now();
@@ -132,26 +167,30 @@
       function lastTurn() { var h = v.state.h; return h.length ? h[h.length - 1] : null; }
 
       /* ---------- DOM ---------- */
-      var root = el('div', { style: 'position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:Inter,system-ui,sans-serif;color:#2B1E22;overflow:hidden' });
+      var root = el('div', { style: 'position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:Inter,system-ui,sans-serif;color:#F6EADB;overflow:hidden' });
       stage.appendChild(root);
+      /* tmavá stěna se světlem nad terčem */
+      var wall = el('div', { style: 'position:absolute;left:4px;right:4px;top:0;bottom:2px;border-radius:20px;background:' + WALL + ';box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -5px 0 rgba(0,0,0,.28);pointer-events:none;overflow:hidden' });
+      var lamp = el('div', { style: 'position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(255,221,178,.26),rgba(255,221,178,.11) 55%,rgba(255,221,178,0))' });
+      wall.appendChild(lamp); root.appendChild(wall);
 
       /* scoreboard */
       var scoreEl = el('div', { style: 'position:absolute;display:grid;gap:6px;box-sizing:border-box', 'data-sipky': 'score' });
       var cards = {};
       ['teri', 'miki'].forEach(function (r) {
-        var name = el('div', { style: 'font-size:max(11.5px,.86em);font-weight:700;letter-spacing:.01em;color:' + color(r), text: v.names[r] });
+        var name = el('div', { style: 'font-size:max(11.5px,.9em);font-weight:800;letter-spacing:.02em;color:#fff', text: v.names[r] });
         var num = el('div', { style: 'font-family:var(--serif),Fraunces,serif;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;margin:.1em 0 .05em' });
-        var sub = el('div', { style: 'font-size:max(11.5px,.78em);color:#6E595F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%' });
-        var box = el('div', { style: 'box-sizing:border-box;border-radius:14px;border:2px solid #EFE2DC;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.3em .2em;min-width:0;transition:border-color .25s,background .25s,box-shadow .25s', 'data-sipky-card': r }, [name, num, sub]);
+        var sub = el('div', { style: 'font-size:max(11.5px,.78em);font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%' });
+        var box = el('div', { style: 'box-sizing:border-box;border-radius:14px;border:2px solid transparent;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.3em .2em;min-width:0;transition:opacity .25s,transform .25s;background:' + color(r), 'data-sipky-card': r }, [name, num, sub]);
         cards[r] = { box: box, name: name, num: num, sub: sub, val: undefined, shown: undefined, raf: 0 };
       });
-      var midName = el('div', { style: 'font-size:max(11.5px,.78em);font-weight:600;color:#6E595F;text-align:center;white-space:nowrap;margin-bottom:.35em', 'data-sipky': 'round' });
+      var midName = el('div', { style: 'font-size:max(11.5px,.8em);font-weight:700;color:#CDB9BD;text-align:center;white-space:nowrap;margin-bottom:.35em', 'data-sipky': 'round' });
       var chipRow = el('div', { style: 'display:flex;gap:.35em;justify-content:center' });
       var chips = [];
       for (var ci = 0; ci < 3; ci++) {
         var cv = el('div', { style: 'font-weight:700;font-size:1.15em;line-height:1.05' });
         var cs = el('div', { style: 'font-size:max(11.5px,.66em);font-weight:600;line-height:1.1;min-height:1.1em;opacity:.85' });
-        var cb = el('div', { style: 'box-sizing:border-box;width:3.2em;height:3em;border-radius:11px;border:1.5px solid #EFE2DC;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:background .2s', 'data-sipky-chip': ci }, [cv, cs]);
+        var cb = el('div', { style: 'box-sizing:border-box;width:3.2em;height:3em;border-radius:11px;border:1.5px solid #4A373E;background:#251A1F;box-shadow:inset 0 3px 5px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center', 'data-sipky-chip': ci }, [cv, cs]);
         chips.push({ box: cb, val: cv, sub: cs }); chipRow.appendChild(cb);
       }
       var mid = el('div', { style: 'display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0' }, [midName, chipRow]);
@@ -159,7 +198,7 @@
       root.appendChild(scoreEl);
 
       /* terč */
-      var boardWrap = el('div', { style: 'position:absolute;border-radius:50%;box-shadow:0 10px 20px -12px rgba(43,30,34,.65)', 'data-sipky': 'board' });
+      var boardWrap = el('div', { style: 'position:absolute;border-radius:50%;box-shadow:7px 16px 22px -6px rgba(0,0,0,.6),2px 5px 7px rgba(0,0,0,.45)', 'data-sipky': 'board' });
       var svgEl = sv('svg', { viewBox: -VB + ' ' + -VB + ' ' + 2 * VB + ' ' + 2 * VB, width: '100%', height: '100%' });
       svgEl.style.display = 'block'; svgEl.style.overflow = 'visible';
       buildBoard(svgEl);
@@ -179,16 +218,16 @@
       boardWrap.appendChild(svgEl); root.appendChild(boardWrap);
 
       /* zóna hodu */
-      var zone = el('div', { style: 'position:absolute;box-sizing:border-box;border-radius:20px;border:1.5px dashed #E3D3CB;background:rgba(255,255,255,.7);touch-action:none;overflow:visible', 'data-sipky': 'zone' });
-      var hint = el('div', { style: 'position:absolute;left:0;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45em;text-align:center;color:#6E595F;pointer-events:none;box-sizing:border-box' });
+      var zone = el('div', { style: 'position:absolute;box-sizing:border-box;border-radius:18px;border:2px solid #4A373E;background:#251A1F;box-shadow:inset 0 3px 8px rgba(0,0,0,.35);touch-action:none;overflow:visible', 'data-sipky': 'zone' });
+      var hint = el('div', { style: 'position:absolute;left:0;top:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45em;text-align:center;color:#E2D2D3;pointer-events:none;box-sizing:border-box' });
       var hintMain = el('div', { style: 'font-size:max(11.5px,.9em);line-height:1.35;white-space:pre-line' });
-      var chk = el('div', { 'data-sipky': 'checkout', style: 'display:none;box-sizing:border-box;max-width:100%;border-radius:999px;background:#fff;border:1.5px solid #4E8F6B;color:#2F6B4B;font-weight:700;font-size:max(11.5px,.9em);line-height:1.2;padding:.32em .8em;white-space:nowrap' });
+      var chk = el('div', { 'data-sipky': 'checkout', style: 'display:none;box-sizing:border-box;max-width:100%;border-radius:999px;background:#E8B23A;border:1.5px solid #FFD97A;color:#2B1E22;font-weight:800;font-size:max(11.5px,.9em);line-height:1.2;padding:.32em .8em;white-space:nowrap' });
       hint.appendChild(hintMain); hint.appendChild(chk);
       var hand = el('div', { style: 'position:absolute;left:0;top:0;transform-origin:50% 0;will-change:transform;pointer-events:none', 'data-sipky': 'hand' });
       var BTN = 'all:unset;box-sizing:border-box;position:absolute;align-items:center;justify-content:center;border-radius:16px;font-weight:700;cursor:pointer;min-height:48px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;';
-      var btn = el('button', { type: 'button', 'data-sipky': 'throw', style: BTN + 'display:flex;background:#BE4668;color:#fff;font-size:1.1em;min-width:6.4em;box-shadow:0 8px 16px -10px #8F2F4C', text: 'Hodit' });
-      var retry = el('button', { type: 'button', 'data-sipky': 'retry', style: BTN + 'display:none;background:#2B1E22;color:#fff;font-size:1em;min-width:8em;padding:0 1em', text: 'Odeslat tah' });
-      var skipBtn = el('button', { type: 'button', 'data-sipky': 'skip', style: BTN + 'display:none;background:#fff;color:#8F2F4C;border:2px solid #BE4668;font-size:1.05em;min-width:6.4em;padding:0 .9em', text: 'Přeskočit' });
+      var btn = el('button', { type: 'button', 'data-sipky': 'throw', style: BTN + 'display:flex;background:' + color(v.me) + ';color:#fff;font-size:1.15em;min-width:6.4em;box-shadow:inset 0 -4px 0 rgba(0,0,0,.28),0 6px 12px -6px rgba(0,0,0,.8)', text: 'Hodit' });
+      var retry = el('button', { type: 'button', 'data-sipky': 'retry', style: BTN + 'display:none;background:#F6EADB;color:#2B1E22;font-size:1em;min-width:8em;padding:0 1em', text: 'Odeslat tah' });
+      var skipBtn = el('button', { type: 'button', 'data-sipky': 'skip', style: BTN + 'display:none;background:#F6EADB;color:#8F2F4C;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);font-size:1.05em;min-width:6.4em;padding:0 .9em', text: 'Přeskočit' });
       zone.appendChild(hint); zone.appendChild(hand); zone.appendChild(btn); zone.appendChild(retry); zone.appendChild(skipBtn);
       root.appendChild(zone);
 
@@ -230,6 +269,7 @@
         var numPx = clamp(Math.min((sw / (land ? 2 : 3.4)) * 0.4, 2.7 * u), 24, 48);
         cards.teri.num.style.fontSize = cards.miki.num.style.fontSize = numPx + 'px';
         var bst = boardWrap.style; bst.left = bsX + 'px'; bst.top = bsY + 'px'; bst.width = bs + 'px'; bst.height = bs + 'px';
+        var lr = bs * 0.86; lamp.style.left = (bsX - 4 + bs / 2 - lr) + 'px'; lamp.style.top = (bsY + bs * 0.34 - lr) + 'px'; lamp.style.width = lamp.style.height = 2 * lr + 'px';
         zone.style.left = zx + 'px'; zone.style.top = zy + 'px'; zone.style.width = zw + 'px'; zone.style.height = zh + 'px';
         zone.style.display = zh ? '' : 'none';
         handH = clamp(zh - 12, 44, 86);
@@ -240,8 +280,9 @@
         var homeX = clamp(zw * 0.2, 44, 130);
         homeTip = { x: zx + homeX, y: zy + 6 };
         var hl = homeX + handH * 0.2 + 10;
-        hint.style.left = hl + 'px'; hint.style.bottom = (narrow ? 58 : 0) + 'px';
-        hint.style.right = (narrow ? 8 : btnW + 18) + 'px';
+        var above = narrow && zh >= 110; tight = narrow && !above; /* na nízké úzké zóně text vedle tlačítka, ne nad ním (lezl by přes terč) */
+        hint.style.left = hl + 'px'; hint.style.bottom = (above ? 58 : 0) + 'px';
+        hint.style.right = (above ? 8 : btnW + 18) + 'px';
         placeHand(0, 0, 0);
         updateZone(); renderScore();
       }
@@ -268,7 +309,7 @@
           c.num.textContent = c.shown;
           if (p < 1 && !dead) c.raf = requestAnimationFrame(step);
         })(t0);
-        try { c.num.animate([{ transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' }); } catch (e) {}
+        if (!still) try { c.num.animate([{ transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' }); } catch (e) {}
       }
       function lastScore(who) {
         var h = v.state.h;
@@ -284,22 +325,22 @@
         ['teri', 'miki'].forEach(function (r) {
           var c = cards[r], val = ov[r] !== undefined ? ov[r] : s.sc[r];
           setNum(c, val);
-          var active = !v.done && v.turn === r;
-          c.box.style.borderColor = active ? color(r) : '#EFE2DC';
-          c.box.style.background = active ? ui.light(r) : '#fff';
-          c.box.style.boxShadow = active ? '0 6px 14px -10px ' + color(r) : 'none';
+          var active = !v.done && v.turn === r, won = v.done && v.winner === r;
+          c.box.style.borderColor = won ? GOLD : (active ? INK : 'transparent');
+          c.box.style.opacity = active || won || (v.done && v.winner === 'draw') ? '1' : '.8';
+          c.box.style.transform = active || won ? 'translateY(-2px)' : 'none';
+          c.box.style.boxShadow = 'inset 0 -4px 0 rgba(0,0,0,.24),' + (active || won ? '0 9px 14px -8px rgba(0,0,0,.85)' : '0 3px 6px -4px rgba(0,0,0,.7)');
           var ls = (replaying && ov[r] !== undefined) ? '' : lastScore(r); c.sub.textContent = ls || (r === s.f ? 'začíná' : '');
-          c.sub.style.color = ls === 'přehozeno' ? BUSTC : '#6E595F';
         });
         if (shownBust) { midName.textContent = 'přehozeno · nevadí'; midName.style.color = BUSTC; midName.style.fontSize = '.95em'; midName.style.fontWeight = '800'; }
         else {
-          midName.style.color = '#6E595F'; midName.style.fontSize = 'max(11.5px,.78em)'; midName.style.fontWeight = '600';
+          midName.style.color = '#CDB9BD'; midName.style.fontSize = 'max(11.5px,.8em)'; midName.style.fontWeight = '700';
           midName.textContent = v.done ? 'konec hry' : 'kolo ' + turnNo(v.turn === 'both' ? v.me : v.turn) + ' / ' + CAP_TURNS;
         }
         for (var i = 0; i < 3; i++) {
           var d = shownDarts[i], ch = chips[i];
           if (d) { var h = hit(d[0], d[1]), st = chipStyle(h); ch.val.textContent = h.s; ch.sub.textContent = h.k === 'S' ? '' : h.l; ch.box.style.background = st.bg; ch.box.style.borderColor = st.bd; ch.val.style.color = st.fg; ch.sub.style.color = st.fg; }
-          else { ch.val.textContent = '·'; ch.sub.textContent = ''; ch.box.style.background = '#fff'; ch.box.style.borderColor = '#EFE2DC'; ch.val.style.color = '#C9B8B0'; }
+          else { ch.val.textContent = '·'; ch.sub.textContent = ''; ch.box.style.background = SLOT; ch.box.style.borderColor = '#4A373E'; ch.val.style.color = '#8C7479'; }
         }
       }
       function setShown(arr, bust) { shownDarts = arr.slice(0, 3); shownBust = !!bust; renderScore(); }
@@ -334,17 +375,25 @@
         }
         hintMain.textContent = t;
         chk.style.display = ck ? 'block' : 'none';
-        if (ck) chk.textContent = 'Zavřeš to: ' + ck;
+        if (ck && tight) hintMain.textContent = 'Švihni nahoru ↑';
+        if (ck) chk.textContent = (tight ? 'Zavřeš: ' : 'Zavřeš to: ') + ck;
         zone.style.opacity = (v.myTurn && !v.done) || replaying ? '1' : '.6';
-        zone.style.borderColor = can ? color(v.me) : '#E3D3CB';
+        zone.style.borderColor = can ? color(v.me) : '#4A373E';
       }
 
       /* ---------- šipky na terči ---------- */
       function stickDart(d, col, animate) {
         var g = sv('g', { transform: 'translate(' + d[0] + ' ' + d[1] + ') rotate(' + STUCK_ROT + ') scale(' + (DART_LEN / 100) + ')' }, dartsG);
+        var sh = dartShadow(g);
+        sv('ellipse', { cx: 0, cy: 0.6, rx: 3.6, ry: 2.8, fill: 'rgba(0,0,0,.6)' }, g);
         var inner = sv('g', { style: 'transform-origin:0 0' }, g);
         dartInner(col, inner);
-        if (animate) { try { inner.animate([{ transform: 'scale(1.5)' }, { transform: 'scale(.95)', offset: 0.55 }, { transform: 'scale(1)' }], { duration: 200, easing: 'ease-out' }); } catch (e) {} }
+        if (animate && !still) {
+          try {
+            inner.animate([{ transform: 'scale(1.45)' }, { transform: 'rotate(-13deg) scale(.95)', offset: 0.16 }, { transform: 'rotate(10deg)', offset: 0.32 }, { transform: 'rotate(-6.5deg)', offset: 0.48 }, { transform: 'rotate(4deg)', offset: 0.65 }, { transform: 'rotate(-2deg)', offset: 0.82 }, { transform: 'rotate(0deg)' }], { duration: 560, easing: 'linear' });
+            sh.firstChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
+          } catch (e) {}
+        }
         return g;
       }
       function clearDarts(fade) {
@@ -357,39 +406,70 @@
         stampEl = null;
       }
       function drawStatic(darts, who) { darts.forEach(function (d) { stickDart(d, color(who), false); }); }
-      function impact(x, y) {
-        var c = sv('circle', { cx: x, cy: y, r: 0.06, fill: 'none', stroke: '#fff', 'stroke-width': 0.02, style: 'transform-box:fill-box;transform-origin:center' }, fxG);
-        try { var a = c.animate([{ transform: 'scale(.4)', opacity: 0.9 }, { transform: 'scale(1.9)', opacity: 0 }], { duration: 420, easing: 'ease-out' }); a.onfinish = function () { if (c.parentNode) c.parentNode.removeChild(c); }; } catch (e) { c.remove(); }
+      function fade(node, frames, opts) {
+        try { var a = node.animate(frames, opts); a.onfinish = function () { if (node.parentNode) node.parentNode.removeChild(node); }; } catch (e) { if (node.parentNode) node.parentNode.removeChild(node); }
       }
+      /* zásah: rozsvítí se trefené políčko a od vpichu se rozběhne kruh */
+      function impact(x, y) {
+        var h = hit(x, y), r = Math.hypot(x, y);
+        if (h.k !== 'miss') {
+          var d, i = ORDER.indexOf(h.n), a1 = i * 18 - 9, a2 = a1 + 18;
+          if (h.k === 'bull') d = sector(0.0001, R.bull, 0, 180) + sector(0.0001, R.bull, 180, 360);
+          else if (h.k === 'ob') d = sector(R.bull, R.ob, 0, 180) + sector(R.bull, R.ob, 180, 360);
+          else if (h.k === 'T') d = sector(R.ti, R.to, a1, a2);
+          else if (h.k === 'D') d = sector(R.di, 1, a1, a2);
+          else d = r < R.ti ? sector(R.ob, R.ti, a1, a2) : sector(R.to, R.di, a1, a2);
+          fade(sv('path', { d: d, fill: '#FFD66B', stroke: '#fff', 'stroke-width': 0.014, opacity: 0 }, fxG), [{ opacity: 0.95 }, { opacity: 0.2, offset: 0.25 }, { opacity: 0.75, offset: 0.45 }, { opacity: 0 }], { duration: 850 });
+        }
+        if (still) return;
+        var c = sv('circle', { cx: x, cy: y, r: 0.07, fill: 'none', stroke: '#fff', 'stroke-width': 0.022, style: 'transform-box:fill-box;transform-origin:center' }, fxG);
+        fade(c, [{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(2.6)', opacity: 0 }], { duration: 440, easing: 'ease-out' });
+      }
+      /* body u vpichu: velké číslo, pod ním pole */
       function popup(h, x, y, extra) {
         var st = chipStyle(h), p = toStage(x, y);
-        var big = h.s >= 50;
-        var txt = h.s === 0 ? 'mimo' : (h.k === 'S' ? String(h.s) : (h.k === 'ob' ? '25' : h.l + ' · ' + h.s));
-        var e = el('div', { style: 'position:absolute;left:0;top:0;white-space:nowrap;font-weight:800;border-radius:14px;border:2px solid rgba(255,255,255,.9);box-shadow:0 8px 18px -8px rgba(43,30,34,.6);padding:.2em .65em;font-size:' + (big ? 1.5 : 1.2) + 'em;background:' + st.bg + ';color:' + st.fg, text: txt + (extra ? ' · ' + extra : '') });
+        var big = h.s >= 40 || h.k === 'T' || h.k === 'bull';
+        var note = h.k === 'T' || h.k === 'D' || h.k === 'bull' ? h.l : '';
+        if (extra) note = note ? note + ' · ' + extra : extra;
+        var e = el('div', { style: 'position:absolute;left:0;top:0;white-space:nowrap;text-align:center;font-weight:800;line-height:1;border-radius:13px;border:2px solid ' + st.bd + ';box-shadow:inset 0 -3px 0 rgba(0,0,0,.2),0 10px 18px -6px rgba(0,0,0,.75);padding:.25em .6em .3em;min-width:2em;background:' + st.bg + ';color:' + st.fg });
+        e.appendChild(el('div', { style: 'font-family:var(--serif),Fraunces,serif;font-size:' + (big ? 2.3 : 1.75) + 'em', text: h.s === 0 ? 'mimo' : String(h.s) }));
+        if (note) e.appendChild(el('div', { style: 'font-size:max(11.5px,.8em);margin-top:.15em', text: note }));
         fx.appendChild(e);
-        var w = e.offsetWidth;
-        var px = clamp(p.x, w / 2 + 4, W - w / 2 - 4), py = Math.max(p.y - 0.3 * bs / 2.5, 26);
+        var w = e.offsetWidth, hh = e.offsetHeight;
+        var px = clamp(p.x, w / 2 + 6, W - w / 2 - 6), py = Math.max(p.y - hh - 0.06 * bs, 6);
         var base = 'translate(' + (px - w / 2) + 'px,' + py + 'px)';
-        try {
-          var a = e.animate([{ transform: base + ' translateY(10px) scale(.6)', opacity: 0 }, { transform: base + ' translateY(-8px) scale(1.12)', opacity: 1, offset: 0.2 }, { transform: base + ' translateY(-18px) scale(1)', opacity: 1, offset: 0.7 }, { transform: base + ' translateY(-30px) scale(1)', opacity: 0 }], { duration: 1250, easing: 'ease-out' });
-          a.onfinish = function () { if (e.parentNode) e.parentNode.removeChild(e); };
-        } catch (er) { e.remove(); }
+        fade(e, still ? [{ transform: base, opacity: 1 }, { transform: base, opacity: 1, offset: 0.8 }, { transform: base, opacity: 0 }]
+          : [{ transform: base + ' translateY(' + (hh * 0.6) + 'px) scale(.4)', opacity: 0 }, { transform: base + ' translateY(-6px) scale(1.22)', opacity: 1, offset: 0.16 }, { transform: base + ' translateY(-8px) scale(.96)', opacity: 1, offset: 0.27 }, { transform: base + ' translateY(-10px) scale(1)', opacity: 1, offset: 0.8 }, { transform: base + ' translateY(-26px) scale(.96)', opacity: 0 }], { duration: 1300, easing: 'ease-out' });
       }
-      function stamp(text, col, sub) {
+      function stamp(text, col, sub, win) {
         if (stampEl && stampEl.parentNode) stampEl.parentNode.removeChild(stampEl);
-        var big = clamp(bs * 0.1, 22, 46);
-        var e = el('div', { style: 'position:absolute;left:' + (bsX + bs / 2) + 'px;top:' + (bsY + bs / 2) + 'px;white-space:nowrap;text-align:center;max-width:' + Math.round(W - 24) + 'px;box-sizing:border-box;font-family:var(--serif),Fraunces,serif;font-weight:700;font-size:' + big + 'px;line-height:1.15;color:' + col + ';background:rgba(251,245,240,.95);border:3px solid ' + col + ';border-radius:16px;padding:.15em .55em;box-shadow:0 14px 28px -12px rgba(43,30,34,.7)' });
+        var big = clamp(bs * 0.125, 26, 58);
+        var bg = win ? GOLD : '#22161B', fg = win ? '#2B1E22' : '#fff', edge = win ? '#FFE3A0' : col;
+        var e = el('div', { style: 'position:absolute;left:' + (bsX + bs / 2) + 'px;top:' + (bsY + bs / 2) + 'px;white-space:nowrap;text-align:center;max-width:' + Math.round(W - 24) + 'px;box-sizing:border-box;font-family:var(--serif),Fraunces,serif;font-weight:700;font-size:' + big + 'px;line-height:1.1;color:' + fg + ';background:' + bg + ';border:3px solid ' + edge + ';border-radius:16px;padding:.22em .6em .26em;box-shadow:inset 0 -5px 0 rgba(0,0,0,.2),0 18px 30px -10px rgba(0,0,0,.85)' });
         e.appendChild(el('div', { text: text }));
-        if (sub) e.appendChild(el('div', { style: 'font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:' + clamp(big * 0.42, 11, 17) + 'px;color:#6E595F;margin:.1em 0 .1em', text: sub }));
-        e.style.transform = 'translate(-50%,-50%) rotate(-6deg)';
+        if (sub) e.appendChild(el('div', { style: 'font-family:Inter,system-ui,sans-serif;font-weight:700;font-size:' + clamp(big * 0.36, 11.5, 18) + 'px;color:' + (win ? '#4A3410' : '#F5C2CE') + ';margin-top:.25em', text: sub }));
+        var T = 'translate(-50%,-50%) rotate(' + (win ? -3 : -6) + 'deg)';
+        e.style.transform = T;
         fx.appendChild(e); stampEl = e;
-        try { e.animate([{ transform: 'translate(-50%,-50%) rotate(-6deg) scale(1.9)', opacity: 0 }, { transform: 'translate(-50%,-50%) rotate(-6deg) scale(.94)', opacity: 1, offset: 0.35 }, { transform: 'translate(-50%,-50%) rotate(-6deg) scale(1)' }], { duration: 380, easing: 'ease-out' }); } catch (er) {}
-        later(function () { try { var a = e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }); a.onfinish = function () { if (e.parentNode) e.parentNode.removeChild(e); if (stampEl === e) stampEl = null; }; } catch (er) { e.remove(); } }, 1900);
+        if (!still) try { e.animate([{ transform: T + ' scale(2.4)', opacity: 0 }, { transform: T + ' scale(.9)', opacity: 1, offset: 0.5 }, { transform: T + ' scale(1.06)', offset: 0.72 }, { transform: T + ' scale(1)' }], { duration: 440, easing: 'ease-out' }); } catch (er) {}
+        /* vlna přes desku: přehoz červeně bliká, dohrání pošle tři zlaté kruhy */
+        if (win) {
+          if (!still) [0, 1, 2].forEach(function (i) {
+            var c = sv('circle', { cx: 0, cy: 0, r: 1.2, fill: 'none', stroke: GOLD, 'stroke-width': 0.05, opacity: 0, style: 'transform-origin:0 0' }, fxG);
+            fade(c, [{ transform: 'scale(.08)', opacity: 1 }, { transform: 'scale(1.06)', opacity: 0 }], { duration: 800, delay: i * 190, easing: 'ease-out' });
+          });
+          fade(sv('circle', { cx: 0, cy: 0, r: 1.22, fill: 'none', stroke: GOLD, 'stroke-width': 0.045, opacity: 0 }, fxG), [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 2100 });
+        } else {
+          fade(sv('circle', { cx: 0, cy: 0, r: 1.205, fill: '#8F1634', opacity: 0 }, fxG), [{ opacity: 0.66 }, { opacity: 0.15, offset: 0.22 }, { opacity: 0.55, offset: 0.4 }, { opacity: 0 }], { duration: 1100 });
+          if (!still) try { boardWrap.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-9px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(3px)' }, { transform: 'translateX(0)' }], { duration: 420, delay: 60 }); } catch (er) {}
+        }
+        later(function () { if (e.parentNode) fade(e, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }); if (stampEl === e) later(function () { if (stampEl === e) stampEl = null; }, 320); }, 1900);
         return e;
       }
       function bustStamp(rem, who) { stamp('Přehozeno', BUSTC, who && who !== v.me ? v.names[who] + ' zůstává na ' + rem : 'Nevadí, zůstáváš na ' + rem); }
       function thud() {
-        try { boardWrap.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(1.5px,-2.5px)' }, { transform: 'translate(-1px,1px)' }, { transform: 'translate(0,0)' }], { duration: 170 }); } catch (e) {}
+        if (still) return;
+        try { boardWrap.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(2px,-4px)' }, { transform: 'translate(-1.5px,2px)' }, { transform: 'translate(0,0)' }], { duration: 190 }); } catch (e) {}
       }
       /* let šipky: z bodu P0 (špička, souřadnice plochy) na terč */
       function flyDart(P0, rot0, d, col, cb) {
@@ -458,7 +538,7 @@
         ov[v.me] = tr.bust ? startRem() : tr.rem;
         setShown(live.darts, tr.bust);
         if (tr.bust) { bustStamp(startRem()); api.haptic(24); try { cards[v.me].box.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(-2px)' }, { transform: 'translateX(0)' }], { duration: 360 }); } catch (e) {} }
-        else if (tr.zero) stamp('Dohráno!', GREEN);
+        else if (tr.zero) stamp('Dohráno!', GOLD, '', true);
         updateZone();
         if (tr.ended) later(commitTurn, tr.bust ? 1600 : (tr.zero ? 1200 : 700));
         else showHand(true);
@@ -536,7 +616,7 @@
           landFx(d, hit(d[0], d[1]), who, true);
           ov[who] = tr.rem; setShown(shown, tr.bust);
           if (tr.bust) bustStamp(before, who);
-          else if (tr.zero) stamp('Dohráno!', GREEN);
+          else if (tr.zero) stamp('Dohráno!', GOLD, '', true);
           w.i++; w.busy = false;
           nextWatch();
         });
@@ -570,7 +650,7 @@
               ov[w] = isBustDart ? before : before - sum;
               setShown(t.d.slice(0, i + 1), isBustDart);
               if (isBustDart) bustStamp(before, w);
-              else if (i === n - 1 && v.done && v.winner === w) stamp('Dohráno!', GREEN);
+              else if (i === n - 1 && v.done && v.winner === w) stamp('Dohráno!', GOLD, '', true);
             });
           }, 150 + i * 620);
         });
