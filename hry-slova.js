@@ -143,6 +143,44 @@
   function LEAD() { var h = IS_DEV ? window.__slovaTest : null; return h && h.lead != null ? Math.max(0, Number(h.lead)) : 2400; }   /* odpočet 3-2-1 před odkrytím písmen */
   var REDUCED = false; try { REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
 
+  /* ---------- vzhled ---------- */
+  function grain(paths) { return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" stroke="#8A5A2E" stroke-width="1.1" stroke-linecap="round">' + paths + '</svg>') + '")'; }
+  var GRAIN = [
+    grain('<path opacity=".22" d="M-4 18C24 12 52 26 104 15M-4 29C30 25 60 38 104 28"/><path opacity=".14" d="M-4 71C20 78 66 66 104 76M-4 86C34 82 58 92 104 87"/>'),
+    grain('<path opacity=".2" d="M14 -4C8 30 22 62 13 104M25 -4C21 34 33 66 27 104"/><path opacity=".13" d="M78 -4C86 28 72 70 82 104M90 -4C95 40 88 72 93 104"/>'),
+    grain('<path opacity=".2" d="M-4 82C22 66 44 96 104 72M-4 93C30 80 56 104 104 86"/><path opacity=".12" d="M-4 11C40 20 64 2 104 9"/>'),
+    grain('<path opacity=".18" d="M-4 40C18 34 26 8 52 -4M-4 53C28 46 36 14 68 -4"/><path opacity=".14" d="M62 104C70 84 86 76 104 74"/>')
+  ];
+  var CSS = '.sl-tray{position:relative;box-sizing:border-box;background:#33242A;border-radius:calc(var(--S) * .06);box-shadow:inset 0 1px 0 #56404A,0 5px 0 #20151A,0 14px 22px -12px rgba(43,30,34,.6);padding:calc(var(--S) * .03);flex:none}' +
+    '.sl-board{position:relative;width:100%;height:100%;display:grid;gap:calc(var(--S) * .012);touch-action:none;-webkit-user-select:none;user-select:none;background:#251920;border-radius:calc(var(--S) * .038);padding:calc(var(--S) * .014);box-sizing:border-box;box-shadow:inset 0 2px 0 #170F12}' +
+    '.sl-t{position:relative;pointer-events:none;min-width:0;min-height:0}' +
+    '.sl-b,.sl-ch,.sl-tint{position:absolute;left:3.5%;right:3.5%;top:2.5%;bottom:8%;border-radius:19%}' +
+    '.sl-b{background-color:#F3E4C8;background-size:100% 100%;box-shadow:0 1px 0 #FFF7E6 inset,0 calc(var(--S) * .012) 0 #B08A5C,0 calc(var(--S) * .022) 0 rgba(0,0,0,.28);}' +
+    '.sl-tint{opacity:0;left:0;right:0;top:0;bottom:0;border-radius:inherit;pointer-events:none}' +
+    '.sl-ch{z-index:2;display:flex;align-items:center;justify-content:center;font:600 calc(var(--S) * var(--fs))/1 Fraunces,Georgia,serif;text-transform:uppercase;color:#33242A;text-shadow:0 1px 0 #FFF8E8}' +
+    '.sl-t.on .sl-b{transform:translateY(calc(var(--S) * .009)) scale(.955);background-color:var(--on);box-shadow:0 1px 0 #FFF7E6 inset,0 calc(var(--S) * .003) 0 #9A7449}' +
+    '.sl-t.on .sl-ch{transform:translateY(calc(var(--S) * .009)) scale(.955)}' +
+    '.sl-back .sl-b{background-color:#5A3F49;box-shadow:0 1px 0 #6E505B inset,0 calc(var(--S) * .012) 0 #1A1015}.sl-back .sl-b:after{content:"";position:absolute;inset:22%;border:1.5px solid #7A5A66;border-radius:22%}' +
+    '.sl-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:1}' +
+    '.sl-rim{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 calc(var(--S) * .017) #E4574E;pointer-events:none;z-index:4}' +
+    '.sl-ghostn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 calc(var(--S) * .72)/1 Fraunces,Georgia,serif;color:#B8243A;opacity:0;pointer-events:none;z-index:3}' +
+    '.sl-chip{display:inline-flex;align-items:baseline;gap:5px;padding:4px 8px 5px;border-radius:7px;background:#F3E4C8;box-shadow:0 2px 0 #B08A5C;font:600 14px/1.1 Inter,system-ui,sans-serif;color:#33242A;white-space:nowrap}' +
+    '.sl-chip i{font-style:normal;font-size:11.5px;color:#6B4E55;font-variant-numeric:tabular-nums}' +
+    '.sl-mini{display:inline-flex;gap:2px;flex-wrap:nowrap}.sl-mini b{width:var(--m,21px);height:var(--m,21px);border-radius:5px;background:#F3E4C8;box-shadow:0 2px 0 #B08A5C;display:flex;align-items:center;justify-content:center;font:600 calc(var(--m,21px) * .68)/1 Fraunces,Georgia,serif;text-transform:uppercase;color:#33242A}' +
+    '.sl-plate{background:#33242A;color:#FBF5F0;border-radius:20px;box-shadow:inset 0 1px 0 #56404A,0 4px 0 #20151A,0 12px 20px -12px rgba(43,30,34,.55)}';
+  function injectCss() { if (document.getElementById('slova-css')) return; var st = document.createElement('style'); st.id = 'slova-css'; st.textContent = CSS; document.head.appendChild(st); }
+  /* drobné kresby (vlastní SVG) */
+  function draw(body, w, h, vb) { var d = document.createElement('span'); d.setAttribute('aria-hidden', 'true'); d.style.cssText = 'display:inline-flex;flex:none;width:' + w + 'px;height:' + h + 'px'; d.innerHTML = '<svg viewBox="' + (vb || '0 0 24 24') + '" width="' + w + '" height="' + h + '" fill="none" stroke-linecap="round" stroke-linejoin="round">' + body + '</svg>'; return d; }
+  var ART = {
+    same: '<rect x="1.5" y="6" width="13" height="13" rx="3" fill="#B08A5C"/><rect x="1.5" y="4" width="13" height="13" rx="3" fill="#F3E4C8"/><path d="M5 14L8 7l3 7M6.2 11.6h3.6" stroke="#33242A" stroke-width="1.6"/><rect x="11" y="11" width="11.5" height="11.5" rx="3" fill="#B08A5C"/><rect x="11" y="9.5" width="11.5" height="11.5" rx="3" fill="#F3E4C8" stroke="#33242A" stroke-width=".8"/><path d="M14.2 18.4l2.5-5.800 2.5 5.800M15.200 16.500h3" stroke="#33242A" stroke-width="1.4"/>',
+    watch: '<path d="M10 2h4M12 2v3M18.5 6.500L20 5" stroke="#33242A" stroke-width="2"/><circle cx="12" cy="14" r="8.5" fill="#F3E4C8" stroke="#33242A" stroke-width="1.8"/><path d="M12 14V8.5A5.500 5.500 0 0 1 17.500 14Z" fill="#BE4668"/><circle cx="12" cy="14" r="1.400" fill="#33242A"/>',
+    once: '<path d="M3 6h18v4a2.200 2.200 0 0 0 0 4.400V19H3v-4.600a2.200 2.200 0 0 0 0-4.400Z" fill="#F3E4C8" stroke="#33242A" stroke-width="1.6"/><path d="M10.200 10.500l2.300-1.700v7.400" stroke="#BE4668" stroke-width="2.200"/>',
+    ok: '<circle cx="12" cy="12" r="10" fill="#fff"/><path d="M7 12.500l3.500 3.500L17 8.500" stroke="#2F7A50" stroke-width="3"/>',
+    dup: '<rect x="3" y="3" width="13" height="13" rx="3" stroke="#4A3400" stroke-width="2.200"/><rect x="8" y="8" width="13" height="13" rx="3" fill="#4A3400"/>',
+    bad: '<circle cx="12" cy="12" r="10" fill="#fff"/><path d="M8 8l8 8M16 8l-8 8" stroke="#A93327" stroke-width="3"/>',
+    cup: '<path d="M7 4h10v5a5 5 0 0 1-10 0Z" fill="#E8B23A"/><path d="M7 6H3.500c0 3 1.500 4.500 4 4.800M17 6h3.500c0 3-1.500 4.500-4 4.800" stroke="#E8B23A" stroke-width="1.800"/><path d="M12 14v4M8 20h8" stroke="#E8B23A" stroke-width="2.400"/>'
+  };
+
   /* ---------- modul ---------- */
   var mod = {
     id: 'slova', name: 'Slova', icon: '🔤',
@@ -151,6 +189,7 @@
     create: function () { return { v: 1, g: quickGrid(5), checked: false, res: {} }; },
     firstTurn: function () { return 'both'; },
     mount: function (stage, api, view) {
+      injectCss();
       var ui = api.ui, el = ui.el, v = view;
       var root = el('div', { style: 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;overflow:hidden;font-family:var(--sans);color:#2B1E22' });
       stage.appendChild(root);
@@ -175,6 +214,7 @@
         list.forEach(function (w) {
           if (!round || round.done || !ref || !ref.found || ref.found[w] || !isWord(w)) return;
           addWord(ref, w); ref.cntEl.textContent = String(round.words.length); ref.scoreEl.textContent = String(scoreOf(round.words));
+          addChip(ref, w);
           setWord(ref, w, 'valid', '+' + pts(w.length)); clearTimeout(fbTimer); fbTimer = setTimeout(function () { if (ref && ref.wordEl) setWord(ref, ''); }, 900);
         });
       }
@@ -193,47 +233,66 @@
 
       /* ---------- pomocné UI ---------- */
       function card(kids, style) { return el('div', { style: 'background:#fff;border:1px solid #EFE2DC;border-radius:20px;box-shadow:0 10px 26px -18px rgba(43,30,34,.45);' + (style || '') }, kids); }
-      function btn(text, onclick, extra) { return el('button', { style: 'all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:16px;background:#BE4668;color:#fff;font:600 16px/1 Inter,system-ui,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent;' + (extra || ''), text: text, onclick: onclick }); }
+      function btn(text, onclick, extra) { return el('button', { style: 'all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:16px;background:#BE4668;box-shadow:0 4px 0 #8F2F4C;color:#fff;font:600 16px/1 Inter,system-ui,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent;' + (extra || ''), text: text, onclick: onclick }); }
       function setBtnState(b, text, disabled) { b.textContent = text; if (disabled) { b.setAttribute('disabled', ''); b.style.opacity = '.55'; b.style.pointerEvents = 'none'; } else { b.removeAttribute('disabled'); b.style.opacity = '1'; b.style.pointerEvents = 'auto'; } }
-      function wordRow(w, dim) {
-        return el('div', { style: 'display:flex;justify-content:space-between;gap:8px;padding:5px 2px;font-size:15px;line-height:1.2;border-bottom:1px solid #F4EAE4;' + (dim ? 'opacity:.38;' : '') }, [
-          el('span', { style: 'font-weight:500;overflow:hidden;text-overflow:ellipsis', text: w }),
-          el('span', { style: 'color:#6E595F;font-weight:600;font-variant-numeric:tabular-nums', text: '+' + pts(w.length) })
-        ]);
-      }
-      function scroller(kids, bottom, maxw) { return el('div', { style: 'flex:1 1 0;min-height:0;width:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:10px 14px ' + (bottom || 18) + 'px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;align-items:center' }, [el('div', { style: 'width:100%;max-width:' + (maxw || 560) + 'px;display:flex;flex-direction:column;gap:12px' }, kids)]); }
-      function sub(t, extra) { return el('div', { style: 'font:600 12px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#9B868B;' + (extra || ''), text: t }); }
+      function chip(w, extra) { var c = el('span', { class: 'sl-chip' }, [el('span', { text: w }), el('i', { text: '+' + pts(w.length) })]); if (extra) c.style.cssText = extra; return c; }
+      function mini(w, size) { var m = el('span', { class: 'sl-mini' }); if (size) m.style.setProperty('--m', size + 'px'); for (var i = 0; i < w.length; i++) m.appendChild(el('b', { text: w.charAt(i) })); return m; }
+      function scroller(kids, bottom, maxw) { return el('div', { style: 'flex:1 1 0;min-height:0;width:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:10px 14px ' + (bottom || 18) + 'px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;align-items:center' }, [el('div', { style: 'width:100%;max-width:' + (maxw || 560) + 'px;display:flex;flex-direction:column;gap:14px' }, kids)]); }
+      function sub(t, extra) { return el('div', { style: 'font:600 12px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7E686E;' + (extra || ''), text: t }); }
+      function sorted(words) { return words.slice().sort(function (a, b) { return pts(b.length) - pts(a.length) || (a < b ? -1 : 1); }); }
 
-      /* ---------- úvod: rozmazaná mřížka + Začít kolo ---------- */
+      /* dřevěná kostka: tělo (stiskne se), písmeno leží nad stopou prstu */
+      function tileEl(ch, i, back) {
+        var t = el('div', { class: 'sl-t', 'data-t': i });
+        var b = el('div', { class: 'sl-b' }), l = el('div', { class: 'sl-ch' }), tint = el('div', { class: 'sl-tint' });
+        if (!back) { b.style.backgroundImage = GRAIN[(i * 7 + 3) % GRAIN.length]; l.textContent = ch; }
+        b.appendChild(tint); t.appendChild(b); t.appendChild(l); t._tint = tint;
+        return t;
+      }
+      function trayEl(g, back) {
+        var n = sideOf(g), tiles = [];
+        var board = el('div', { class: 'sl-board' + (back ? ' sl-back' : ''), style: 'grid-template-columns:repeat(' + n + ',1fr);grid-template-rows:repeat(' + n + ',1fr)' });
+        for (var i = 0; i < g.length; i++) { var t = tileEl(g.charAt(i), i, back); tiles.push(t); board.appendChild(t); }
+        var tray = el('div', { class: 'sl-tray', style: 'width:var(--S);height:var(--S)' }, [board]);
+        tray.style.setProperty('--fs', (0.52 / n).toFixed(4));
+        return { tray: tray, board: board, tiles: tiles };
+      }
+
+      /* ---------- úvod: zavřená krabička kostek + Začít kolo ---------- */
       function buildIntro() {
         var other = v.other, otherDone = v.state.res && v.state.res[other], sec = v.state.sec || SEC();
-        var ghost = el('div', { style: 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;filter:blur(2.5px);opacity:.75;pointer-events:none' });
-        var gb = el('div', { style: 'width:min(100cqw - 40px, 100cqh - 40px, 420px);aspect-ratio:1;display:grid;grid-template-columns:repeat(' + sideOf(v.state.g) + ',1fr);gap:2.4%;padding:2.6%;box-sizing:border-box;background:#EAD9CF;border-radius:26px' });
-        for (var i = 0; i < v.state.g.length; i++) gb.appendChild(el('div', { style: 'border-radius:18%;background:#FFF9EE;box-shadow:0 3px 0 #E4D2C7;display:flex;align-items:center;justify-content:center;font:600 22px/1 Fraunces,Georgia,serif;color:#D9C6BC', text: '?' }));
-        ghost.appendChild(gb);
         var go = btn('Načítám slovník…', onStart, 'width:100%;margin-top:6px');
         go.setAttribute('data-slova', 'start'); setBtnState(go, 'Načítám slovník…', true);
         var msg = el('div', { 'data-slova': 'msg', style: 'font-size:13px;line-height:1.4;color:#B03A2E;text-align:center;font-weight:600;display:none' });
         var retry = el('button', { style: 'all:unset;cursor:pointer;color:#8F2F4C;font:600 14px Inter,sans-serif;text-align:center;padding:8px;display:none', text: 'Slovník se nenačetl — zkusit znovu', onclick: retryDict });
         function rule(ic, html) {
-          return el('div', { style: 'display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.4;color:#4B3A40' }, [
-            el('div', { style: 'flex:0 0 26px;height:26px;border-radius:9px;background:#F7E4E9;display:flex;align-items:center;justify-content:center;font:700 13px/1 Inter,sans-serif;color:#8F2F4C', text: ic }),
+          return el('div', { style: 'display:flex;gap:11px;align-items:flex-start;font-size:13.5px;line-height:1.4;color:#4B3A40' }, [
+            draw(ART[ic], 30, 30),
             el('div', { style: 'flex:1 1 0;padding-top:1px' }, html)
           ]);
         }
         var b = function (t) { return el('b', { style: 'font-weight:700;color:#2B1E22', text: t }); };
-        var info = card([
-          el('div', { style: 'font:600 24px/1.15 Fraunces,Georgia,serif;text-align:center', text: 'Slova' }),
-          el('div', { style: 'margin-top:12px;display:flex;flex-direction:column;gap:9px' }, [
-            rule('🔤', [ui.names[other] + ' dostane ', b('úplně stejná písmena'), '. Vyhrává, kdo uhraje víc bodů.']),
-            rule('⏱', ['Máš ', b(sec + ' vteřin'), '. Táhni prstem po sousedních písmenech (i šikmo), slova od 3 písmen.']),
-            rule('1×', ['Kolo jde ', b('odehrát jen jednou'), '. Čas běží, i když appku zavřeš, a jinde se nezačne znovu.'])
-          ]),
-          otherDone ? el('div', { style: 'font-size:13px;line-height:1.4;color:' + ui.color(other) + ';text-align:center;margin-top:10px;font-weight:600', text: ui.names[other] + ' už ' + (other === 'teri' ? 'hrála' : 'hrál') + '. Kolik uhrál' + (other === 'teri' ? 'a' : '') + ', uvidíš po svém kole.' }) : null,
-          el('div', { style: 'margin-top:14px;display:flex;flex-direction:column;gap:6px' }, [msg, go, retry])
-        ], 'position:relative;padding:18px 18px 14px;width:min(100cqw - 32px, 380px);box-sizing:border-box;max-height:calc(100cqh - 16px);overflow-y:auto');
-        var wrap = el('div', { style: 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center' }, [info]);
-        var box = el('div', { style: 'position:absolute;inset:0' }, [ghost, wrap]);
+        /* název vyložený z kostek na tmavé liště; písmena mřížky se tu neukazují */
+        var rack = el('div', { class: 'sl-plate', style: 'display:flex;justify-content:center;gap:6px;padding:14px 10px 16px;flex:none' });
+        var tl = [-4, 3, -2, 4, -3];
+        'SLOVA'.split('').forEach(function (c, i) {
+          var t = el('span', { style: 'width:clamp(34px,11cqw,50px);height:clamp(36px,11.6cqw,53px);border-radius:10px;background:#F3E4C8 ' + GRAIN[i % GRAIN.length] + ';background-size:100% 100%;box-shadow:0 4px 0 #B08A5C,0 7px 0 rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font:600 clamp(22px,7cqw,31px)/1 Fraunces,Georgia,serif;color:#33242A;transform:rotate(' + tl[i] + 'deg)', text: c });
+          rack.appendChild(t);
+          if (!REDUCED) t.animate([{ transform: 'translateY(-16px) rotate(0deg)', opacity: 0 }, { transform: 'translateY(0) rotate(' + tl[i] + 'deg)', opacity: 1 }], { duration: 260, delay: 60 + i * 60, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'backwards' });
+        });
+        var info = el('div', { style: 'width:min(100cqw - 16px, 412px);max-height:calc(100cqh - 8px);overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:14px;padding:4px 6px 10px;box-sizing:border-box' }, [
+          rack,
+          card([
+            el('div', { style: 'display:flex;flex-direction:column;gap:10px' }, [
+              rule('same', [ui.names[other] + ' dostane ', b('úplně stejná písmena'), '. Vyhrává, kdo uhraje víc bodů.']),
+              rule('watch', ['Máš ', b(sec + ' vteřin'), '. Táhni prstem po sousedních písmenech (i šikmo), slova od 3 písmen.']),
+              rule('once', ['Kolo jde ', b('odehrát jen jednou'), '. Čas běží, i když appku zavřeš, a jinde se nezačne znovu.'])
+            ]),
+            otherDone ? el('div', { style: 'font-size:13px;line-height:1.4;color:' + ui.color(other) + ';text-align:center;margin-top:10px;font-weight:600', text: ui.names[other] + ' už ' + (other === 'teri' ? 'hrála' : 'hrál') + '. Kolik uhrál' + (other === 'teri' ? 'a' : '') + ', uvidíš po svém kole.' }) : null,
+            el('div', { style: 'margin-top:14px;display:flex;flex-direction:column;gap:6px' }, [msg, go, retry])
+          ], 'padding:16px 16px 14px;flex:none')
+        ]);
+        var box = el('div', { style: 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center' }, [info]);
         return { node: box, go: go, retry: retry, msg: msg };
       }
       function refreshIntro() {
@@ -274,14 +333,77 @@
         }, 30);
       }
 
+      /* ---------- rozložení hracího stolu (stejné pro odpočet i hru, ať nic neposkočí) ---------- */
+      function arrange(P) {
+        var W = stage.clientWidth, H = stage.clientHeight; if (!W || !H) return;
+        var wide = W >= 560 && W > H * 1.12, cmp = H < 470, S, st = P.holder.style;
+        if (wide) {
+          S = Math.floor(Math.min(H - 22, W - 280, 660));
+          var side = Math.min(320, W - S - 56);
+          st.flexDirection = 'row'; st.gap = '24px';
+          P.side.style.cssText = 'display:flex;flex-direction:column;gap:12px;width:' + side + 'px;height:' + S + 'px;min-height:0;order:0';
+          P.side.appendChild(P.hud); P.side.appendChild(P.wordEl); P.side.appendChild(P.listEl); P.holder.appendChild(P.tray);
+          P.listEl.style.display = 'flex';
+        } else {
+          var hudH = cmp ? 46 : 56, wordH = cmp ? 34 : 46, gap = cmp ? 4 : 8, listMin = H >= 540 ? 68 : 0;
+          S = Math.floor(Math.min(W - (cmp ? 16 : 20), H - hudH - wordH - listMin - gap * 3 - 14, 660));
+          st.flexDirection = 'column'; st.gap = gap + 'px';
+          P.side.style.cssText = 'display:none';
+          P.holder.appendChild(P.hud); P.holder.appendChild(P.wordEl); P.holder.appendChild(P.tray); P.holder.appendChild(P.listEl);
+          var left = H - hudH - wordH - S - gap * 3 - 18;
+          P.listEl.style.display = left >= 28 ? 'flex' : 'none';
+          P.listEl.style.height = Math.max(0, left) + 'px';
+        }
+        /* je-li dost místa, leží nalezené lístky v mělké misce */
+        var dish = wide || (H - (cmp ? 46 : 56) - (cmp ? 34 : 46) - S - 30) >= 60;
+        P.listEl.style.background = dish ? '#F0E4DD' : 'transparent'; P.listEl.style.boxShadow = dish ? 'inset 0 2px 0 #E0CFC5' : 'none';
+        P.listEl.style.borderRadius = '14px'; P.listEl.style.padding = dish ? '10px 8px' : '2px 0 3px';
+        st.setProperty('--S', S + 'px');
+        P.wordEl.style.height = (cmp && !wide ? 34 : 46) + 'px';
+        P.cmp = cmp && !wide; P.wide = wide;
+        P.hud.style.width = wide ? '100%' : S + 'px'; P.wordEl.style.width = wide ? '100%' : S + 'px';
+        P.listEl.style.width = wide ? '100%' : S + 'px'; P.listEl.style.flex = wide ? '1 1 0' : '0 0 auto';
+        P.timeEl.style.fontSize = P.cmp ? '24px' : '32px';
+      }
+      var ro = null;
+      if (window.ResizeObserver) { ro = new ResizeObserver(function () { if (!destroyed && ref && ref.holder) arrange(ref); }); ro.observe(stage); }
+
+      function buildTable(g, back) {
+        var LAB = 'font:600 11.5px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#C9B2B8;';
+        var NUM = 'font:600 21px/1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums;';
+        var scoreEl = el('div', { 'data-slova': 'score', style: NUM + 'transform-origin:left center', text: round ? String(scoreOf(round.words)) : '0' });
+        var cntEl = el('div', { style: NUM + 'transform-origin:right center', text: round ? String(round.words.length) : '0' });
+        var timeEl = el('div', { 'data-slova': 'time', style: 'font:600 32px/1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums;text-align:center;min-width:3.2ch' });
+        timeEl.textContent = fmt(back ? round.sec * 1000 : round.start + round.sec * 1000 - Date.now());
+        var bar = el('div', { style: 'position:absolute;inset:0;background:#E87A97;transform-origin:left center;transform:scaleX(1)' });
+        var ticks = el('div', { style: 'position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100% / 9 - 2px),#1B1115 calc(100% / 9 - 2px) calc(100% / 9))' });
+        var hud = el('div', { class: 'sl-plate', style: 'box-sizing:border-box;padding:6px 14px 8px;display:flex;flex-direction:column;gap:5px;flex:none;border-radius:16px' }, [
+          el('div', { style: 'display:grid;grid-template-columns:1fr auto 1fr;align-items:center' }, [
+            el('div', { style: 'display:flex;align-items:baseline;gap:7px' }, [el('div', { style: LAB, text: 'Body' }), scoreEl]),
+            timeEl,
+            el('div', { style: 'display:flex;align-items:baseline;gap:7px;justify-content:flex-end' }, [el('div', { style: LAB, text: 'Slov' }), cntEl])
+          ]),
+          el('div', { style: 'position:relative;height:7px;border-radius:4px;background:#1B1115;overflow:hidden' }, [bar, ticks])
+        ]);
+        var wordEl = el('div', { 'data-slova': 'word', style: 'display:flex;align-items:center;justify-content:center;flex-shrink:0;max-width:100%' });
+        var listEl = el('div', { 'data-slova': 'list', 'aria-label': 'Nalezená slova', style: 'display:flex;flex-wrap:wrap;gap:6px 5px;align-content:flex-start;justify-content:center;overflow:hidden;min-height:0;padding:2px 0 3px;box-sizing:border-box' });
+        var T = trayEl(g, back);
+        var side = el('div', { style: 'display:none' });
+        var holder = el('div', { style: 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:4px 0 6px;box-sizing:border-box' }, [side]);
+        return { node: holder, holder: holder, side: side, hud: hud, tray: T.tray, board: T.board, tiles: T.tiles, wordEl: wordEl, listEl: listEl, scoreEl: scoreEl, cntEl: cntEl, timeEl: timeEl, bar: bar };
+      }
+
       /* ---------- odpočet 3-2-1 ---------- */
       function buildCount() {
-        var num = el('div', { style: 'font:600 min(34cqw,40cqh,170px)/1 Fraunces,Georgia,serif;color:#BE4668;font-variant-numeric:tabular-nums' });
-        var box = el('div', { 'data-slova': 'count', style: 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center' }, [
-          el('div', { style: 'font:600 15px/1 Inter,sans-serif;color:#6E595F', text: 'Připrav se…' }), num,
-          el('div', { style: 'font-size:13px;color:#9B868B', text: 'Písmena se ukážou, až doběhne odpočet.' })
-        ]);
-        return { node: box, num: num, last: null };
+        var P = buildTable(round.g, true);
+        var num = el('div', { style: 'font:600 calc(var(--S) * .34)/1 Fraunces,Georgia,serif;color:#BE4668;font-variant-numeric:tabular-nums' });
+        var disc = el('div', { style: 'width:calc(var(--S) * .56);height:calc(var(--S) * .56);border-radius:50%;background:#FBF5F0;box-shadow:0 5px 0 #B9A49B,0 16px 24px -10px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center' }, [num]);
+        P.tray.appendChild(el('div', { style: 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:5' }, [disc]));
+        P.wordEl.appendChild(el('div', { style: 'font:600 15px/1 Inter,sans-serif;color:#6E595F', text: 'Připrav se…' }));
+        P.listEl.appendChild(el('div', { style: 'font-size:13px;line-height:1.35;color:#7E686E;text-align:center', text: 'Písmena se ukážou, až doběhne odpočet.' }));
+        P.node.setAttribute('data-slova', 'count');
+        P.num = num; P.last = null;
+        return P;
       }
       function countTick() {
         cdTimer = 0;
@@ -294,57 +416,53 @@
       }
 
       /* ---------- kolo ---------- */
+      function addChip(P, w) { var c = chip(w); c.setAttribute('data-w', w); P.listEl.insertBefore(c, P.listEl.firstChild); return c; }
       function buildPlay() {
-        var g = round.g, n = sideOf(g), tiles = [], found = {};
-        round.words.forEach(function (w) { found[w] = 1; });
-        var LAB = 'font:600 11.5px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9B868B;margin-bottom:3px;';
-        var scoreEl = el('div', { 'data-slova': 'score', style: 'font:600 24px/1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums;transform-origin:left center', text: String(scoreOf(round.words)) });
-        var scoreLab = el('div', { style: LAB, text: 'Body' });
-        var timeEl = el('div', { 'data-slova': 'time', style: 'font:600 30px/1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums;text-align:center;transition:color .3s;min-width:3.2ch' });
-        timeEl.textContent = fmt(round.start + round.sec * 1000 - Date.now());
-        var cntEl = el('div', { style: 'font:600 24px/1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums;text-align:right', text: String(round.words.length) });
-        var cntLab = el('div', { style: LAB + 'text-align:right', text: 'Slov' });
-        var bar = el('div', { style: 'height:100%;background:#BE4668;border-radius:6px;transform-origin:left center;transform:scaleX(1)' });
-        var hud = el('div', { style: 'width:var(--S);display:flex;flex-direction:column;gap:7px;flex-shrink:0' }, [
-          el('div', { style: 'display:grid;grid-template-columns:1fr auto 1fr;align-items:end' }, [el('div', null, [scoreLab, scoreEl]), timeEl, el('div', null, [cntLab, cntEl])]),
-          el('div', { style: 'height:10px;border-radius:6px;background:#EFE2DC;overflow:hidden' }, [bar])
-        ]);
-        var wordEl = el('div', { 'data-slova': 'word', style: 'height:40px;display:flex;align-items:center;justify-content:center;flex-shrink:0;width:var(--S)' });
-        var board = el('div', { 'data-slova': 'board', style: 'position:relative;width:var(--S);height:var(--S);background:#EAD9CF;border-radius:26px;padding:2.6%;box-sizing:border-box;display:grid;grid-template-columns:repeat(' + n + ',1fr);grid-template-rows:repeat(' + n + ',1fr);gap:' + (n > 4 ? '2.2' : '2.6') + '%;touch-action:none;-webkit-user-select:none;user-select:none;flex-shrink:0;box-shadow:0 18px 36px -22px rgba(43,30,34,.6);transition:background-color .6s' });
-        for (var i = 0; i < g.length; i++) {
-          var t = el('div', { 'data-t': i, style: 'border-radius:18%;background:#FFF9EE;box-shadow:0 3px 0 #E4D2C7;display:flex;align-items:center;justify-content:center;font:600 calc(var(--S) * ' + (0.5 / n).toFixed(4) + ')/1 Fraunces,Georgia,serif;color:#2B1E22;text-transform:uppercase;pointer-events:none;will-change:transform' });
-          t.textContent = g.charAt(i);
-          tiles.push(t); board.appendChild(t);
-        }
+        var found = {};
+        var P = buildTable(round.g, false);
+        round.words.forEach(function (w) { found[w] = 1; addChip(P, w); });
         var svgNS = 'http://www.w3.org/2000/svg';
-        var svg = document.createElementNS(svgNS, 'svg'); svg.setAttribute('style', 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible');
-        var line = document.createElementNS(svgNS, 'polyline');
-        line.setAttribute('fill', 'none'); line.setAttribute('stroke-linecap', 'round'); line.setAttribute('stroke-linejoin', 'round'); line.setAttribute('stroke', 'rgba(190,70,104,.7)');
-        svg.appendChild(line); board.appendChild(svg);
-        var holder = el('div', { style: 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:4px 12px 6px;box-sizing:border-box;--S:min(100cqw - 24px, 100cqh - 122px, 540px)' }, [hud, wordEl, board]);
-        var P = { node: holder, tiles: tiles, board: board, svg: svg, line: line, wordEl: wordEl, scoreEl: scoreEl, cntEl: cntEl, timeEl: timeEl, bar: bar, found: found, kind: null };
+        var svg = document.createElementNS(svgNS, 'svg'); svg.setAttribute('class', 'sl-svg');
+        /* stuha: stín, tělo a světlý steh */
+        function path(tag, extra) { var n = document.createElementNS(svgNS, tag); n.setAttribute('fill', 'none'); n.setAttribute('stroke-linecap', 'round'); n.setAttribute('stroke-linejoin', 'round'); if (extra) n.setAttribute('style', extra); svg.appendChild(n); return n; }
+        var shade = path('polyline', 'stroke:#2A0E17;stroke-opacity:.34'), line = path('polyline', 'stroke-opacity:.9'), stitch = path('polyline', 'stroke:#FFF3E4;stroke-opacity:.8'), knot = path('circle', 'display:none');
+        P.board.appendChild(svg);
+        P.board.setAttribute('data-slova', 'board');
+        P.svg = svg; P.line = line; P.shade = shade; P.stitch = stitch; P.knot = knot; P.found = found; P.kind = null;
         setWord(P, '');
         bindSwipe(P);
+        /* kostky se po odpočtu otočí lícem nahoru */
+        if (!REDUCED && Date.now() - round.start < 600) {
+          var n = sideOf(round.g);
+          P.tiles.forEach(function (t, i) { t.animate([{ transform: 'scale(.1,.96)', opacity: 0 }, { transform: 'scale(1,1)', opacity: 1 }], { duration: 170, delay: ((i / n | 0) + i % n) * 22, easing: 'ease-out', fill: 'backwards' }); });
+        }
         return P;
       }
       /* stavy slova: idle | live | valid | dup | bad | short */
-      var KIND = {
-        live: { c: '#2B1E22', bg: 'transparent', line: 'rgba(190,70,104,.75)', tile: '#F7D5DF' },
-        short: { c: '#9B868B', bg: 'transparent', line: 'rgba(190,70,104,.75)', tile: '#F7D5DF' },
-        valid: { c: '#2E7A52', bg: '#DDF0E4', line: 'rgba(60,140,98,.9)', tile: '#CFE7D8' },
-        dup: { c: '#9A6B00', bg: '#FBEFC8', line: 'rgba(214,160,30,.9)', tile: '#FBE7A6' },
-        bad: { c: '#B03A2E', bg: '#F9E1DD', line: 'rgba(192,57,43,.7)', tile: '#F6C9C3' }
-      };
+      function kindOf(k) {
+        var mine = v.me === 'teri';
+        var live = { c: '#FBF5F0', bg: '#33242A', line: mine ? '#BE4668' : '#3F6C8F', tile: mine ? '#F6CBD6' : '#C9DCEB' };
+        if (k === 'valid') return { c: '#fff', bg: '#2F7A50', line: '#2F7A50', tile: '#C5E3CB', ic: 'ok' };
+        if (k === 'dup') return { c: '#3D2B00', bg: '#EDBB47', line: '#C58A10', tile: '#FADF8E', ic: 'dup' };
+        if (k === 'bad') return { c: '#fff', bg: '#A93327', line: '#A93327', tile: '#F2B4AB', ic: 'bad' };
+        if (k === 'short') { live.c = '#D9C4CA'; }
+        return live;
+      }
       function setWord(P, txt, kind, tag) {
         P.wordEl.textContent = '';
-        if (!txt) { P.wordEl.appendChild(el('span', { style: 'font:500 14px Inter,sans-serif;color:#B9A8AC', text: 'táhni prstem po písmenech' })); P.kind = null; return; }
-        var K = KIND[kind || 'live'];
-        var pill = el('span', { 'data-kind': kind || 'live', style: 'display:flex;align-items:center;gap:10px;padding:0 14px;height:38px;border-radius:15px;background:' + K.bg + ';color:' + K.c + ';transition:background-color .12s;max-width:100%;box-sizing:border-box' }, [
-          el('span', { style: 'font:600 27px/1 Fraunces,Georgia,serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:clip', text: txt }),
-          tag ? el('span', { style: 'font:700 15px Inter,sans-serif;letter-spacing:0;white-space:nowrap', text: tag }) : null
+        if (!txt) { P.wordEl.appendChild(el('span', { style: 'font:500 14px Inter,sans-serif;color:#7E686E', text: 'táhni prstem po písmenech' })); P.kind = null; return; }
+        var K = kindOf(kind || 'live'), long = txt.length > 7;
+        var pill = el('span', { 'data-kind': kind || 'live', style: 'display:flex;align-items:center;gap:' + (long ? 6 : 9) + 'px;padding:0 ' + (long ? 9 : 14) + 'px;height:100%;max-height:42px;border-radius:12px;background:' + K.bg + ';color:' + K.c + ';max-width:100%;box-sizing:border-box;box-shadow:0 3px 0 rgba(30,18,23,.45)' }, [
+          K.ic ? draw(ART[K.ic], 20, 20) : null,
+          el('span', { style: 'font:600 ' + (long ? 21 : 25) + 'px/1 Fraunces,Georgia,serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:clip;min-width:0' + (kind === 'bad' ? ';text-decoration:line-through;text-decoration-thickness:2.5px' : ''), text: txt }),
+          tag ? el('span', { style: 'font:700 ' + (long ? 12.5 : 15) + 'px Inter,sans-serif;letter-spacing:0;white-space:nowrap', text: tag }) : null
         ]);
         P.wordEl.appendChild(pill);
-        if (kind === 'valid' && P.kind !== 'valid' && !REDUCED) pill.animate([{ transform: 'scale(.92)' }, { transform: 'scale(1.06)', offset: .6 }, { transform: 'scale(1)' }], { duration: 200 });
+        if (!REDUCED) {
+          if (kind === 'valid' && P.kind !== 'valid') pill.animate([{ transform: 'scale(.9)' }, { transform: 'scale(1.07)', offset: .6 }, { transform: 'scale(1)' }], { duration: 200 });
+          else if (kind === 'bad') pill.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-11px)' }, { transform: 'translateX(10px)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 360 });
+          else if (kind === 'dup') pill.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1,.9)' }, { transform: 'scale(.95,1.05)' }, { transform: 'scale(1)' }], { duration: 300 });
+        }
         P.kind = kind || 'live';
       }
       function geometry(P) {
@@ -355,17 +473,22 @@
       }
       function hitTile(G, x, y, rad) { var best = -1, bd = rad * rad; for (var i = 0; i < G.c.length; i++) { var dx = G.c[i].x - x, dy = G.c[i].y - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } } return best; }
       function drawPath(P, G, path, color, target) {
-        var pts = path.map(function (i) { return G.c[i].x.toFixed(1) + ',' + G.c[i].y.toFixed(1); }).join(' ');
-        var ln = target || P.line;
-        ln.setAttribute('points', pts); ln.setAttribute('stroke-width', (G.tile * (target ? 0.17 : 0.13)).toFixed(1));
-        if (color) ln.setAttribute('stroke', color);
+        var pts = '';
+        for (var k = 0; k < path.length; k++) { var c = G.c[path[k]]; pts += c.x.toFixed(1) + ',' + c.y.toFixed(1) + ' '; }
+        if (target) { target.setAttribute('points', pts); target.setAttribute('stroke-width', (G.tile * 0.2).toFixed(1)); if (color) target.setAttribute('stroke', color); return; }
+        var w = G.tile * 0.2;
+        P.shade.setAttribute('points', pts); P.shade.setAttribute('stroke-width', (w + 2).toFixed(1)); P.shade.setAttribute('transform', 'translate(0 ' + (G.tile * 0.06).toFixed(1) + ')');
+        P.line.setAttribute('points', pts); P.line.setAttribute('stroke-width', w.toFixed(1));
+        P.stitch.setAttribute('points', pts); P.stitch.setAttribute('stroke-width', '1.6'); P.stitch.setAttribute('stroke-dasharray', '5 6');
+        if (color) { P.line.setAttribute('stroke', color); P.knot.setAttribute('fill', color); }
+        if (path.length) { var e = G.c[path[path.length - 1]]; P.knot.setAttribute('cx', e.x.toFixed(1)); P.knot.setAttribute('cy', e.y.toFixed(1)); P.knot.setAttribute('r', (w * 0.72).toFixed(1)); P.knot.style.display = ''; }
+        else { P.knot.style.display = 'none';  }
       }
       function paintTiles(P, path, tint) {
+        if (tint) P.board.style.setProperty('--on', tint);
         for (var i = 0; i < P.tiles.length; i++) {
           var on = path.indexOf(i) >= 0, t = P.tiles[i];
-          t.style.background = on ? (tint || '#F7D5DF') : '#FFF9EE';
-          t.style.transform = on ? 'scale(.94)' : 'none';
-          t.style.transition = 'transform .08s, background-color .08s';
+          if (t._on !== on) { t._on = on; if (on) t.classList.add('on'); else t.classList.remove('on'); }
         }
       }
       function bindSwipe(P) {
@@ -392,7 +515,7 @@
           return { w: w, kind: 'live' };
         }
         function upd() {
-          var c = curKind(), K = KIND[c.kind];
+          var c = curKind(), K = kindOf(c.kind);
           drawPath(P, G, path, K.line); paintTiles(P, path, K.tile);
           if (c.kind === 'valid' && P.kind !== 'valid') api.haptic(7);
           setWord(P, c.w, c.kind, c.kind === 'valid' ? '+' + pts(c.w.length) : (c.kind === 'dup' ? 'už máš' : ''));
@@ -434,17 +557,22 @@
         board.addEventListener('contextmenu', function (e) { e.preventDefault(); });
         P.cancelSwipe = function () { pid = null; path = []; last = null; if (G) { drawPath(P, G, [], null); paintTiles(P, []); } };
       }
-      function flash(P, G, idxs, color, tint, shake) {
+      /* zpětná vazba na kostkách; kromě barvy se liší i pohybem: uznané poskočí po řadě, opakované se jen stisknou, neuznané se zatřesou */
+      function flash(P, G, idxs, color, tint, how) {
         var ln = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
         ln.setAttribute('fill', 'none'); ln.setAttribute('stroke-linecap', 'round'); ln.setAttribute('stroke-linejoin', 'round');
+        if (how === 'shake') ln.setAttribute('stroke-dasharray', '2 ' + (G.tile * 0.34).toFixed(0));
         drawPath(P, G, idxs, color, ln); P.svg.appendChild(ln);
-        var a = ln.animate([{ opacity: 1 }, { opacity: 1, offset: 0.45 }, { opacity: 0 }], { duration: 650, easing: 'ease-out' });
+        var a = ln.animate([{ opacity: .9 }, { opacity: .9, offset: 0.45 }, { opacity: 0 }], { duration: 620, easing: 'ease-out' });
         a.onfinish = function () { if (ln.parentNode) ln.parentNode.removeChild(ln); };
         idxs.forEach(function (i, k) {
           var t = P.tiles[i];
-          t.animate([{ backgroundColor: tint }, { backgroundColor: tint, offset: 0.5 }, { backgroundColor: '#FFF9EE' }], { duration: 650, easing: 'ease-out' });
-          if (shake) t.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(3px)' }, { transform: 'translateX(0)' }], { duration: 340 });
-          else t.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)', offset: 0.35 }, { transform: 'scale(1)' }], { duration: 320, delay: k * 24 });
+          t._tint.style.background = tint; t._tint.style.mixBlendMode = 'multiply';
+          t._tint.animate([{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], { duration: 620, easing: 'ease-out' });
+          if (REDUCED) return;
+          if (how === 'shake') t.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(3px)' }, { transform: 'translateX(0)' }], { duration: 340 });
+          else if (how === 'press') t.animate([{ transform: 'scale(1)' }, { transform: 'scale(.9)', offset: 0.3 }, { transform: 'scale(1)', offset: .55 }, { transform: 'scale(.94)', offset: .75 }, { transform: 'scale(1)' }], { duration: 380 });
+          else t.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-16%) scale(1.06)', offset: 0.45 }, { transform: 'translateY(0)' }], { duration: 300, delay: k * 32, easing: 'ease-out' });
         });
       }
       function submit(P, G, idxs) {
@@ -452,36 +580,50 @@
         var tok = ++fbTok;
         function clearLater() { clearTimeout(fbTimer); fbTimer = setTimeout(function () { if (tok === fbTok) setWord(P, ''); }, 900); }
         if (w.length < MINLEN) { setWord(P, w, 'short', 'moc krátké'); clearLater(); return; }
-        if (P.found[w]) { setWord(P, w, 'dup', 'už máš'); flash(P, G, idxs, 'rgba(232,178,58,.65)', '#FBE7A6', false); api.haptic(8); clearLater(); return; }
+        if (P.found[w]) {
+          setWord(P, w, 'dup', 'už máš'); flash(P, G, idxs, '#C58A10', '#F6D36B', 'press'); api.haptic(8); clearLater();
+          var had = P.listEl.querySelector('[data-w="' + w + '"]');
+          if (had && !REDUCED) had.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.24) rotate(-3deg)', offset: .35 }, { transform: 'scale(1) rotate(0deg)' }], { duration: 420 });
+          return;
+        }
         if (!DICT) { if (!dictErr && pend.indexOf(w) < 0) pend.push(w); setWord(P, w, 'short', dictErr ? 'slovník chybí' : 'ověřím…'); clearLater(); return; }
-        if (!isWord(w)) { setWord(P, w, 'bad', 'není ve slovníku'); flash(P, G, idxs, 'rgba(192,57,43,.5)', '#F6C9C3', true); api.haptic(25); clearLater(); return; }
+        if (!isWord(w)) { setWord(P, w, 'bad', 'není ve slovníku'); flash(P, G, idxs, '#A93327', '#EF9B90', 'shake'); api.haptic(25); clearLater(); return; }
         /* nové platné slovo */
         addWord(P, w);
         var p = pts(w.length);
         setWord(P, w, 'valid', '+' + p);
-        flash(P, G, idxs, 'rgba(78,143,107,.6)', '#CFE7D8', false);
+        flash(P, G, idxs, '#2F7A50', '#AEDBB8', 'hop');
         api.haptic(14);
         P.cntEl.textContent = String(round.words.length);
-        flyPoints(P, G, idxs, p);
+        flyWord(P, w);
         clearLater();
       }
-      function flyPoints(P, G, idxs, p) {
-        var sr = stage.getBoundingClientRect(), br = P.board.getBoundingClientRect(), tr = P.scoreEl.getBoundingClientRect();
-        var mid = idxs[(idxs.length / 2) | 0], x0 = br.left - sr.left + G.c[mid].x, y0 = br.top - sr.top + G.c[mid].y;
-        var x1 = tr.left - sr.left + tr.width / 2, y1 = tr.top - sr.top + tr.height / 2;
-        var f = el('div', { style: 'position:absolute;left:0;top:0;z-index:5;pointer-events:none;font:700 26px/1 Fraunces,Georgia,serif;color:#4E8F6B;text-shadow:0 2px 0 #fff, 0 0 8px #fff;will-change:transform,opacity', text: '+' + p });
+      function bumpScore(P) {
+        if (!ref || ref.scoreEl !== P.scoreEl) return;
+        P.scoreEl.textContent = String(scoreOf(round ? round.words : []));
+        if (!REDUCED) P.scoreEl.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.45)' }, { transform: 'scale(1)' }], { duration: 300 });
+      }
+      /* slovo odletí jako lístek do seznamu (když na seznam není místo, do počítadla slov) */
+      function flyWord(P, w) {
+        var c = addChip(P, w);
+        if (REDUCED) { bumpScore(P); return; }
+        var sr = stage.getBoundingClientRect(), from = P.wordEl.getBoundingClientRect();
+        var listed = P.listEl.style.display !== 'none', to = (listed ? c : P.cntEl).getBoundingClientRect();
+        var f = chip(w, 'position:absolute;left:0;top:0;z-index:5;pointer-events:none;will-change:transform,opacity');
         stage.appendChild(f);
+        var fw = f.offsetWidth, fh = f.offsetHeight;
+        var x0 = from.left - sr.left + from.width / 2 - fw / 2, y0 = from.top - sr.top + from.height / 2 - fh / 2;
+        var x1 = to.left - sr.left + to.width / 2 - fw / 2, y1 = to.top - sr.top + to.height / 2 - fh / 2;
+        if (listed) c.style.opacity = '0';
         var a = f.animate([
-          { transform: 'translate(' + (x0 - 14) + 'px,' + (y0 - 14) + 'px) scale(.7)', opacity: 0 },
-          { transform: 'translate(' + (x0 - 14) + 'px,' + (y0 - 40) + 'px) scale(1.25)', opacity: 1, offset: 0.25 },
-          { transform: 'translate(' + (x1 - 12) + 'px,' + (y1 - 14) + 'px) scale(.8)', opacity: 1 }
-        ], { duration: 620, easing: 'cubic-bezier(.4,0,.2,1)' });
-        a.onfinish = function () {
+          { transform: 'translate(' + x0 + 'px,' + y0 + 'px) scale(1.25)', opacity: 0 },
+          { transform: 'translate(' + x0 + 'px,' + (y0 - 6) + 'px) scale(1.4) rotate(-4deg)', opacity: 1, offset: 0.3 },
+          { transform: 'translate(' + x1 + 'px,' + y1 + 'px) scale(' + (listed ? 1 : .5) + ')', opacity: 1 }
+        ], { duration: 560, easing: 'cubic-bezier(.45,0,.25,1)' });
+        a.onfinish = a.oncancel = function () {
           if (f.parentNode) f.parentNode.removeChild(f);
-          if (ref && ref.scoreEl === P.scoreEl) {
-            P.scoreEl.textContent = String(scoreOf(round ? round.words : []));
-            P.scoreEl.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)', color: '#4E8F6B' }, { transform: 'scale(1)' }], { duration: 300 });
-          }
+          c.style.opacity = '';
+          bumpScore(P);
         };
       }
 
@@ -498,16 +640,29 @@
           var low = rem <= 10000;
           if (low !== ref.low) {
             ref.low = low;
-            ref.bar.style.background = low ? '#D6453D' : '#BE4668';
-            ref.timeEl.style.color = low ? '#D6453D' : '#2B1E22';
-            ref.board.style.background = low ? '#E6CFC6' : '#EAD9CF';
-            if (low && !REDUCED) {      /* posledních 10 s: jemně pulzující červený lem plochy (nepřekáží, neblokuje dotyk) */
-              var gl = el('div', { 'data-slova': 'glow', style: 'position:absolute;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 44px 4px rgba(214,69,61,.30);opacity:0' });
-              root.appendChild(gl); ref.glow = gl;
-              gl.animate([{ opacity: 0.15 }, { opacity: 1 }], { duration: 650, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
+            ref.bar.style.background = low ? '#FF5F52' : '#E87A97';
+            ref.timeEl.style.color = low ? '#FF8A7E' : '#FBF5F0';
+            if (low) {      /* posledních 10 s: červený lem krabičky, s pohybem tepe po vteřinách */
+              var gl = el('div', { class: 'sl-rim', 'data-slova': 'glow' });
+              ref.tray.appendChild(gl); ref.glow = gl;
+              if (!REDUCED) gl.animate([{ opacity: 1 }, { opacity: .25 }], { duration: 1000, iterations: Infinity, easing: 'ease-out' });
             }
           }
-          if (low) { var sec = Math.ceil(rem / 1000); if (sec !== ref.lastSec) { ref.lastSec = sec; if (!REDUCED) ref.timeEl.animate([{ transform: 'scale(1.22)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' }); if (sec <= 3) api.haptic(10); } }
+          if (low) {
+            var sec = Math.ceil(rem / 1000);
+            if (sec !== ref.lastSec) {
+              ref.lastSec = sec;
+              if (!REDUCED) {
+                ref.timeEl.animate([{ transform: 'scale(1.28)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' });
+                if (sec <= 5) {
+                  var gn = el('div', { class: 'sl-ghostn', text: String(sec) }); ref.tray.appendChild(gn);
+                  var ga = gn.animate([{ opacity: .34, transform: 'scale(1.3)' }, { opacity: .2, transform: 'scale(1)', offset: .35 }, { opacity: 0, transform: 'scale(.92)' }], { duration: 800, easing: 'ease-out' });
+                  ga.onfinish = ga.oncancel = (function (n) { return function () { if (n.parentNode) n.parentNode.removeChild(n); }; })(gn);
+                }
+              }
+              if (sec <= 3) api.haptic(10);
+            }
+          }
         }
         raf = requestAnimationFrame(tick);
       }
@@ -517,10 +672,14 @@
         if (ref && ref.cancelSwipe) ref.cancelSwipe();
         round.done = true; writeLS();
         if (!resumed && ref && ref.node) {
-          if (ref.glow && ref.glow.parentNode) ref.glow.parentNode.removeChild(ref.glow);
-          var ov = el('div', { 'data-slova': 'timeup', style: 'position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;background:rgba(251,245,240,.72);font:600 46px/1 Fraunces,Georgia,serif;color:#BE4668', text: 'Čas!' });
+          var plaque = el('div', { class: 'sl-plate', style: 'font:600 46px/1 Fraunces,Georgia,serif;padding:22px 40px 24px', text: 'Čas!' });
+          var shadeEl = el('div', { style: 'position:absolute;inset:0;background:#FBF5F0;opacity:.6' });
+          var ov = el('div', { 'data-slova': 'timeup', style: 'position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center' }, [shadeEl, el('div', { style: 'position:relative' }, [plaque])]);
           stage.appendChild(ov);
-          ov.animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 220, easing: 'ease-out', fill: 'forwards' });
+          if (!REDUCED) {
+            shadeEl.animate([{ opacity: 0 }, { opacity: .6 }], { duration: 200 });
+            plaque.animate([{ opacity: 0, transform: 'translateY(-60px) rotate(-7deg)' }, { opacity: 1, transform: 'translateY(6px) rotate(1.500deg)', offset: .7 }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' });
+          }
           api.haptic(30);
           setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); doCommit(); }, 900);
         } else doCommit();
@@ -566,63 +725,75 @@
       }
       function buildWait() {
         var me = v.me, r = myRes(), o = v.other;
-        var list = r.words.slice().sort(function (a, b) { return pts(b.length) - pts(a.length) || (a < b ? -1 : 1); });
-        var head = card([
-          sub('Tvoje kolo', 'text-align:center'),
-          el('div', { 'data-slova': 'myscore', style: 'font:600 56px/1.05 Fraunces,Georgia,serif;text-align:center;margin-top:6px;color:' + ui.color(me), text: String(r.score) }),
-          el('div', { style: 'text-align:center;font-size:14px;color:#6E595F;margin-top:2px', text: bodu(r.score) + ' · ' + r.words.length + ' ' + slov(r.words.length) }),
-          el('div', { 'data-slova': 'oppstate', style: 'text-align:center;font-size:14px;line-height:1.4;margin-top:12px;font-weight:600;color:' + ui.color(o), text: oppState() })
-        ], 'padding:20px 18px 18px');
-        var rows = list.length ? card(list.map(function (w) { return wordRow(w); }), 'padding:8px 16px') : null;
-        return { node: el('div', { style: 'position:absolute;inset:0;display:flex' }, [scroller([head, rows ? sub('Tvoje slova', 'margin:4px 4px 0') : null, rows])]) };
+        var list = sorted(r.words);
+        var accent = me === 'teri' ? '#F08AA6' : '#93C0E4';
+        var head = el('div', { class: 'sl-plate', style: 'padding:18px 18px 20px;text-align:center' }, [
+          sub('Tvoje kolo', 'color:#C9B2B8'),
+          el('div', { 'data-slova': 'myscore', style: 'font:600 64px/1.05 Fraunces,Georgia,serif;margin-top:8px;color:' + accent, text: String(r.score) }),
+          el('div', { style: 'font-size:14px;color:#E4D5D9;margin-top:2px', text: bodu(r.score) + ' · ' + r.words.length + ' ' + slov(r.words.length) })
+        ]);
+        /* soupeřova zavřená krabička — žádná slova ani body */
+        var opp = card([
+          draw('<rect x="3" y="9" width="26" height="17" rx="4" fill="#20151A"/><rect x="3" y="6" width="26" height="17" rx="4" fill="#33242A"/><path d="M10 14.500h12" stroke="' + ui.color(o) + '" stroke-width="3"/>', 40, 40, '0 0 32 32'),
+          el('div', { 'data-slova': 'oppstate', style: 'flex:1 1 0;font-size:14px;line-height:1.4;font-weight:600;color:' + ui.color(o), text: oppState() })
+        ], 'padding:12px 14px;display:flex;align-items:center;gap:12px');
+        var rows = list.length ? el('div', { style: 'display:flex;flex-wrap:wrap;justify-content:center;gap:9px 7px;padding:0 2px 4px' }, list.map(function (w) { return chip(w); })) : null;
+        if (rows && !REDUCED) Array.prototype.forEach.call(rows.childNodes, function (n, i) { n.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 220, delay: 120 + Math.min(i * 35, 700), easing: 'ease-out', fill: 'backwards' }); });
+        return { node: el('div', { style: 'position:absolute;inset:0;display:flex' }, [scroller([head, opp, rows ? sub('Tvoje slova', 'text-align:center;margin:2px 0 -4px') : null, rows])]) };
       }
 
-      /* závěrečné srovnání: velké součty nahoře (lepí se), pod nimi slova — jen jeden našel = barva hráče, oba = bledě */
+      /* závěrečné srovnání: součty na tmavé liště, nejdelší slova, jedinečná slova po hráčích, společná zvlášť, co šlo najít */
       function buildDone() {
         var s = v.state, T = s.res.teri || { score: 0, words: [] }, M = s.res.miki || { score: 0, words: [] };
         var tset = {}, mset = {}; T.words.forEach(function (w) { tset[w] = 1; }); M.words.forEach(function (w) { mset[w] = 1; });
-        var shared = 0; T.words.forEach(function (w) { if (mset[w]) shared++; });
+        var both = sorted(T.words.filter(function (w) { return mset[w]; }));
         var R = { teri: T, miki: M }, SET = { teri: tset, miki: mset }, winner = v.winner, counters = [];
+        var LIGHT = { teri: '#F6A8BD', miki: '#A8CDEB' };
         function side(who) {
-          var win = winner === who, sc = el('div', { 'data-slova': 'score-' + who, style: 'font:600 clamp(36px,10cqh,60px)/1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums;color:' + ui.color(who) + ';margin:6px 0 4px;transform-origin:center', text: REDUCED ? String(R[who].score) : '0' });
+          var win = winner === who, sc = el('div', { 'data-slova': 'score-' + who, style: 'font:600 clamp(38px,10cqh,60px)/1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums;color:' + LIGHT[who] + ';margin:5px 0 3px;transform-origin:center', text: REDUCED ? String(R[who].score) : '0' });
           counters.push({ el: sc, to: R[who].score, win: win });
-          return el('div', { 'data-slova': 'side-' + who, style: 'text-align:center;padding:9px 4px 8px;border-radius:18px;background:' + (win ? ui.light(who) : 'transparent') + ';' + (win ? 'box-shadow:0 0 0 2px ' + ui.color(who) + ' inset' : 'box-shadow:0 0 0 1px #EFE2DC inset') }, [
-            el('div', { style: 'font:700 12px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:' + ui.color(who), text: ui.names[who] + (win ? ' 🏆' : '') }),
+          return el('div', { 'data-slova': 'side-' + who, style: 'position:relative;text-align:center;padding:9px 4px 8px;border-radius:13px;background:' + (win ? '#4A3440' : 'transparent') + ';box-shadow:' + (win ? '0 3px 0 ' + ui.color(who) : 'none') }, [
+            el('div', { style: 'display:flex;gap:5px;align-items:center;justify-content:center;font:700 12px/16px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:' + LIGHT[who] }, [el('span', { text: ui.names[who] }), win ? draw(ART.cup, 16, 16) : null]),
             sc,
-            el('div', { style: 'font-size:12px;color:#6E595F', text: R[who].words.length + ' ' + slov(R[who].words.length) })
+            el('div', { style: 'font-size:12px;color:#D9C4CA', text: R[who].words.length + ' ' + slov(R[who].words.length) })
           ]);
         }
         var diff = Math.abs(T.score - M.score);
         var mid = el('div', { style: 'text-align:center;min-width:54px' }, [
-          el('div', { style: 'font:600 13px/1 Inter,sans-serif;color:#9B868B', text: winner === 'draw' ? 'remíza' : 'vs' }),
-          winner === 'draw' ? null : el('div', { style: 'font:700 12px/1.2 Inter,sans-serif;color:#6E595F;margin-top:6px', text: '+' + diff })
+          el('div', { style: 'font:600 13px/1 Inter,sans-serif;color:#C9B2B8', text: winner === 'draw' ? 'remíza' : 'vs' }),
+          winner === 'draw' ? null : el('div', { style: 'font:700 12px/1.2 Inter,sans-serif;color:#FBF5F0;margin-top:6px', text: '+' + diff })
         ]);
-        var head = el('div', { 'data-slova': 'head', style: 'position:sticky;top:0;z-index:3;width:100%;box-sizing:border-box;background:#FBF5F0;padding:10px 14px 8px;display:flex;justify-content:center' }, [
-          el('div', { style: 'width:100%;max-width:720px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px' }, [side('teri'), mid, side('miki')])
+        var head = el('div', { 'data-slova': 'head', style: 'position:sticky;top:0;z-index:3;width:100%;box-sizing:border-box;background:#FBF5F0;padding:6px 14px 10px;display:flex;justify-content:center' }, [
+          el('div', { class: 'sl-plate', style: 'width:100%;max-width:720px;box-sizing:border-box;padding:6px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px' }, [side('teri'), mid, side('miki')])
         ]);
         var rowsAll = [];
+        function track(n) { rowsAll.push({ el: n, op: 1 }); return n; }
+        /* nejdelší slovo každého, vyložené z kostek */
+        function longest(who) {
+          var w = R[who].words.slice().sort(function (a, b) { return b.length - a.length || (a < b ? -1 : 1); })[0];
+          return el('div', { 'data-slova': 'long-' + who, style: 'display:flex;align-items:center;gap:10px;min-height:26px' }, [
+            el('span', { style: 'flex:0 0 36px;font:700 12px/1 Inter,sans-serif;color:' + ui.color(who), text: ui.names[who] }),
+            w ? track(mini(w, w.length > 8 ? 18 : 22)) : el('span', { style: 'font-size:13px;color:#7E686E', text: 'nic' }),
+            w ? el('span', { style: 'margin-left:auto;font:600 12px/1 Inter,sans-serif;color:#6E595F;white-space:nowrap', text: '+' + pts(w.length) }) : null
+          ]);
+        }
+        var longBox = card([sub('Nejdelší slovo', 'margin-bottom:11px'), el('div', { style: 'display:flex;flex-direction:column;gap:9px' }, [longest('teri'), longest('miki')])], 'padding:13px 12px 12px');
         function col(who) {
           var oset = SET[who === 'teri' ? 'miki' : 'teri'];
-          var list = R[who].words.slice().sort(function (a, b) { return pts(b.length) - pts(a.length) || (a < b ? -1 : 1); });
+          var list = sorted(R[who].words.filter(function (w) { return !oset[w]; }));
           var rows = list.map(function (w) {
-            var uniq = !oset[w];
-            var row = el('div', { 'data-slova': uniq ? 'uniq' : 'shared', style: 'display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 9px;border-radius:11px;font-size:15px;line-height:1.2;' + (uniq ? 'background:' + ui.light(who) + ';color:' + ui.color(who) + ';font-weight:700' : 'color:#2B1E22;opacity:.38;font-weight:500') }, [
+            return track(el('div', { 'data-slova': 'uniq', style: 'display:flex;justify-content:space-between;gap:6px;align-items:center;padding:6px 8px;border-radius:8px;font-size:15px;line-height:1.2;background:' + ui.light(who) + ';color:#2B1E22;font-weight:600;box-shadow:inset 3px 0 0 ' + ui.color(who) }, [
               el('span', { style: 'overflow:hidden;text-overflow:ellipsis', text: w }),
-              el('span', { style: 'font-weight:700;font-variant-numeric:tabular-nums;opacity:.85', text: '+' + pts(w.length) })
-            ]);
-            rowsAll.push({ el: row, op: uniq ? 1 : 0.38 });
-            return row;
+              el('span', { style: 'font-weight:700;font-size:12px;font-variant-numeric:tabular-nums;color:' + ui.color(who), text: '+' + pts(w.length) })
+            ]));
           });
-          return el('div', { 'data-slova': 'col-' + who, style: 'flex:1 1 0;min-width:0;background:#fff;border:1px solid #EFE2DC;border-top:4px solid ' + ui.color(who) + ';border-radius:16px;padding:8px 6px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px' }, list.length ? rows : [el('div', { style: 'text-align:center;color:#9B868B;font-size:13px;padding:10px 0', text: 'nic' })]);
+          return el('div', { 'data-slova': 'col-' + who, style: 'flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px' }, [sub('Jen ' + ui.names[who], 'color:' + ui.color(who) + ';margin:0 2px 3px')].concat(list.length ? rows : [el('div', { style: 'color:#7E686E;font-size:13px;padding:6px 2px', text: 'nic' })]));
         }
-        var kids = [
-          el('div', { style: 'display:flex;gap:10px;align-items:flex-start' }, [col('teri'), col('miki')]),
-          el('div', { style: 'display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:12px;color:#6E595F' }, [
-            el('span', { style: 'color:' + ui.color('teri') + ';font-weight:600', text: '● jen ' + ui.names.teri }),
-            el('span', { style: 'color:' + ui.color('miki') + ';font-weight:600', text: '● jen ' + ui.names.miki }),
-            el('span', { style: 'color:#9B868B', text: '○ bledě: našli oba' + (shared ? ' (' + shared + ')' : '') })
-          ])
-        ];
+        var sharedBox = card([
+          sub('Našli oba' + (both.length ? ' (' + both.length + ')' : ''), 'margin-bottom:10px'),
+          both.length ? el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px 6px' }, both.map(function (w) { var c = track(chip(w, 'background:#EDE3DE;box-shadow:0 2px 0 #CBB9B1')); c.setAttribute('data-slova', 'shared'); return c; })) : el('div', { style: 'font-size:13px;color:#7E686E', text: 'nic' })
+        ], 'padding:13px 12px');
+        var kids = [longBox, card([el('div', { style: 'display:flex;gap:10px;align-items:flex-start' }, [col('teri'), col('miki')])], 'padding:13px 10px 12px'), sharedBox];
         /* Co šlo najít */
         var best = el('div', { 'data-slova': 'best', style: 'display:flex;flex-wrap:wrap;gap:8px;justify-content:center' });
         var bestBox = card([sub('Co šlo najít', 'text-align:center;margin-bottom:10px'), best], 'padding:14px 12px');
@@ -630,19 +801,18 @@
           var all = solveCached(s.g), pick = pickBest(all, 10);
           pick.forEach(function (w) {
             var t = !!tset[w], m = !!mset[w], tag = t && m ? '✓✓' : (t ? '✓ ' + ui.names.teri : (m ? '✓ ' + ui.names.miki : '')), none = !t && !m;
-            var tc = t && m ? '#4E8F6B' : (t ? ui.color('teri') : ui.color('miki'));
-            best.appendChild(el('div', { 'data-slova': none ? 'best-none' : 'best-found', style: 'display:flex;align-items:center;gap:7px;padding:7px 11px;border-radius:14px;background:' + (none ? '#FFF4D6' : '#F3EAE4') + ';border:1px solid ' + (none ? '#F1D88E' : '#EFE2DC') + ';font-size:15px;font-weight:600' }, [
+            var tc = t && m ? '#2F7A50' : (t ? ui.color('teri') : ui.color('miki'));
+            best.appendChild(el('div', { 'data-slova': none ? 'best-none' : 'best-found', style: 'display:flex;align-items:center;gap:7px;padding:6px 10px;border-radius:10px;background:' + (none ? '#FCEFC6' : '#F3EAE4') + ';border:1px ' + (none ? 'dashed #C58A10' : 'solid #EFE2DC') + ';font-size:15px;font-weight:600' }, [
               el('span', { text: w }), el('span', { style: 'font-size:12px;color:#6E595F', text: '+' + pts(w.length) }),
-              tag ? el('span', { style: 'font-size:11px;color:' + tc, text: tag }) : null
+              tag ? el('span', { style: 'font-size:11.5px;color:' + tc, text: tag }) : null
             ]));
           });
-          bestBox.appendChild(el('div', { style: 'text-align:center;font-size:12px;color:#9B868B;margin-top:10px', text: 'Na mřížce bylo celkem ' + all.length + ' ' + slov(all.length) + '. Zlatě: nikdo nenašel.' }));
+          bestBox.appendChild(el('div', { style: 'text-align:center;font-size:12px;color:#7E686E;margin-top:10px', text: 'Na mřížce bylo celkem ' + all.length + ' ' + slov(all.length) + '. Zlatě: nikdo nenašel.' }));
         } else {
-          best.appendChild(el('div', { style: 'font-size:13px;color:#9B868B', text: dictErr ? 'Slovník se nenačetl.' : 'Načítám slovník…' }));
+          best.appendChild(el('div', { style: 'font-size:13px;color:#7E686E', text: dictErr ? 'Slovník se nenačetl.' : 'Načítám slovník…' }));
         }
-        var mini = el('div', { style: 'display:grid;grid-template-columns:repeat(' + sideOf(s.g) + ',1fr);gap:5px;width:152px;margin:0 auto 12px' });
-        for (var i = 0; i < s.g.length; i++) mini.appendChild(el('div', { style: 'aspect-ratio:1;border-radius:9px;background:#FFF9EE;border:1px solid #E4D2C7;display:flex;align-items:center;justify-content:center;font:600 16px/1 Fraunces,Georgia,serif;text-transform:uppercase', text: s.g.charAt(i) }));
-        bestBox.insertBefore(mini, bestBox.children[1]);
+        var gm = trayEl(s.g, false); gm.tray.style.setProperty('--S', '164px'); gm.tray.style.margin = '0 auto 16px';
+        bestBox.insertBefore(gm.tray, bestBox.children[1]);
         kids.push(bestBox);
         var sc = scroller(kids, 24, 720); sc.style.padding = '2px 14px 24px';
         var node = el('div', { style: 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:stretch' }, [el('div', { 'data-slova': 'donescroll', style: 'flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;flex-direction:column' }, [head, sc])]);
@@ -693,6 +863,7 @@
           root.textContent = '';
           ref = m === 'intro' ? buildIntro() : m === 'count' ? buildCount() : m === 'play' ? buildPlay() : m === 'sending' ? buildSending() : m === 'wait' ? buildWait() : buildDone();
           root.appendChild(ref.node);
+          if (ref.holder) arrange(ref);
           if (m === 'play') { ref.low = null; raf = requestAnimationFrame(tick); }
           if (m === 'count') countTick();
           if (m === 'done' || m === 'wait') root.firstChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
@@ -710,7 +881,7 @@
 
       return {
         update: function (nv) { v = nv; sync(); },
-        destroy: function () { destroyed = true; cancelAnimationFrame(raf); cancelAnimationFrame(revRaf); clearTimeout(cdTimer); clearTimeout(fbTimer); document.removeEventListener('visibilitychange', onVis); }
+        destroy: function () { destroyed = true; if (ro) ro.disconnect(); cancelAnimationFrame(raf); cancelAnimationFrame(revRaf); clearTimeout(cdTimer); clearTimeout(fbTimer); document.removeEventListener('visibilitychange', onVis); }
       };
     },
     _t: null
