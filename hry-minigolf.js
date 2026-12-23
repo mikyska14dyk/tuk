@@ -1,4 +1,4 @@
-/* Minigolf — 6 jamek na partii ze zásoby 32 (výběr semínkem ve stavu hry, viz pickCourse), na tahy (viz hry/SPEC.md).
+/* Minigolf — 6 jamek na partii ze zásoby 46 (dalších 17 starých verzí je jen pro rozehrané hry; výběr semínkem ve stavu hry, viz pickCourse), na tahy (viz hry/SPEC.md).
    Férovost jamek hlídá tools_minigolf/fair.js; po každé změně jamky ho pusť.
    Fyzika: deterministická, pevný krok 1/120 s v jednotkách hřiště (100 × 160, na výšku), vlastní sin/cos.
    Canvas = hřiště (statická vrstva předkreslená mimo obrazovku), DOM = karta skóre, pilulka, nápisy. */
@@ -16,6 +16,8 @@
   var MAXSTEP = 120 * 25, MAXN = 8;
   var MU_I = 3.5, KL_I = 0.04;           // led
   var MT = 1.0, E_MOV = 0.7;             // pohyblivé překážky: poloviční tloušťka, odraz
+  var MU_D = 110, F_PUSH = 150;           // paluba přívozu: tření, vyložení na druhém břehu
+  var SPIN_K = 2.6, SPIN_OUT = 26;       // kolotoč: jak rychle strhne míček, jak ho tlačí ven
   var TR = 4.2, JUMP_MIN = 26;           // poloměr portálu, min. rychlost pro odraz z trampolíny (j/s)
   var TUNE = { VCAP: VCAP };
 
@@ -52,7 +54,7 @@
      Nové prvky: ice (led), slopes s b:1 (zrychlovací pás), pads (trampolíny), tele (portály [x1,y1,x2,y2] obousměrně,
      s 5. číslem jednosměrně s daným úhlem výletu), gates (jednosměrné branky), movers (mlýny 'rot' a závory 'sl'). */
   var HOLES = [
-    { id: 'rozcvicka', cat: 'calm', name: 'Rozcvička', par: 2, tee: [50, 140], cup: [38, 26],
+    { id: 'rozcvicka', old: 1, cat: 'calm', name: 'Rozcvička', par: 2, tee: [50, 140], cup: [38, 26],
       shape: [[37, 152], [63, 152], [63, 74], [76, 61], [76, 24], [64, 12], [36, 12], [24, 24], [24, 61], [37, 74]],
       posts: [[44, 98, 2.5], [56, 98, 2.5]] },
     { id: 'mantinel', cat: 'tricky', name: 'Mantinel', par: 3, tee: [26, 140], cup: [22, 22],
@@ -78,15 +80,15 @@
       blocks: [[[8, 110], [42, 110], [45, 112], [42, 114], [8, 114]], [[92, 46], [60, 46], [57, 49], [60, 52], [92, 52]]],
       sand: [[[22, 22], [40, 18], [44, 30], [28, 36]]] },
     /* ---------- klidné ---------- */
-    { id: 'rovinka', cat: 'calm', name: 'Rovinka', par: 2, tee: [50, 140], cup: [50, 24],
+    { id: 'rovinka', old: 1, cat: 'calm', name: 'Rovinka', par: 2, tee: [50, 140], cup: [50, 24],
       shape: oct(32, 10, 68, 152, 8), posts: [[50, 84, 3.2]], sand: [box(58, 44, 68, 62)] },
-    { id: 'kluzka', cat: 'calm', name: 'Kluzká rovinka', par: 2, tee: [50, 140], cup: [50, 26],
+    { id: 'kluzka', old: 1, cat: 'calm', name: 'Kluzká rovinka', par: 2, tee: [50, 140], cup: [50, 26],
       shape: oct(30, 10, 70, 152, 8), ice: [box(30, 54, 70, 112)], sand: [box(30, 10, 70, 15)] },
     { id: 'elko', cat: 'calm', name: 'Elko', par: 2, tee: [32, 140], cup: [74, 42],
       shape: [[20, 152], [44, 152], [44, 62], [88, 62], [88, 30], [80, 22], [42, 22], [20, 44]] },
-    { id: 'trychtyr', cat: 'calm', name: 'Trychtýř', par: 2, tee: [50, 140], cup: [50, 22],
+    { id: 'trychtyr', old: 1, cat: 'calm', name: 'Trychtýř', par: 2, tee: [50, 140], cup: [50, 22],
       shape: [[16, 152], [84, 152], [84, 120], [60, 60], [60, 18], [52, 10], [48, 10], [40, 18], [40, 60], [16, 120]] },
-    { id: 'vlek', cat: 'calm', name: 'Vlek', par: 2, tee: [50, 140], cup: [36, 28],
+    { id: 'vlek', old: 1, cat: 'calm', name: 'Vlek', par: 2, tee: [50, 140], cup: [36, 28],
       shape: oct(26, 10, 74, 152, 8), sand: [box(26, 10, 74, 16)],
       slopes: [{ p: box(26, 52, 74, 104), a: [0, 45] }, { p: box(43, 52, 57, 104), a: [0, -100], b: 1 }] },
     { id: 'diamant', cat: 'calm', name: 'Diamant', par: 3, tee: [50, 142], cup: [50, 24],
@@ -108,13 +110,13 @@
     { id: 'jednosmerka', cat: 'tricky', name: 'Jednosměrka', par: 3, tee: [30, 140], cup: [70, 128],
       shape: oct(12, 10, 88, 152, 10), blocks: [box(47, 44, 53, 152)], gates: [{ a: [53, 70], b: [88, 70], d: [0, 1] }],
       sand: [box(53, 143, 88, 152)] },
-    { id: 'ledovec', cat: 'tricky', name: 'Ledovec', par: 3, tee: [50, 140], cup: [50, 24],
+    { id: 'ledovec', old: 1, cat: 'tricky', name: 'Ledovec', par: 3, tee: [50, 140], cup: [50, 24],
       shape: oct(14, 10, 86, 152, 10), ice: [box(14, 48, 86, 116)], posts: [[50, 82, 3.5]],
       water: [[[14, 70], [25, 70], [29, 82], [25, 94], [14, 94]], [[86, 70], [75, 70], [71, 82], [75, 94], [86, 94]]] },
     { id: 'dvecesty', cat: 'tricky', name: 'Dvě cesty', par: 3, tee: [50, 138], cup: [50, 26],
       shape: oct(12, 10, 88, 152, 10), blocks: [box(36, 46, 64, 118)], sand: [box(12, 72, 26, 88)],
       slopes: [{ p: box(68, 62, 84, 112), a: [0, -120], b: 1 }] },
-    { id: 'skokan', cat: 'tricky', name: 'Skokan', par: 2, tee: [50, 140], cup: [58, 30],
+    { id: 'skokan', old: 1, cat: 'tricky', name: 'Skokan', par: 2, tee: [50, 140], cup: [58, 30],
       shape: oct(22, 10, 78, 152, 8), water: [box(38, 68, 78, 92)], pads: [pad(48, 96, 68, 110, 48)],
       rails: [[[37.4, 66], [37.4, 94]]] },
     { id: 'portaly', cat: 'tricky', name: 'Portály', par: 3, tee: [50, 140], cup: [70, 28],
@@ -127,7 +129,7 @@
     { id: 'pinball', cat: 'crazy', name: 'Pinball', par: 3, tee: [50, 142], cup: [50, 24],
       shape: [[34, 152], [66, 152], [90, 134]].concat(arc(50, 50, 40, 40, -1800, 0).reverse(), [[10, 134]]), movers: [{ k: 'sl', a: [20, 126], b: [34, 126], d: [46, 0], T: 360 }],
       bumpers: [[30, 108, 4], [50, 100, 4.5], [70, 108, 4], [38, 82, 3.5], [62, 82, 3.5], [24, 64, 4], [50, 62, 4.5], [76, 64, 4], [36, 44, 3.5], [64, 44, 3.5]] },
-    { id: 'teleportarium', cat: 'crazy', name: 'Teleportárium', par: 2, tee: [50, 140], cup: [30, 30],
+    { id: 'teleportarium', old: 1, cat: 'crazy', name: 'Teleportárium', par: 2, tee: [50, 140], cup: [30, 30],
       shape: oct(10, 10, 90, 152, 10), blocks: [box(10, 100, 60, 106), box(40, 56, 90, 62)], bumpers: [[50, 80, 3.5]],
       tele: [[24, 126, 24, 84], [78, 84, 74, 34, 1800]] },
     { id: 'mlynice', cat: 'crazy', name: 'Mlýnice', par: 3, tee: [50, 140], cup: [50, 24],
@@ -148,10 +150,76 @@
     { id: 'turniket', cat: 'crazy', name: 'Turniket', par: 3, tee: [50, 142], cup: [50, 26],
       shape: oct(14, 10, 86, 152, 10), blocks: [box(14, 76, 40, 82), box(60, 76, 86, 82)], gates: [{ a: [40, 79], b: [60, 79], d: [0, -1] }],
       movers: [{ k: 'rot', c: [50, 112], r: 14, n: 3, w: 18, a: 300 }], bumpers: [[34, 52, 4], [66, 52, 4]] },
-    { id: 'trampoliny', cat: 'crazy', name: 'Trampolíny', par: 3, tee: [58, 144], cup: [44, 28],
+    { id: 'trampoliny', old: 1, cat: 'crazy', name: 'Trampolíny', par: 3, tee: [58, 144], cup: [44, 28],
       shape: oct(18, 10, 82, 152, 8), water: [box(34, 104, 82, 120), box(18, 56, 66, 72)],
-      pads: [pad(48, 124, 68, 134, 36), pad(48, 78, 68, 88, 36)] }
+      pads: [pad(48, 124, 68, 134, 36), pad(48, 78, 68, 88, 36)] },
+    /* ---------- přitvrzené verze (staré id zůstává hratelné pro rozehrané partie: old: 1; was = čí je to nástupce) ---------- */
+    { id: 'rozcvicka2', was: 'rozcvicka', cat: 'calm', name: 'Rozcvička', par: 2, tee: [50, 140], cup: [68, 30],
+      shape: [[37, 152], [63, 152], [63, 74], [76, 61], [76, 24], [64, 12], [36, 12], [24, 24], [24, 61], [37, 74]],
+      posts: [[56, 56, 3], [50, 100, 2.8]], blocks: [[[76, 42], [56, 42], [53, 45], [56, 48], [76, 48]]] },
+    { id: 'rovinka2', was: 'rovinka', cat: 'calm', name: 'Rovinka s vrátky', par: 2, tee: [50, 140], cup: [42, 24],
+      shape: oct(30, 10, 70, 152, 8), blocks: [box(30, 98, 51, 104), box(49, 60, 70, 66), box(30, 38, 45, 43)] },
+    { id: 'kluzka2', was: 'kluzka', cat: 'calm', name: 'Kluzká zatáčka', par: 2, tee: [32, 140], cup: [76, 27],
+      shape: [[20, 152], [44, 152], [44, 104], [84, 76], [84, 20], [76, 12], [66, 12], [58, 20], [58, 62], [20, 88]], blocks: [box(70, 44, 84, 48)], ice: [box(18, 60, 86, 118)] },
+    { id: 'trychtyr2', was: 'trychtyr', cat: 'calm', name: 'Ucpaný trychtýř', par: 3, tee: [50, 140], cup: [44, 24],
+      shape: [[16, 152], [84, 152], [84, 120], [61, 62], [61, 18], [53, 10], [47, 10], [39, 18], [39, 62], [16, 120]], blocks: [box(39, 42, 51, 46), box(49, 56, 61, 60)], posts: [[50, 70, 4], [34, 112, 2.6], [66, 112, 2.6]] },
+    { id: 'vlek2', was: 'vlek', cat: 'calm', name: 'Vlek do kopce', par: 2, tee: [38, 140], cup: [36, 28],
+      shape: oct(26, 10, 74, 152, 8), sand: [box(26, 10, 74, 16)], blocks: [box(26, 38, 48, 43)],
+      slopes: [{ p: box(26, 60, 74, 108), a: [0, 45] }, { p: box(54, 60, 68, 108), a: [0, -100], b: 1 }] },
+    { id: 'ledovec2', was: 'ledovec', cat: 'tricky', name: 'Tající ledovec', par: 3, tee: [50, 140], cup: [42, 40],
+      shape: [[30, 152], [70, 152], [86, 126], [86, 42], [66, 10], [34, 10], [14, 42], [14, 126]], ice: [box(14, 64, 86, 100)], posts: [[50, 100, 3.5], [60, 66, 3]], blocks: [box(14, 48, 54, 53)],
+      water: [[[14, 72], [24, 72], [28, 82], [24, 92], [14, 92]], [[86, 72], [76, 72], [72, 82], [76, 92], [86, 92]]] },
+    { id: 'skokan2', was: 'skokan', cat: 'tricky', name: 'Skokan do zatáčky', par: 3, tee: [62, 140], cup: [32, 33],
+      posts: [[39, 54, 3]], shape: [[46, 152], [78, 152], [78, 20], [68, 10], [30, 10], [20, 20], [20, 58], [28, 66], [40, 66], [40, 128]], water: [box(52, 72, 78, 94)], pads: [pad(54, 98, 74, 112, 46)], rails: [[[51.4, 70], [51.4, 96]]], blocks: [box(44, 24, 49, 48)] },
+    { id: 'teleportarium2', was: 'teleportarium', cat: 'crazy', name: 'Teleportárium', par: 3, tee: [50, 140], cup: [29, 29],
+      posts: [[23, 52, 3]], shape: [[28, 152], [72, 152], [90, 134], [90, 28], [72, 10], [28, 10], [10, 28], [10, 134]], blocks: [box(10, 100, 60, 106), box(40, 56, 90, 62), box(42, 24, 47, 44)], bumpers: [[50, 80, 3.5]],
+      tele: [[24, 126, 24, 84], [78, 84, 74, 34, 1800]] },
+    { id: 'trampoliny2', was: 'trampoliny', cat: 'crazy', name: 'Trampolíny', par: 3, tee: [58, 144], cup: [48, 22],
+      posts: [[35, 48, 3]], shape: oct(16, 10, 84, 152, 8), water: [box(38, 104, 84, 118), box(16, 58, 62, 70)], blocks: [box(44, 30, 84, 36)],
+      pads: [pad(48, 122, 70, 134, 34), pad(40, 74, 58, 86, 32)] },
+    /* ---------- nové tvary; ferry = přívoz, spin = kolotoč ---------- */
+    { id: 'bumerang', cat: 'calm', name: 'Bumerang', par: 2, tee: [24, 141], cup: [23, 23],
+      shape: [[12, 152], [36, 152], [84, 94], [88, 82], [84, 70], [36, 12], [12, 12], [12, 32], [52, 78], [53, 82], [52, 86], [12, 132]] },
+    { id: 'srdicko', cat: 'calm', name: 'Srdíčko', par: 2, tee: [50, 141], cup: [39, 39],
+      shape: [[40, 152], [60, 152], [88, 62]].concat(arc(69, 38, 21, 26, -1500, 0).reverse(), arc(31, 38, 21, 26, -1800, -300).reverse(), [[12, 62]]), posts: [[38, 67, 3], [50, 78, 4]] },
+    { id: 'stromecek', cat: 'calm', name: 'Stromeček', par: 2, tee: [50, 143], cup: [50, 27],
+      shape: [[42, 152], [58, 152], [58, 134], [90, 134], [70, 98], [82, 98], [65, 62], [74, 62], [56, 12], [44, 12], [26, 62], [35, 62], [18, 98], [30, 98], [10, 134], [42, 134]], bumpers: [[50, 110, 3.6], [38, 84, 3], [62, 84, 3], [50, 58, 3]] },
+    { id: 'kolotoc', cat: 'calm', name: 'Kolotoč', par: 2, tee: [50, 140], cup: [50, 26],
+      shape: [[36, 152], [64, 152], [64, 122], [88, 104], [88, 56], [66, 40], [66, 18], [58, 10], [42, 10], [34, 18], [34, 40], [12, 56], [12, 104], [36, 122]], spin: [{ c: [50, 80], r: 16, w: 50 }] },
+    { id: 'privoz', cat: 'tricky', name: 'Přívoz', par: 3, tee: [50, 141], cup: [32, 32],
+      posts: [[28, 50, 3]], shape: [[30, 152], [70, 152], [70, 124], [88, 108], [88, 54], [70, 12], [30, 12], [12, 54], [12, 108], [30, 124]], water: [box(12, 62, 88, 102)], ferry: { k: 'ferry', r: [38, 86, 62, 102], dy: -24, hold: 190, go: 170, far: 150 } },
+    { id: 'presypacky', cat: 'tricky', name: 'Přesýpací hodiny', par: 3, tee: [50, 141], cup: [64, 26],
+      shape: [[20, 152], [80, 152], [80, 128], [58, 90], [58, 76], [80, 38], [80, 12], [20, 12], [20, 38], [42, 76], [42, 90], [20, 128]], sand: [box(20, 12, 46, 30)], movers: [{ k: 'sl', a: [38, 102], b: [46, 102], d: [16, 0], T: 280 }] },
+    { id: 'meandr', cat: 'tricky', name: 'Meandr', par: 3, tee: [24, 138], cup: [76, 30],
+      shape: [[12, 150], [76, 150], [90, 136], [90, 92], [82, 84], [36, 84], [36, 66], [82, 66], [90, 58], [90, 20], [80, 12], [62, 12], [62, 42], [22, 42], [12, 52], [12, 98], [22, 108], [64, 108], [64, 126], [12, 126]], slopes: [{ p: box(68, 94, 86, 124), a: [0, -90], b: 1 }] },
+    { id: 'krizovatka', cat: 'tricky', name: 'Křižovatka', par: 3, tee: [50, 141], cup: [83, 93],
+      shape: [[37, 152], [63, 152], [63, 102], [92, 102], [92, 62], [63, 62], [63, 12], [37, 12], [37, 62], [8, 62], [8, 102], [37, 102]], blocks: [box(74, 80, 92, 84)], spin: [{ c: [50, 82], r: 12, w: 70 }], sand: [box(37, 12, 63, 26), box(8, 62, 20, 102)] },
+    { id: 'zmrzlina', cat: 'tricky', name: 'Zmrzlina', par: 3, tee: [50, 141], cup: [28, 40],
+      shape: [[42, 152], [58, 152], [80, 76], [88, 68]].concat(arc(50, 48, 38, 38, -1800, 0).reverse(), [[12, 68], [20, 76]]), blocks: [box(14, 58, 54, 62)], ice: [box(10, 62, 90, 76)], bumpers: [[50, 44, 4], [66, 28, 3.5], [70, 58, 3.5]], posts: [[44, 88, 2.6]] },
+    { id: 'slalom', cat: 'tricky', name: 'Slalom', par: 3, tee: [26, 139], cup: [80, 28],
+      shape: [[10, 152], [46, 152], [90, 64], [90, 12], [54, 12], [10, 100]], blocks: [box(64, 40, 90, 45), box(23, 76, 46, 81)], ice: [[[10, 118], [63, 118], [72, 100], [10, 100]]], posts: [[36, 114, 2.8], [34, 88, 2.8], [56, 86, 2.8], [52, 60, 2.8], [74, 54, 2.8]] },
+    { id: 'plavba', cat: 'crazy', name: 'Výletní plavba', par: 3, tee: [30, 141], cup: [73, 23],
+      posts: [[79, 33, 3]], shape: [[14, 152], [86, 152], [90, 112], [80, 100], [80, 62], [90, 50], [84, 12], [16, 12], [10, 50], [20, 62], [20, 100], [10, 112]], water: [box(14, 62, 86, 102)], ferry: { k: 'ferry', r: [24, 86, 46, 102], dy: -24, hold: 180, go: 150, far: 150 },
+      tele: [[76, 124, 72, 46]], blocks: [box(46, 24, 51, 62)] },
+    { id: 'odstredivka', cat: 'crazy', name: 'Odstředivka', par: 3, tee: [50, 141], cup: [60, 28],
+      posts: [[67, 41, 3]], shape: [[32, 152], [68, 152], [92, 112], [92, 50], [70, 10], [30, 10], [8, 50], [8, 112]], spin: [{ c: [34, 98], r: 14, w: 80 }, { c: [66, 62], r: 14, w: -80 }], bumpers: [[68, 98, 4], [32, 62, 4]] },
+    { id: 'raketa', cat: 'crazy', name: 'Raketa', par: 3, tee: [50, 130], cup: [50, 27],
+      shape: [[10, 152], [32, 142], [68, 142], [90, 152], [90, 120], [74, 100], [74, 46], [56, 10], [44, 10], [26, 46], [26, 100], [10, 120]], spin: [{ c: [50, 80], r: 13, w: 60 }], tele: [[18, 134, 34, 52, 3000], [82, 134, 66, 52, 2400]], blocks: [box(34, 40, 66, 44)] },
+    { id: 'hodinky', cat: 'crazy', name: 'Hodinky', par: 3, tee: [50, 143], cup: [50, 21],
+      shape: [[38, 152], [62, 152]].concat(arc(50, 82, 38, 38, -600, 600).reverse(), [[62, 10], [38, 10]], arc(50, 82, 38, 38, 1200, 2400).reverse()), movers: [{ k: 'rot', c: [50, 82], r: 25, n: 1, w: 22, a: 3300 }, { k: 'rot', c: [50, 82], r: 16, n: 1, w: -12, a: 2100 }], posts: [[21, 82, 1.8], [79, 82, 1.8], [29, 61, 1.8], [71, 61, 1.8], [29, 103, 1.8], [71, 103, 1.8]] }
   ];
+  /* nástupce staré jamky: převezme dráhu, změní jen uvedené; stará zůstane hratelná v rozehraných partiích */
+  function again(was, ch) {
+    var o = {}, k, h = null; HOLES.forEach(function (q) { if (q.id === was) h = q; });
+    for (k in h) if (k !== 'old' && k.charAt(0) !== '_') o[k] = h[k];
+    for (k in ch) o[k] = ch[k];
+    h.old = 1; o.was = was; o.id = was + '2'; HOLES.push(o);
+  }
+  again('portaly', { par: 2, cup: [69, 33], posts: [[59, 48, 3]] });
+  again('kluziste', { par: 2, blocks: [box(38, 38, 62, 42)], ice: [box(8, 60, 92, 128)] });
+  again('dopravnik', { par: 2, cup: [72, 27], posts: [[69, 42, 3]] });
+  again('ostruvky', { par: 2, cup: [68, 34] });
+  ['pinball', 'dvecesty', 'mlynice', 'diamant'].forEach(function (id) { again(id, { par: 2 }); });
   /* kolizní geometrie: úsečky [ax,ay,bx,by,t,e,T] a kruhy [x,y,r,e,T] */
   function geo(h) {
     if (h._g) return h._g;
@@ -173,13 +241,31 @@
       if (q.length > 4) tin.push([q[0], q[1], q[2], q[3], q[4], qi]);
       else { tin.push([q[0], q[1], q[2], q[3], -1, qi]); tin.push([q[2], q[3], q[0], q[1], -1, qi]); }
     });
-    (h.movers || []).forEach(function (m) { mn += m.k === 'rot' ? m.n : 1; });
-    h._g = { segs: segs, circ: circ, nShape: h.shape.length, ow: ow, tin: tin, mv: h.movers || [], mn: mn,
+    var mvs = (h.movers || []).concat(h.ferry ? [h.ferry] : []);
+    mvs.forEach(function (m) { mn += m.k === 'rot' ? m.n : m.k === 'ferry' ? 3 : 1; });
+    h._g = { segs: segs, circ: circ, nShape: h.shape.length, ow: ow, tin: tin, mv: mvs, mn: mn,
       ms: new Float64Array(mn * 4), mp: new Float64Array(mn * 4), md: new Float64Array(mn * 4) };
     return h._g;
   }
   /* poloha pohyblivých dílů = čistá funkce kroku simulace (každá rána začíná krokem 0) */
+  /* přívoz { k:'ferry', r:[x0,y0,x1,y1] u blízkého břehu, dy: dráha (záporná = nahoru), hold, go, far }: čeká, pluje, vyloží, vrací se */
+  function ferryT(m) { return m.hold + m.go * 2 + m.far; }
+  function ferryOff(m, step) {
+    var T = ferryT(m), q = ((step % T) + T) % T;
+    if (q < m.hold) return 0; q -= m.hold;
+    if (q < m.go) return m.dy * q / m.go; q -= m.go;
+    if (q < m.far) return m.dy; q -= m.far;
+    return m.dy * (1 - q / m.go);
+  }
   function mover1(m, step, out, o) {
+    if (m.k === 'ferry') {
+      /* zábradlí po stranách a závora vpředu; závora se u druhého břehu zvedne */
+      var fy0 = ferryOff(m, step), r = m.r, yf = (m.dy < 0 ? r[1] : r[3]) + fy0, up = fy0 === m.dy;
+      out[o] = r[0]; out[o + 1] = r[1] + fy0; out[o + 2] = r[0]; out[o + 3] = r[3] + fy0;
+      out[o + 4] = r[2]; out[o + 5] = r[1] + fy0; out[o + 6] = r[2]; out[o + 7] = r[3] + fy0;
+      out[o + 8] = up ? -999 : r[0]; out[o + 9] = up ? -999 : yf; out[o + 10] = up ? -998 : r[2]; out[o + 11] = up ? -999 : yf;
+      return o + 12;
+    }
     if (m.k === 'rot') {
       var a = (m.a || 0) + Math.floor(step * m.w / 4), da = 3600 / m.n;
       for (var j = 0; j < m.n; j++) {
@@ -201,12 +287,14 @@
     var ice = h.ice || [], pads = h.pads || [], ow = g.ow, tin = g.tin, mn = g.mn, ms = g.ms, mp = g.mp, nAll = segs.length, nShape = g.nShape;
     var x = sx, y = sy, v0 = VMAX * p / 1000, vx = COS[a] * v0, vy = SIN[a] * v0;
     var cx = h.cup[0], cy = h.cup[1], still = 0, f = 0, step = 0, path = rec ? [x, y] : null, ev = rec ? [] : null, vcap = TUNE.VCAP;
-    var air = 0, padLock = false, tlock = false, i;
+    var air = 0, padLock = false, tlock = false, i, fer = h.ferry || null, fo = 0, fp = 0, deck = false, spin = h.spin || [], disc = false, wasOn = false;
     for (i = 0; i < tin.length; i++) if ((x - tin[i][0]) * (x - tin[i][0]) + (y - tin[i][1]) * (y - tin[i][1]) < TR * TR) tlock = true;
     if (mn) moverPos(g.mv, 0, ms);
     for (step = 1; step <= MAXSTEP; step++) {
       var sl = false, nseg = nAll;
       if (mn) { for (i = 0; i < mn * 4; i++) mp[i] = ms[i]; moverPos(g.mv, step, ms); }
+      if (fer) { fp = fo; fo = ferryOff(fer, step); }
+      deck = false; disc = false;
       if (air > 0) { x += vx * DT; y += vy * DT; nseg = nShape; }
       else {
         /* povrch */
@@ -217,10 +305,25 @@
         /* trychtýř kolem jamky: míček blízko jamky to stáhne dovnitř */
         var fx = cx - x, fy = cy - y, fd2 = fx * fx + fy * fy;
         if (fd2 < RF * RF && fd2 > 1e-9) { var fd = Math.sqrt(fd2), fg = FUN_G * (1 - fd / RF); ax += fx / fd * fg; ay += fy / fd * fg; }
+        if (fer && x > fer.r[0] && x < fer.r[2] && y > fer.r[1] + fp && y < fer.r[3] + fp) deck = true;
+        for (i = 0; i < spin.length; i++) {
+          var kx = x - spin[i].c[0], ky = y - spin[i].c[1], k2 = kx * kx + ky * ky;
+          if (k2 < spin[i].r * spin[i].r) {
+            /* kolotoč: míček přebírá rychlost desky a deska ho tlačí ke kraji — nikdy na něm nezůstane stát */
+            var kw = spin[i].w * 0.05235987755982988, kd = Math.sqrt(k2), ox = kd > 1e-6 ? kx / kd : 1, oy = kd > 1e-6 ? ky / kd : 0;
+            disc = true; mu = 0; kl = 0; ax += (-kw * ky - vx) * SPIN_K + ox * SPIN_OUT; ay += (kw * kx - vy) * SPIN_K + oy * SPIN_OUT;
+            break;
+          }
+        }
+        if (ev && (deck || disc) && !wasOn) ev.push([step, 6, deck ? 1 : 0]);
+        wasOn = deck || disc;
+        var dvy = 0;
+        if (deck) { mu = MU_D; kl = 0.5; dvy = (fo - fp) / DT; vy -= dvy; if (fo === fer.dy) { mu = MU; ay += fer.dy < 0 ? -F_PUSH : F_PUSH; } }
         vx += ax * DT; vy += ay * DT;
         var sp = Math.sqrt(vx * vx + vy * vy), dec = (mu + kl * sp) * DT;
         if (sp <= dec) { vx = 0; vy = 0; sp = 0; } else { var k = (sp - dec) / sp; vx *= k; vy *= k; sp -= dec; }
         if (sp > VMAX) { vx *= VMAX / sp; vy *= VMAX / sp; }
+        if (deck) vy += dvy;
         x += vx * DT; y += vy * DT;
       }
       /* stěny a sloupky (3 průchody kvůli rohům a klínům mezi dvěma překážkami); ve vzduchu jen vnější mantinel */
@@ -261,7 +364,7 @@
             var mdd = Math.sqrt(md2), mnx, mny;
             if (mdd < 1e-9) { var mll = Math.sqrt(ml2); mnx = -mey / mll; mny = mex / mll; } else { mnx = mdx / mdd; mny = mdy / mdd; }
             x = mpx + mnx * MR; y = mpy + mny * MR;
-            var wvx = (mpx - (mp[o4] + (mp[o4 + 2] - mp[o4]) * mu2)) / DT, wvy = (mpy - (mp[o4 + 1] + (mp[o4 + 3] - mp[o4 + 1]) * mu2)) / DT;
+            var gone = mp[o4] < -900, wvx = gone ? 0 : (mpx - (mp[o4] + (mp[o4 + 2] - mp[o4]) * mu2)) / DT, wvy = gone ? 0 : (mpy - (mp[o4 + 1] + (mp[o4 + 3] - mp[o4 + 1]) * mu2)) / DT;
             var rvx = vx - wvx, rvy = vy - wvy, rvn = rvx * mnx + rvy * mny;
             if (rvn < 0) { var rtx = rvx - rvn * mnx, rty = rvy - rvn * mny; vx = rtx * T_WALL - E_MOV * rvn * mnx + wvx; vy = rty * T_WALL - E_MOV * rvn * mny + wvy; if (ev && -rvn > 4) ev.push([step, 0, -rvn]); }
           }
@@ -318,10 +421,12 @@
         if (ev && (!ev.length || ev[ev.length - 1][1] !== 2 || step - ev[ev.length - 1][0] > 30)) ev.push([step, 2, sp2]);
       }
       /* voda */
-      for (i = 0; i < water.length; i++) if (inPoly(water[i], x, y)) { f = 2; break; }
+      deck = !!fer && x > fer.r[0] && x < fer.r[2] && y > fer.r[1] + fo && y < fer.r[3] + fo;   // na palubě voda nevadí a míček čeká na převoz
+      if (!deck) for (i = 0; i < water.length; i++) if (inPoly(water[i], x, y)) { f = 2; break; }
       if (f) break;
       if (!inPoly(h.shape, x, y)) { f = 3; break; }
       /* klid */
+      if (deck || disc) { still = 0; continue; }
       var sp3 = vx * vx + vy * vy;
       if (!sl) { if (sp3 === 0) break; }
       else if (sp3 < 0.25) { if (++still >= 24) break; } else still = 0;
@@ -372,8 +477,8 @@
     for (var k = 0; k < NH; k++) {
       var fresh = [], old = [];
       for (var i = 0; i < HOLES.length; i++) {
-        var id = HOLES[i].id; if (HOLES[i].cat !== pat[k] || out.indexOf(id) >= 0) continue;
-        var ri = recent.lastIndexOf(id); if (ri < 0) fresh.push(id); else old.push([ri, id]);
+        var id = HOLES[i].id; if (HOLES[i].old || HOLES[i].cat !== pat[k] || out.indexOf(id) >= 0) continue;
+        var ri = Math.max(recent.lastIndexOf(id), HOLES[i].was ? recent.lastIndexOf(HOLES[i].was) : -1); if (ri < 0) fresh.push(id); else old.push([ri, id]);
       }
       if (fresh.length) out.push(fresh[Math.floor(rnd() * fresh.length)]);
       else { old.sort(function (a, b) { return a[0] - b[0]; }); out.push(old[0][1]); }   // všechno nedávno hrané → to nejstarší
@@ -440,7 +545,7 @@
   TukGames.register({
     id: 'minigolf', name: 'Minigolf', icon: '⛳',
     blurb: 'Šest jamek na tahy — pokaždé jiné. Kdo má míň ran, vyhrává.',
-    rules: 'Zatáhni prstem kamkoli dozadu a pusť — čím delší tah, tím silnější rána. Tah zpátky k místu dotyku ránu zruší.\n6 jamek z více než třiceti, pokaždé jiný výběr; každá má svůj par. Na jamku max. ' + MAXN + ' ran; voda = +1 rána a míček se vrací.\nStřídáte se: nejdřív zahraješ jamku, kterou soupeř právě dohrál, pak první další.\nVyhrává nižší součet ran, stejný součet je remíza.',
+    rules: 'Zatáhni prstem kamkoli dozadu a pusť — čím delší tah, tím silnější rána. Tah zpátky k místu dotyku ránu zruší.\n6 jamek z více než čtyřiceti, pokaždé jiný výběr; každá má svůj par. Na jamku max. ' + MAXN + ' ran; voda = +1 rána a míček se vrací.\nStřídáte se: nejdřív zahraješ jamku, kterou soupeř právě dohrál, pak první další.\nVyhrává nižší součet ran, stejný součet je remíza.',
     sim: DEV ? SIM : undefined,
     create: function (ctx0) {
       var st = { v: 2, first: ctx0.first, s: { teri: [], miki: [] }, n: 0, last: null };
@@ -512,7 +617,7 @@
         cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
         var b = bbox(HOLES[C[disp]]), bw = b.x1 - b.x0, bh = b.y1 - b.y0, SP = Math.round(clamp(W * 0.27, 236, 300)), TOP = 50;
         /* rozvržení (otočení, karta vedle) se volí jednou podle největší jamky, aby neskákalo mezi jamkami */
-        var U = { w: 0, h: 0 }; HOLES.forEach(function (hh) { var q = hh._bb || (hh._bb = bbox(hh)); U.w = Math.max(U.w, q.x1 - q.x0); U.h = Math.max(U.h, q.y1 - q.y0); });
+        var U = { w: 0, h: 0 }; HOLES.forEach(function (hh) { if (hh.old) return; var q = hh._bb || (hh._bb = bbox(hh)); U.w = Math.max(U.w, q.x1 - q.x0); U.h = Math.max(U.h, q.y1 - q.y0); });
         var best = null;
         [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(function (o) {
           var rot = o[0], sd = o[1], cw = rot ? U.h : U.w, ch = rot ? U.w : U.h;
@@ -727,25 +832,20 @@
         var h = HOLES[C[disp]], s = L.s, M = L.M;
         /* vlnky na vodě */
         if (h.water) {
-          ctx.save(); ctx.setTransform(M[0] * dpr, M[1] * dpr, M[2] * dpr, M[3] * dpr, M[4] * dpr, M[5] * dpr);
-          h.water.forEach(function (w, wi) {
-            poly(ctx, w); ctx.save(); ctx.clip();
-            var bx = 1e9, by = 1e9, ex = -1e9, ey = -1e9; w.forEach(function (q) { bx = Math.min(bx, q[0]); by = Math.min(by, q[1]); ex = Math.max(ex, q[0]); ey = Math.max(ey, q[1]); });
-            ctx.lineCap = 'round'; ctx.lineWidth = 0.45;
-            for (var j = 0; j < 16; j++) {
-              var fx1 = (j * 0.618034 + wi * 0.31) % 1, fy1 = (j * 0.7548777 + wi * 0.17) % 1, gx = bx + 3 + fx1 * (ex - bx - 8), gy = by + 3 + fy1 * (ey - by - 6), ph = (now / 3200 + j * 0.37) % 1;
-              ctx.strokeStyle = 'rgba(255,255,255,' + (Math.sin(ph * Math.PI) * 0.38).toFixed(3) + ')';
-              /* vlnka vodorovně na obrazovce i při otočeném hřišti */
-              var ux = L.rot ? 0 : 1, uy = L.rot ? -1 : 0, vx2 = -uy, vy2 = ux, cx2 = gx + ux * ph * 3, cy2 = gy + uy * ph * 3;
-              ctx.beginPath(); ctx.moveTo(cx2 - ux * 2.2, cy2 - uy * 2.2);
-              ctx.quadraticCurveTo(cx2 - ux * 1.1 - vx2 * 0.45, cy2 - uy * 1.1 - vy2 * 0.45, cx2, cy2);
-              ctx.quadraticCurveTo(cx2 + ux * 1.1 + vx2 * 0.45, cy2 + uy * 1.1 + vy2 * 0.45, cx2 + ux * 2.2, cy2 + uy * 2.2); ctx.stroke();
-            }
-            ctx.restore();
-          });
-          ctx.restore();
+          /* předpočítané polohy (jen celé uvnitř vody → není potřeba ořez), jedna barva, mění se jen průhlednost */
+          var wv = h._wv && h._wvr === L.rot ? h._wv : waves(h), ux = L.rot ? 0 : 1, uy = L.rot ? -1 : 0, vx2 = -uy, vy2 = ux;
+          ctx.setTransform(M[0] * dpr, M[1] * dpr, M[2] * dpr, M[3] * dpr, M[4] * dpr, M[5] * dpr);
+          ctx.lineCap = 'round'; ctx.lineWidth = 0.45; ctx.strokeStyle = '#FFFFFF';
+          for (var j = 0; j < wv.length; j += 3) {
+            var ph = (now / 3200 + wv[j + 2]) % 1, wa = Math.sin(ph * Math.PI) * 0.38; if (wa < 0.03) continue;
+            var cx2 = wv[j] + ux * ph * 3, cy2 = wv[j + 1] + uy * ph * 3;
+            ctx.globalAlpha = wa; ctx.beginPath(); ctx.moveTo(cx2 - ux * 2.2, cy2 - uy * 2.2);
+            ctx.quadraticCurveTo(cx2 - ux * 1.1 - vx2 * 0.45, cy2 - uy * 1.1 - vy2 * 0.45, cx2, cy2);
+            ctx.quadraticCurveTo(cx2 + ux * 1.1 + vx2 * 0.45, cy2 + uy * 1.1 + vy2 * 0.45, cx2 + ux * 2.2, cy2 + uy * 2.2); ctx.stroke();
+          }
+          ctx.globalAlpha = 1; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
-        if (h.tele || h.movers) drawDyn(now, h);
+        if (h.tele || h.movers || h.ferry || h.spin) drawDyn(now, h);
         /* efekty pod míčkem: kruhy na vodě, záblesk bumperu */
         fx = fx.filter(function (e) { return now - e.t0 < e.d; });
         fx.forEach(function (e) {
@@ -784,9 +884,8 @@
           ctx.beginPath(); ctx.ellipse(bp[0] + r * 0.35, bp[1] + r * 0.5, r * 1.02, r * 0.85, 0, 0, 6.2832); ctx.fillStyle = 'rgba(30,50,30,' + (0.28 * ball.sc) + ')'; ctx.fill();
           /* tmavší lem, aby byl míček vidět i na malém displeji */
           ctx.beginPath(); ctx.arc(bp[0], bp[1], r + 1.1, 0, 6.2832); ctx.fillStyle = 'rgba(43,30,34,.22)'; ctx.fill();
-          var g = ctx.createRadialGradient(bp[0] - r * 0.35, bp[1] - r * 0.4, r * 0.1, bp[0], bp[1], r);
-          g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.65, '#F7F2EA'); g.addColorStop(1, '#D9CFC2');
-          ctx.beginPath(); ctx.arc(bp[0], bp[1], r, 0, 6.2832); ctx.fillStyle = g; ctx.fill();
+          if (!ballCv || ballR !== Math.max(RB * s, 3.8)) makeBall(Math.max(RB * s, 3.8));
+          ctx.drawImage(ballCv, bp[0] - r, bp[1] - r, r * 2, r * 2);
           /* rotace: důlek, který se odvaluje ve směru pohybu */
           if (ball.roll && r > 3) {
             var sd2 = toScreen(ball.dx || 0, ball.dy || 0), ph2 = ball.roll % 6.2832, cs = Math.cos(ph2), sn = Math.sin(ph2);
@@ -824,6 +923,26 @@
           ctx.globalAlpha = 1;
         }
       }
+      /* míček se předkreslí jednou (přechod barev v každém snímku je na telefonu drahý) */
+      var ballCv = null, ballR = 0;
+      function makeBall(r) {
+        ballR = r; ballCv = ballCv || document.createElement('canvas'); var d = Math.ceil(r * 2 * dpr * 1.5), c = ballCv.getContext('2d'), q = d / 2; ballCv.width = ballCv.height = d;
+        var g = c.createRadialGradient(q * 0.65, q * 0.6, q * 0.1, q, q, q); g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.65, '#F7F2EA'); g.addColorStop(1, '#D9CFC2');
+        c.beginPath(); c.arc(q, q, q, 0, 6.2832); c.fillStyle = g; c.fill();
+      }
+      function waves(h) {
+        var o = [], rot = L.rot;
+        h.water.forEach(function (w, wi) {
+          var bx = 1e9, by = 1e9, ex = -1e9, ey = -1e9; w.forEach(function (q) { bx = Math.min(bx, q[0]); by = Math.min(by, q[1]); ex = Math.max(ex, q[0]); ey = Math.max(ey, q[1]); });
+          var n = clamp(Math.round((ex - bx) * (ey - by) / 85), 4, 16);
+          for (var j = 0; j < n; j++) {
+            var x = bx + 3 + ((j * 0.618034 + wi * 0.31) % 1) * (ex - bx - 8), y = by + 3 + ((j * 0.7548777 + wi * 0.17) % 1) * (ey - by - 6);
+            var x0 = rot ? x : x - 2.4, x1 = rot ? x : x + 5.4, y0 = rot ? y - 5.4 : y, y1 = rot ? y + 2.4 : y;
+            if (inPoly(w, x0, y0) && inPoly(w, x1, y1) && inPoly(h.shape, x0, y0) && inPoly(h.shape, x1, y1)) o.push(x, y, (j * 0.37) % 1);
+          }
+        });
+        h._wvr = rot; return h._wv = new Float64Array(o);
+      }
       /* pohyblivé díly a víření portálů; kreslí se v jednotkách hřiště, bez alokací */
       var mvHold = 0, mvT0 = -1e9;
       function drawDyn(now, h) {
@@ -840,13 +959,31 @@
             ctx.beginPath(); ctx.arc(tx, ty, TR * 0.38, -ph * 1.4, -ph * 1.4 + 2.2); ctx.stroke();
           }
         }
-        var mv = g.mv;
+        var mv = g.mv, live = anim && anim.path, base = live ? (anim.phase === 'roll' ? anim.idx : anim.n) : 0, rw = live ? 1 : 1 - ease((now - mvT0) / 520), sn = h.spin;
+        if (sn) for (i = 0; i < sn.length; i++) {
+          var sc = sn[i], sa = base * sc.w / 4; if (!live) { sa = (mvHold * sc.w / 4) % 600; if (sa > 300) sa -= 600; if (sa < -300) sa += 600; sa *= rw; }
+          sa = sa * Math.PI / 1800; var sg = sc.w > 0 ? 1 : -1;
+          ctx.beginPath(); ctx.arc(sc.c[0], sc.c[1], sc.r, 0, 6.2832); ctx.fillStyle = '#CDB7DA'; ctx.fill();
+          ctx.fillStyle = '#E6D9EE';
+          for (j = 0; j < 6; j += 2) { ctx.beginPath(); ctx.moveTo(sc.c[0], sc.c[1]); ctx.arc(sc.c[0], sc.c[1], sc.r, sa + j * 1.0472, sa + (j + 1) * 1.0472); ctx.closePath(); ctx.fill(); }
+          ctx.lineWidth = 1.1; ctx.strokeStyle = '#7A5AA6'; ctx.beginPath(); ctx.arc(sc.c[0], sc.c[1], sc.r - 0.5, 0, 6.2832); ctx.stroke();
+          /* tři šipky po směru otáčení */
+          ctx.lineWidth = 0.9; ctx.lineJoin = 'round';
+          for (j = 0; j < 3; j++) {
+            var a1 = sa + j * 2.0944 + 0.52, ar = sc.r * 0.66, ax1 = sc.c[0] + Math.cos(a1 + sg * 0.3) * ar, ay1 = sc.c[1] + Math.sin(a1 + sg * 0.3) * ar;
+            ctx.beginPath(); ctx.arc(sc.c[0], sc.c[1], ar, a1 - 0.3, a1 + 0.3); ctx.stroke();
+            var tx1 = -Math.sin(a1 + sg * 0.3) * sg, ty1 = Math.cos(a1 + sg * 0.3) * sg;
+            ctx.beginPath(); ctx.moveTo(ax1 - tx1 * 1.7 - ty1 * 1.5, ay1 - ty1 * 1.7 + tx1 * 1.5); ctx.lineTo(ax1 + tx1 * 0.5, ay1 + ty1 * 0.5); ctx.lineTo(ax1 - tx1 * 1.7 + ty1 * 1.5, ay1 - ty1 * 1.7 - tx1 * 1.5); ctx.stroke();
+          }
+          ctx.beginPath(); ctx.arc(sc.c[0], sc.c[1], 1.5, 0, 6.2832); ctx.fillStyle = '#7A5AA6'; ctx.fill();
+        }
         if (mv.length) {
-          var md = g.md, o = 0, live = anim && anim.path, base = live ? (anim.phase === 'roll' ? anim.idx : anim.n) : 0, rw = live ? 1 : 1 - ease((now - mvT0) / 520);
+          var md = g.md, o = 0;
           for (i = 0; i < mv.length; i++) {
             var m = mv[i], st = base;
-            if (!live) { var per = m.k === 'rot' ? Math.abs(14400 / m.w) / m.n : m.T; st = mvHold % per; if (st > per / 2) st -= per; st *= rw; }
+            if (!live) { var per = m.k === 'rot' ? Math.abs(14400 / m.w) / m.n : m.k === 'ferry' ? ferryT(m) : m.T; st = mvHold % per; if (st > per / 2) st -= per; st *= rw; }
             var o0 = o; o = mover1(m, st, md, o);
+            if (m.k === 'ferry') { drawFerry(m, md, o0); continue; }
             if (m.k !== 'rot') { ctx.lineWidth = 0.5; ctx.strokeStyle = 'rgba(43,30,34,.22)'; ctx.beginPath(); ctx.moveTo(m.a[0], m.a[1]); ctx.lineTo(m.b[0] + m.d[0], m.b[1] + m.d[1]); ctx.stroke(); }
             for (var pass = 0; pass < 2; pass++) {
               ctx.lineWidth = pass ? MT * 2 - 0.7 : MT * 2; ctx.strokeStyle = pass ? (m.k === 'rot' ? '#F6E7CC' : '#F2A28B') : (m.k === 'rot' ? '#B89460' : '#8F2F4C');
@@ -860,6 +997,22 @@
         }
         ctx.restore();
       }
+      /* prám: prkenná paluba, zábradlí, vpředu závora (u druhého břehu zvednutá) */
+      function drawFerry(m, md, o) {
+        var x0 = m.r[0], x1 = m.r[2], y0 = md[o + 1], y1 = md[o + 3], y, up = md[o + 8] < -900, yf = m.dy < 0 ? y0 : y1;
+        ctx.lineWidth = 0.6; ctx.setLineDash(DASH); ctx.strokeStyle = 'rgba(255,255,255,.55)';
+        ctx.beginPath(); ctx.moveTo((x0 + x1) / 2, m.dy < 0 ? m.r[1] + m.dy : m.r[1]); ctx.lineTo((x0 + x1) / 2, m.dy < 0 ? m.r[3] : m.r[3] + m.dy); ctx.stroke(); ctx.setLineDash(NODASH);
+        ctx.fillStyle = 'rgba(40,60,80,.25)'; ctx.fillRect(x0 - 0.6, y0 + 1, x1 - x0 + 1.2, y1 - y0 + 0.8);
+        ctx.fillStyle = '#E2C08D'; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+        ctx.lineWidth = 0.35; ctx.strokeStyle = 'rgba(140,100,55,.5)'; ctx.beginPath(); for (y = y0 + 3; y < y1 - 0.5; y += 3) { ctx.moveTo(x0 + 0.5, y); ctx.lineTo(x1 - 0.5, y); } ctx.stroke();
+        ctx.lineWidth = 2; ctx.strokeStyle = '#B89460'; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); ctx.moveTo(x1, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        ctx.lineWidth = 1.2; ctx.strokeStyle = '#F6E7CC'; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); ctx.moveTo(x1, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        if (!up) { ctx.lineWidth = 2; ctx.strokeStyle = '#8F2F4C'; ctx.beginPath(); ctx.moveTo(x0, yf); ctx.lineTo(x1, yf); ctx.stroke(); ctx.lineWidth = 1.2; ctx.strokeStyle = '#F2A28B'; ctx.beginPath(); ctx.moveTo(x0, yf); ctx.lineTo(x1, yf); ctx.stroke(); }
+        /* šipka plavby */
+        var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, d = m.dy < 0 ? -1 : 1;
+        ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(143,47,76,.55)'; ctx.beginPath(); ctx.moveTo(cx - 3, cy - d * 1.4); ctx.lineTo(cx, cy + d * 1.6); ctx.lineTo(cx + 3, cy - d * 1.4); ctx.stroke();
+      }
+      var DASH = [1.6, 2], NODASH = [];
       function drawFlag(now) {
         var h = HOLES[C[disp]], cp = P(h.cup[0], h.cup[1]), s = L.s;
         var wig = now - flagT0 < 1400 ? Math.sin((now - flagT0) / 55) * 0.22 * (1 - (now - flagT0) / 1400) : 0;
@@ -1023,6 +1176,7 @@
         if (e[1] === 1) { var c = g.circ[e[3]]; fx.push({ k: 'bump', x: c[0], y: c[1], r: c[2], t0: now, d: 420 }); bumpT[e[3]] = now; haptic(10); }
         else if (e[1] === 0) { var st = clamp(e[2] / 60, 0.15, 1); fx.push({ k: 'hit', x: ball.x, y: ball.y, t0: now, d: 260, st: st }); if (e[2] > 18) haptic(Math.round(3 + st * 6)); }
         else if (e[1] === 3) { anim.airS = e[0]; anim.airN = e[2]; fx.push({ k: 'bump', x: ball.x, y: ball.y, r: RB + 1, t0: now, d: 380 }); floatTxt('Hop!', ball.x, ball.y, now); haptic(14); }
+        else if (e[1] === 6) haptic(9);
         else if (e[1] === 5) { fx.push({ k: 'hit', x: ball.x, y: ball.y, t0: now, d: 300, st: 1 }); haptic(8); }
         else if (e[1] === 4) { fx.push({ k: 'ring', x: e[3], y: e[4], t0: now, d: 500 }); fx.push({ k: 'ring', x: e[5], y: e[6], t0: now, d: 600 }); haptic(16); }
         else if (e[1] === 2 && anim.f !== 1) { anim.lipT = now; floatTxt('Těsně!', HOLES[C[anim.o.hi]].cup[0], HOLES[C[anim.o.hi]].cup[1] - 4, now); haptic(12); }
@@ -1263,6 +1417,8 @@
       function tipsOf(h) {
         var t = [];
         if (h.movers) t.push(h.movers.some(function (m) { return m.k === 'rot'; }) ? 'Mlýn se roztočí, až odpálíš.' : 'Závory se rozjedou, až odpálíš.');
+        if (h.ferry) t.push('Přívoz tě převeze, stačí na něj dojet.');
+        if (h.spin) t.push('Kolotoč míček roztočí a vyhodí ven.');
         if (h.tele) t.push('Portál tě přenese do druhého stejné barvy.');
         if (h.pads) t.push('Trampolína tě s rozjezdem přenese přes vodu.');
         if (h.gates) t.push('Brankou projedeš jen po směru šipek.');

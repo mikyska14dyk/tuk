@@ -1,8 +1,8 @@
-/* Šibenice — pověšenec pro dva (TukGames, viz hry/SPEC.md)
+/* Šibenice — hádání slova pro dva (kresba: dohořívající svíce) (TukGames, viz hry/SPEC.md)
 
    PRAVIDLA: každý vymyslí slovo/frázi (2–24 znaků, česká písmena a mezery) pro druhého; pak každý hádá to druhého.
    Hádá se po základních písmenech A–Z (E odhalí E, É, Ě; C odhalí C, Č; CH = C a H). Mezery jsou vidět od začátku.
-   8 chyb = kolo prohráno (osmá chyba dokreslí figurku). Vyhrává ten, kdo uhodl s menším počtem chyb; uhodnuto
+   8 chyb = kolo prohráno (osmá chyba zhasne svíci). Vyhrává ten, kdo uhodl s menším počtem chyb; uhodnuto
    poráží neuhodnuto; při shodě rozhoduje menší počet všech tahů; oba neuhodli → méně chybějících písmen; jinak remíza.
 
    STATE: { w:{teri:'SLOVO'|null, miki:…}   tajné slovo, které vymyslel daný hráč (hádá ho druhý)
@@ -15,9 +15,9 @@
    Test hook: window.__sibeniceTest = { timeScale (násobí délky animací), scenes } – existuje jen když URL obsahuje ?dev, hra na něm nezávisí. */
 (function () {
   'use strict';
-  var MAXW = 8, MAXLEN = 24, MAXHINT = 40, D_DROP = 28;
+  var MAXW = 8, MAXLEN = 24, MAXHINT = 40;
   var ROWS = ['QWERTZUIOP', 'ASDFGHJKL', 'YXCVBNM'];
-  var INK = '#43323A', NS = 'http://www.w3.org/2000/svg';
+  var NS = 'http://www.w3.org/2000/svg';
   var DEVMODE = /[?&]dev(=|&|$)/.test(location.search);
   var TH = DEVMODE ? (window.__sibeniceTest = window.__sibeniceTest || {}) : {};   // test hook jen v ?dev
   TH.scenes = TH.scenes || [];
@@ -79,344 +79,131 @@
     ['BORŮVKOVÝ KOLÁČ', 'jídlo'], ['SNĚHULÁK', 'zima'], ['HOROLEZEC', 'povolání'], ['VELRYBA', 'zvíře'], ['ČOKOLÁDA', 'sladké'], ['KOCOUR V BOTÁCH', 'pohádka'],
     ['SVATEBNÍ DORT', 'oslava'], ['PODVEČERNÍ PROCHÁZKA', 'zážitek'], ['VÁLEČEK', 'kuchyně'], ['ŠKRPÁLKY', 'sport'], ['NEJLEPŠÍ MANŽEL', 'my dva'], ['DOVOLENÁ U MOŘE', 'sen']];
 
-  /* ---------- kresba: ručně kreslená šibenice ---------- */
-  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  function smoothD(p) {
-    var d = 'M' + p[0][0].toFixed(1) + ' ' + p[0][1].toFixed(1), len = 0;
-    for (var i = 1; i < p.length - 1; i++) {
-      var mx = (p[i][0] + p[i + 1][0]) / 2, my = (p[i][1] + p[i + 1][1]) / 2;
-      d += ' Q' + p[i][0].toFixed(1) + ' ' + p[i][1].toFixed(1) + ' ' + mx.toFixed(1) + ' ' + my.toFixed(1);
-    }
-    var l = p[p.length - 1]; d += ' L' + l[0].toFixed(1) + ' ' + l[1].toFixed(1);
-    for (var k = 1; k < p.length; k++) len += Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]);
-    return { d: d, len: len * 1.02 };
-  }
-  function wobLine(x1, y1, x2, y2, seed, amp) {
-    var r = rng(seed), dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), n = Math.max(3, Math.round(L / 20)), nx = -dy / L, ny = dx / L, p = [];
-    for (var i = 0; i <= n; i++) { var t = i / n, j = (i === 0 ? .3 : 1) * (r() - .5) * 2 * amp; p.push([x1 + dx * t + nx * j, y1 + dy * t + ny * j]); }
-    p[n] = [x2 + dx / L * 1.2 + nx * (r() - .5) * amp, y2 + dy / L * 1.2 + ny * (r() - .5) * amp];
-    return smoothD(p);
-  }
-  function wobCircle(cx, cy, rad, seed, amp) {
-    var r = rng(seed), n = 20, p = [], a0 = -Math.PI / 2 - .35;
-    for (var i = 0; i <= n; i++) { var a = a0 + i / n * Math.PI * 2.12, rr = rad + (r() - .5) * 2 * amp; p.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); }
-    return smoothD(p);
-  }
-  function mk(id, stage, x1, y1, x2, y2, seed, amp) { var a = wobLine(x1, y1, x2, y2, seed, amp), b = wobLine(x1 + .8, y1 - .6, x2 - .6, y2 + .7, seed + 91, amp * 1.8); return { d: a.d, len: a.len, sd: b.d, slen: b.len }; }
-  var PARTS = [
-    { id: 'ground', stage: 1, home: 'st', ink: 1, paths: [mk(0, 1, 14, 213, 188, 212, 3, 1.4), mk(0, 1, 28, 213, 26, 204, 5, .5), mk(0, 1, 31, 213, 32, 202, 6, .5), mk(0, 1, 34, 213, 39, 205, 7, .5), mk(0, 1, 166, 213, 164, 206, 8, .5), mk(0, 1, 169, 213, 170, 204, 9, .5), mk(0, 1, 172, 213, 177, 207, 10, .5)] },
-    { id: 'post', stage: 2, home: 'st', ink: 1, paths: [mk(0, 2, 52, 213, 50, 22, 12, 1.3)] },
-    { id: 'beam', stage: 3, home: 'st', ink: 1, paths: [mk(0, 3, 44, 24, 150, 22, 14, 1.2)] },
-    { id: 'brace', stage: 3, home: 'st', ink: 1, paths: [mk(0, 3, 51, 74, 98, 25, 16, 1)] },
-    { id: 'ropeA', stage: 4, home: 'swing', ink: 1, paths: [mk(0, 4, 140, 23, 140, 44, 18, .7)] },
-    { id: 'ropeB', stage: 4, home: 'drop', ink: 1, paths: [mk(0, 4, 140, 44, 140, 63, 19, .7)] },
-    { id: 'head', stage: 5, home: 'head', paths: (function () { var a = wobCircle(140, 80, 17, 21, .7), b = wobCircle(140.5, 80.3, 17.4, 77, 1.4); return [{ d: a.d, len: a.len, sd: b.d, slen: b.len }]; })() },
-    { id: 'body', stage: 6, home: 'sq', paths: [mk(0, 6, 140, 97, 140, 148, 23, 1)] },
-    { id: 'armL', stage: 7, home: 'armL', paths: [mk(0, 7, 140, 108, 118, 132, 25, .8)] },
-    { id: 'armR', stage: 7, home: 'armR', paths: [mk(0, 7, 140, 108, 162, 132, 26, .8)] },
-    { id: 'legL', stage: 8, home: 'sq0', paths: [mk(0, 8, 140, 148, 124, 184, 27, .8)] },
-    { id: 'legR', stage: 8, home: 'sq0', paths: [mk(0, 8, 140, 148, 156, 184, 28, .8)] }
-  ];
-  var FIG_IDS = ['head', 'body', 'armL', 'armR', 'legL', 'legR'];
-  var FACES = {
-    smile: '<circle cx="133" cy="77" r="2.1" fill="#43323A" class="eye"/><circle cx="147" cy="77" r="2.1" fill="#43323A" class="eye"/><path d="M132 85 Q140 92 148 85" fill="none"/>',
-    flat: '<circle cx="133" cy="77.5" r="2.1" fill="#43323A" class="eye"/><circle cx="147" cy="77.5" r="2.1" fill="#43323A" class="eye"/><path d="M127.5 72 L137.5 72.6 M143 70.5 L152 67.5" fill="none"/><path d="M134.5 88 Q139 86.6 146.5 89" fill="none"/>',
-    worry: '<circle cx="133" cy="78" r="2.5" fill="#43323A" class="eye"/><circle cx="147" cy="78" r="2.5" fill="#43323A" class="eye"/><path d="M127 74.5 L136 70.5 M153 74.5 L144 70.5" fill="none"/><path d="M133 90 Q136.5 86 140 89 T147 88.5" fill="none"/><path d="M156 63 Q159.5 68 156 70.5 Q152.5 68 156 63 Z" fill="#8FB8D8" stroke="none"/>',
-    oh: '<circle cx="133" cy="77" r="3" fill="#43323A" class="eye"/><circle cx="147" cy="77" r="3" fill="#43323A" class="eye"/><ellipse cx="140" cy="87.5" rx="3.2" ry="4.4" fill="#43323A" stroke="none"/><path d="M128 71 L136 66.5 M152 71 L144 66.5" fill="none"/>',
-    dead: '<path d="M129.5 74 L136.5 81 M136.5 74 L129.5 81 M143.5 74 L150.5 81 M150.5 74 L143.5 81" fill="none"/><path d="M133 89.5 Q136.5 86 140 89.5 T147 89.5" fill="none"/>',
-    happy: '<circle cx="127.5" cy="85" r="3.6" fill="#F2A28B" stroke="none" opacity=".6"/><circle cx="152.5" cy="85" r="3.6" fill="#F2A28B" stroke="none" opacity=".6"/><path d="M128.5 79 Q133 72.5 137.5 79 M142.5 79 Q147 72.5 151.5 79" fill="none"/><path d="M131 85 Q140 99 149 85 Z" fill="#8F2F4C" stroke-linejoin="round"/>'
-  };
-  function faceFor(stage) { return stage >= 8 ? 'oh' : stage >= 7 ? 'worry' : stage === 6 ? 'flat' : 'smile'; }
+  /* ---------- kresba: hodinová svíce — do vosku je zapíchnutých osm špendlíků; každá chyba svíci kus spálí
+     a jeden špendlík spadne na svícen. Po osmé plamen zhasne. Hýbe se jen transform / opacity / stroke-dashoffset. ---------- */
   function S(tag, attrs, parent) { var e = document.createElementNS(NS, tag); if (attrs) Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); }); if (parent) parent.appendChild(e); return e; }
-  function easeInOut(t) { return t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t); }
+  var TOP = 62, BASE = 196, STEP = 15;
+  var FALLEN = [[143, 191, 7], [58, 191, -9], [150, 187, -26], [50, 188, 20], [135, 187, 34], [66, 187, -32], [139, 193, -4], [60, 193, 5]];
+  var BRASS = '#C59A55', BRASS_D = '#8E6A35', PIN = '#F1E3C4';
 
   function makeScene(opts) {
     opts = opts || {};
-    var mini = !!opts.mini, figCol = opts.color || '#BE4668', sw = mini ? 10.5 : 4.4;
+    var mini = !!opts.mini, wax = opts.color || '#BE4668';
     var card = document.createElement('div');
     card.className = 'sb-card' + (mini ? ' mini' : '');
     var svg = S('svg', { viewBox: '0 0 200 240', width: '100%', height: '100%', role: 'img', preserveAspectRatio: 'xMidYMid meet' });
     svg.style.cssText = 'display:block;overflow:visible'; card.appendChild(svg);
-    var G = {}, partEl = {};
-    var ghost = S('g', { opacity: mini ? .16 : .07 }, svg);
-    G.st = S('g', null, svg);
-    G.bump = S('g', null, svg); G.swing = S('g', null, G.bump);
-    G.ropeAg = S('g', null, G.swing); G.drop = S('g', null, G.swing);
-    G.ropeBg = S('g', null, G.drop); G.sq = S('g', null, G.drop);
-    G.sq0 = S('g', null, G.sq); G.bodyg = S('g', null, G.sq);
-    G.armL = S('g', null, G.sq); G.armR = S('g', null, G.sq);
-    G.head = S('g', null, G.sq); G.fx = S('g', null, svg);
-    G.pen = null;
-    [G.bump, G.swing, G.ropeAg].forEach(function (g) { g.style.transformOrigin = '140px 23px'; });
-    G.sq.style.transformOrigin = '140px 184px'; G.armL.style.transformOrigin = '140px 108px'; G.armR.style.transformOrigin = '140px 108px';
-    G.head.style.transformOrigin = '140px 97px';
-    var homeEl = { st: G.st, swing: G.ropeAg, drop: G.ropeBg, head: G.head, sq: G.bodyg, sq0: G.sq0, armL: G.armL, armR: G.armR };
-    // ropeA do vlastní skupiny (twitch), ropeB v drop
-    var headFill = S('circle', { cx: 140, cy: 80, r: 16.5, fill: '#FFFCF9' }, G.head);
-    PARTS.forEach(function (p) {
-      var g = S('g', { 'data-part': p.id }, homeEl[p.home]); partEl[p.id] = g;
-      var col = p.ink ? INK : figCol;
-      p.paths.forEach(function (pp) {
-        var m = S('path', { d: pp.d, fill: 'none', stroke: col, 'stroke-width': sw, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g); pp.m = m;
-        var sk = S('path', { d: pp.sd, fill: 'none', stroke: col, 'stroke-width': mini ? 0 : 1.4, 'stroke-linecap': 'round', opacity: .42 }, g); pp.s = sk;
-      });
-    });
-    PARTS.forEach(function (p) { if (p.id === 'ropeB') return; p.paths.forEach(function (pp) { S('path', { d: pp.sd, fill: 'none', stroke: INK, 'stroke-width': mini ? 5 : 2.6, 'stroke-dasharray': '1 7', 'stroke-linecap': 'round' }, ghost); }); });
-    G.head.appendChild(headFill); // pod čáru hlavy
-    G.head.insertBefore(headFill, G.head.firstChild);
-    var faceG = S('g', { fill: 'none', stroke: INK, 'stroke-width': mini ? 4.2 : 2.3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, G.head), faces = {};
-    Object.keys(FACES).forEach(function (k) { var g = S('g', null, faceG); g.innerHTML = FACES[k]; g.style.display = 'none'; faces[k] = g; });
-    // efekty
-    var sparks = [], i;
-    [[110, 66], [176, 60], [104, 150], [180, 138], [160, 36]].forEach(function (c, ix) {
-      var s = S('path', { d: 'M' + (c[0] - 6) + ' ' + c[1] + ' L' + (c[0] + 6) + ' ' + c[1] + ' M' + c[0] + ' ' + (c[1] - 6) + ' L' + c[0] + ' ' + (c[1] + 6) + ' M' + (c[0] - 3.5) + ' ' + (c[1] - 3.5) + ' L' + (c[0] + 3.5) + ' ' + (c[1] + 3.5) + ' M' + (c[0] + 3.5) + ' ' + (c[1] - 3.5) + ' L' + (c[0] - 3.5) + ' ' + (c[1] + 3.5), stroke: '#E8B23A', 'stroke-width': mini ? 5 : 2.4, 'stroke-linecap': 'round', fill: 'none' }, G.fx);
-      s.style.display = 'none'; s.style.transformBox = 'fill-box'; s.style.transformOrigin = 'center'; sparks.push(s);
-    });
-    var stars = S('g', null, G.fx); stars.style.display = 'none'; stars.style.transformOrigin = '140px 66px';
-    [0, 1, 2].forEach(function (k) { var a = k * 2.0944, cx = 140 + Math.cos(a) * 17, cy = 66 + Math.sin(a) * 6; S('path', { d: 'M' + (cx - 4.5) + ' ' + cy + ' L' + (cx + 4.5) + ' ' + cy + ' M' + cx + ' ' + (cy - 4.5) + ' L' + cx + ' ' + (cy + 4.5), stroke: '#E8B23A', 'stroke-width': mini ? 6 : 2.6, 'stroke-linecap': 'round' }, stars); });
-    var burst = S('g', { stroke: INK, 'stroke-width': mini ? 5 : 2.4, 'stroke-linecap': 'round' }, G.fx); burst.style.display = 'none';
-    for (i = 0; i < 6; i++) { var a = -Math.PI / 2 + (i - 2.5) * 0.9; S('path', { d: 'M' + (140 + Math.cos(a) * 5).toFixed(1) + ' ' + (44 + Math.sin(a) * 5).toFixed(1) + ' L' + (140 + Math.cos(a) * 13).toFixed(1) + ' ' + (44 + Math.sin(a) * 13).toFixed(1) }, burst); }
-    var dust = S('g', { fill: 'none', stroke: '#B8A59B', 'stroke-width': mini ? 5 : 2.2, 'stroke-linecap': 'round' }, G.fx); dust.style.display = 'none';
-    var dustL = S('path', { d: 'M126 210 Q116 208 110 213' }, dust), dustR = S('path', { d: 'M154 210 Q164 208 170 213' }, dust);
-    var pen = null;
-    if (!mini) {
-      pen = S('g', { opacity: 0 }, svg);
-      S('path', { d: 'M0 0 L6 -2.6 L6 2.6 Z', fill: '#F0D5A8' }, pen); S('path', { d: 'M0 0 L1.9 -.85 L1.9 .85 Z', fill: INK }, pen);
-      S('rect', { x: 6, y: -2.6, width: 18, height: 5.2, fill: '#E8B23A' }, pen); S('rect', { x: 24, y: -2.6, width: 3, height: 5.2, fill: '#B8B8C2' }, pen); S('rect', { x: 27, y: -2.6, width: 3.4, height: 5.2, rx: 1.2, fill: '#E58A9B' }, pen);
-    }
+    if (mini) svg.style.transform = 'scale(1.3) translateY(1.5%)';   // ne přes viewBox: transform-origin pak sedí všude
+    function origin(e, x, y) { e.style.transformOrigin = x + 'px ' + y + 'px'; return e; }
 
-    // ptáček, který si sedne na břevno (fáze 3–5)
-    var bird = S('g', { 'data-bird': 1 }, G.st), birdHead;
-    bird.style.display = 'none'; bird.style.transformOrigin = '107px 22px';
-    if (!mini) {
-      S('path', { d: 'M98 21 Q94 13 99 7.5 Q106 3 113 8.5 Q117 15 116 21 Z', fill: '#E58A9B', stroke: INK, 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, bird);
-      S('path', { d: 'M99 16 Q104 21 111 15 Q107 11 99 16', fill: '#F6C2CB', stroke: 'none' }, bird);
-      S('path', { d: 'M98 14 L89 18 L99 19 Z', fill: '#E8B23A', stroke: INK, 'stroke-width': .9, 'stroke-linejoin': 'round' }, bird);  /* ocásek vlevo */
-      birdHead = S('g', null, bird); birdHead.style.transformBox = 'fill-box'; birdHead.style.transformOrigin = '50% 90%';
-      S('circle', { cx: 112, cy: 6.5, r: 6.2, fill: '#E58A9B', stroke: INK, 'stroke-width': 1.5 }, birdHead);
-      S('path', { d: 'M117.5 5.5 L123.5 7.4 L117.7 9 Z', fill: '#E8B23A', stroke: INK, 'stroke-width': .9, 'stroke-linejoin': 'round' }, birdHead);
-      S('circle', { cx: 113, cy: 5, r: 1.1, fill: INK }, birdHead);
-      S('path', { d: 'M104 21.5 L104 25 M109 21.5 L109 25', stroke: INK, 'stroke-width': 1.2, 'stroke-linecap': 'round' }, bird);
-    }
-    /* --- stav --- */
-    var cur = null, token = 0, raf = 0, timers = [], anims = [], loops = {}, drawn = {};
-    var shownFace = null;
-    function later(fn, ms) { var id = setTimeout(function () { fn(); }, ms); timers.push(id); return id; }
-    function anim(el, kf, o) { var a = el.animate(kf, o); anims.push(a); return a; }
-    function cancelAll() {
-      token++; if (raf) cancelAnimationFrame(raf); raf = 0;
-      timers.forEach(clearTimeout); timers = [];
-      anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); anims = [];
-      if (pen) pen.setAttribute('opacity', 0);
-    }
-    function stopLoop(k) { if (loops[k]) { loops[k].forEach(function (a) { try { a.cancel(); } catch (e) {} }); delete loops[k]; } }
-    function stopLoops() { Object.keys(loops).forEach(stopLoop); }
-    function angleOf(el) { try { var m = getComputedStyle(el).transform; if (!m || m === 'none') return 0; var v = m.match(/matrix\(([^)]+)\)/)[1].split(',').map(parseFloat); return Math.atan2(v[1], v[0]) * 180 / Math.PI; } catch (e) { return 0; } }
-    function setFace(name, pop) {
-      Object.keys(faces).forEach(function (k) { faces[k].style.display = k === name ? '' : 'none'; });
-      shownFace = name;
-      if (pop && name && !REDUCE) { faceG.style.transformBox = 'fill-box'; faceG.style.transformOrigin = 'center'; anim(faceG, [{ transform: 'scale(.7)' }, { transform: 'scale(1.1)', offset: .6 }, { transform: 'scale(1)' }], { duration: ts(260), easing: 'ease-out' }); }
-    }
-    function partVisible(p, stage, outcome) {
-      if (outcome === 'won' && FIG_IDS.indexOf(p.id) >= 0) return true;
-      if (outcome === 'won' && p.id === 'ropeB') return false;
-      if (outcome === 'won' && p.id === 'ground') return true;
-      return p.stage <= stage;
-    }
-    function clearDash(pp) { [pp.m, pp.s].forEach(function (e) { e.style.strokeDasharray = ''; e.style.strokeDashoffset = ''; e.style.visibility = ''; }); }
-    function sizeCard() { svg.setAttribute('aria-label', 'Šibenice: ' + (cur ? cur.stage : 0) + ' z ' + MAXW + ' chyb'); }
-    function startSwing(amp, leadIn) {
-      stopLoop('sw');
-      if (!amp || REDUCE) return;
-      var a0 = leadIn ? angleOf(G.swing) : (Math.random() < .5 ? -amp : amp), list = [];
-      var loop = function () { var an = G.swing.animate([{ transform: 'rotate(' + (-amp) + 'deg)' }, { transform: 'rotate(' + amp + 'deg)' }], { duration: ts(2200), direction: 'alternate', iterations: Infinity, easing: 'cubic-bezier(.45,0,.55,1)' }); an.currentTime = ts(Math.random() * 2200); list.push(an); loops.sw = list; };
-      if (leadIn) { var lead = G.swing.animate([{ transform: 'rotate(' + a0 + 'deg)' }, { transform: 'rotate(' + (-amp) + 'deg)' }], { duration: ts(600), easing: 'ease-out' }); list.push(lead); loops.sw = list; lead.onfinish = function () { if (loops.sw === list) loop(); }; }
-      else loop();
-    }
-    function startBlink() {
-      if (loops.blink || REDUCE) return;
-      var list = [];
-      ['smile', 'flat', 'worry', 'oh'].forEach(function (k, ix) {
-        Array.prototype.forEach.call(faces[k].querySelectorAll('.eye'), function (e) {
-          e.style.transformBox = 'fill-box'; e.style.transformOrigin = 'center';
-          var an = e.animate([{ transform: 'scaleY(1)', offset: 0 }, { transform: 'scaleY(1)', offset: .9 }, { transform: 'scaleY(.08)', offset: .94 }, { transform: 'scaleY(1)', offset: .98 }, { transform: 'scaleY(1)' }], { duration: ts(4200), iterations: Infinity, delay: ts(ix * 700) });
-          list.push(an);
-        });
-      });
-      loops.blink = list;
-    }
-    function startDizzy() {
-      if (loops.dizzy || REDUCE) { stars.style.display = REDUCE ? '' : stars.style.display; if (loops.dizzy) return; }
-      stars.style.display = '';
-      if (!REDUCE) loops.dizzy = [stars.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: ts(2600), iterations: Infinity })];
-    }
-    function startCheer() {
-      if (loops.cheer || REDUCE) return;
-      var l = [];
-      l.push(G.sq.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-8px)', offset: .42, easing: 'ease-in' }, { transform: 'translateY(0)', offset: .75 }, { transform: 'translateY(0)' }], { duration: ts(820), iterations: Infinity, easing: 'ease-out' }));
-      l.push(G.armL.animate([{ transform: 'rotate(76deg)' }, { transform: 'rotate(106deg)' }], { duration: ts(410), direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' }));
-      l.push(G.armR.animate([{ transform: 'rotate(-106deg)' }, { transform: 'rotate(-76deg)' }], { duration: ts(410), direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' }));
-      sparks.forEach(function (s, ix) { s.style.display = ''; l.push(s.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: .5 }, { transform: 'scale(.3)', opacity: 0 }], { duration: ts(1500), iterations: Infinity, delay: ts(ix * 280) })); });
-      loops.cheer = l;
-    }
-    function applyStatic(target) {
-      var st = target.stage, oc = target.outcome;
-      PARTS.forEach(function (p) { var vis = partVisible(p, st, oc); partEl[p.id].style.display = vis ? '' : 'none'; p.paths.forEach(clearDash); });
-      headFill.style.display = (oc === 'won' || st >= 5) ? '' : 'none';
-      G.drop.style.transform = oc === 'won' ? 'translateY(' + D_DROP + 'px)' : '';
-      G.swing.style.transform = ''; G.bump.style.transform = ''; G.sq.style.transform = ''; G.ropeAg.style.transform = '';
-      G.armL.style.transform = oc === 'won' ? 'rotate(90deg)' : ''; G.armR.style.transform = oc === 'won' ? 'rotate(-90deg)' : '';
-      G.head.style.transform = oc === 'lost' ? 'rotate(11deg) translateY(2px)' : '';
-      burst.style.display = 'none'; dust.style.display = 'none'; stars.style.display = 'none';
-      bird.style.display = (!mini && oc === 'play' && st >= BIRD_AT && st <= 5) ? '' : 'none'; bird.style.transform = '';
-      sparks.forEach(function (s) { s.style.display = 'none'; });
-      if (oc === 'won') setFace('happy'); else if (oc === 'lost') setFace('dead'); else setFace(st >= 5 ? faceFor(st) : null);
-      card.className = 'sb-card' + (mini ? ' mini' : '') + (oc === 'won' ? ' won' : oc === 'lost' ? ' lost' : '');
-      sizeCard();
-    }
-    function syncLoops(target) {
-      var st = target.stage, oc = target.outcome;
-      stopLoops();
-      if (oc === 'won') startCheer();
-      else if (oc === 'lost') { startSwing(1.3); startDizzy(); }
-      else { if (st >= 5) { startSwing(2.6); startBlink(); } if (!mini && st >= BIRD_AT && st <= 5) birdPeck(); }
-    }
-    function renderInstant(target) { cancelAll(); applyStatic(target); syncLoops(target); }
+    /* police a svícen */
+    S('rect', { x: -40, y: 212, width: 280, height: 60, fill: '#241820' }, svg);
+    S('rect', { x: -40, y: 212, width: 280, height: 1.5, fill: '#FBF5F0', opacity: .14 }, svg);
+    S('circle', { cx: 159, cy: 201, r: 8.5, fill: 'none', stroke: BRASS_D, 'stroke-width': 4.5 }, svg);
+    S('path', { d: 'M46 197 H154 L143 212 H57 Z', fill: BRASS }, svg);
+    S('path', { d: 'M51 204 H149 L143 212 H57 Z', fill: BRASS_D }, svg);
 
-    /* kreslení tahů tužkou: stroke-dashoffset řízený z rAF (přerušitelné, tužka sleduje hrot) */
-    function drawParts(list, dur, done, o) {
-      o = o || {};
-      var segs = [], tok = token, tot = 0;
-      list.forEach(function (p) {
-        partEl[p.id].style.display = '';
-        if (p.id === 'head') headFill.style.display = '';
-        p.paths.forEach(function (pp) { var L = pp.len; try { L = pp.m.getTotalLength() || pp.len; } catch (e) {} segs.push({ pp: pp, L: L, w: Math.max(L, 14), part: p }); tot += Math.max(L, 14); });
-      });
-      segs.forEach(function (s) { [s.pp.m, s.pp.s].forEach(function (e) { e.style.strokeDasharray = (s.L + 2) + ' ' + (s.L + 2); e.style.strokeDashoffset = s.L + 2; e.style.visibility = 'hidden'; }); });
-      if (!segs.length) { done && done(); return; }
-      if (REDUCE || o.instant) { segs.forEach(function (s) { clearDash(s.pp); }); done && done(); return; }
-      var t0 = performance.now(), simult = !!o.simult;
-      function pe(t) { return t <= 0 ? 0 : t >= 1 ? 1 : .55 * Math.sin(t * Math.PI / 2) + .45 * (t * t * (3 - 2 * t)); }   // tužka: rozjede se, v půlce nejrychlejší, na konci zvolní
-      if (!simult && !o.fixed) dur = Math.max(dur * .55, Math.min(dur * 1.25, dur * (.55 + tot / 150)));
-      function frame(now) {
-        if (tok !== token) return;
-        var t = Math.min(1, (now - t0) / dur), e = Math.max(0, Math.min(1, simult ? 1 - Math.pow(1 - t, 2.4) : t)), acc = 0, active = null, aq = 0, p = e * tot;
-        if (t >= 1) e = 1;
-        segs.forEach(function (s) {
-          var q;
-          if (simult) q = e; else { q = pe(Math.max(0, Math.min(1, (p - acc) / s.w))); }
-          if (!simult && t >= 1) q = 1;
-          acc += s.w;
-          if (q > 0) { s.pp.m.style.visibility = 'visible'; s.pp.m.style.strokeDashoffset = (s.L + 2) * (1 - q); var q2 = Math.max(0, q - .07); if (q2 > 0) { s.pp.s.style.visibility = 'visible'; s.pp.s.style.strokeDashoffset = (s.L + 2) * (1 - q2); } }
-          if (q > 0 && q < 1 && !active) { active = s; aq = q; }
-        });
-        if (pen) {
-          if (active && !simult) {
-            try {
-              var pt = active.pp.m.getPointAtLength(active.L * aq), host = partEl[active.part.id];
-              if (pen.parentNode !== host) host.appendChild(pen);
-              var jt = Math.sin(now / 23) * .7, rot = -42 + Math.sin(now / 31) * 7;
-              pen.setAttribute('transform', 'translate(' + (pt.x + jt) + ' ' + (pt.y + jt * .6) + ') rotate(' + rot + ') scale(.8)'); pen.setAttribute('opacity', 1);
-            } catch (er) {}
-          } else pen.setAttribute('opacity', 0);
+    /* tělo svíčky: škáluje se od spodku */
+    var body = origin(S('g', null, svg), 100, BASE);
+    S('rect', { x: 75, y: TOP, width: 50, height: BASE - TOP, fill: wax }, body);
+    S('rect', { x: 80, y: TOP, width: 7, height: BASE - TOP, fill: '#FFF', opacity: .2 }, body);
+    S('rect', { x: 111, y: TOP, width: 14, height: BASE - TOP, fill: '#000', opacity: .2 }, body);
+    S('rect', { x: 40, y: 193, width: 120, height: 6, rx: 3, fill: BRASS }, svg);
+    S('rect', { x: 46, y: 193.6, width: 108, height: 1.6, rx: .8, fill: '#FFF', opacity: .35 }, svg);
+    var puddle = origin(S('g', null, svg), 100, 195);
+    S('path', { d: 'M62 196 C62 190 72 190 76 186 L124 186 C128 191 141 189 139 196 Z', fill: wax }, puddle);
+    S('path', { d: 'M66 194 C70 191.5 74 191 78 189', fill: 'none', stroke: '#FFF', 'stroke-width': 2, 'stroke-linecap': 'round', opacity: .25 }, puddle);
+
+    /* vršek: okraj, kapky, knot, plamen — posouvá se dolů */
+    var top = S('g', null, svg);
+    var glow = origin(S('g', null, top), 101, 42);
+    if (!mini) { S('circle', { cx: 101, cy: 42, r: 56, fill: '#F2A93B', opacity: .05 }, glow); S('circle', { cx: 101, cy: 42, r: 34, fill: '#F2A93B', opacity: .09 }, glow); }
+    var drips = origin(S('g', null, top), 100, TOP);
+    S('path', { d: 'M75 62 H86 V80 a4.2 4.2 0 0 1 -8.4 0 V70 q0 -3 -2.6 -4 Z', fill: wax }, drips);
+    S('path', { d: 'M80 66 V79', stroke: '#FFF', 'stroke-width': 1.8, 'stroke-linecap': 'round', opacity: .35 }, drips);
+    S('path', { d: 'M108 62 H125 V66 q-4 1 -4 5 v1 a3.4 3.4 0 0 1 -6.8 0 q0 -6 -6.2 -7 Z', fill: wax }, drips);
+    S('ellipse', { cx: 100, cy: TOP, rx: 25, ry: 5.5, fill: wax }, top);
+    S('ellipse', { cx: 100, cy: TOP, rx: 25, ry: 5.5, fill: '#FFF', opacity: .28 }, top);
+    S('ellipse', { cx: 100, cy: TOP + .8, rx: 18, ry: 3.2, fill: '#000', opacity: .16 }, top);
+    S('path', { d: 'M100 62 Q99 57 101.5 52.5', fill: 'none', stroke: '#1B1115', 'stroke-width': mini ? 5 : 2.6, 'stroke-linecap': 'round' }, top);
+    var flameOut = origin(S('g', null, top), 101, 55);   // zhasnutí a zakolísání
+    var flame = origin(S('g', null, flameOut), 101, 55); // neklidné mihotání
+    S('path', { d: 'M101 57 C91 56 89 47 93.5 40 C97 34.5 101 30 100.500 20 C107 28 114 38 112.500 47 C111 54 107 57 101 57 Z', fill: '#F29A2E' }, flame);
+    S('path', { d: 'M101.500 55 C96 54 95.500 48.5 98.500 44 C100.500 41 102.500 38 102.500 33 C106 38.5 109 45 108 49.500 C107 53.500 104.500 55 101.500 55 Z', fill: '#FFD45C' }, flame);
+    S('ellipse', { cx: 101.500, cy: 50.500, rx: 3, ry: 4.500, fill: '#FFF6DC' }, flame);
+    var smoke = S('path', { d: 'M101.5 51 C93 40 111 33 102 22 C95 13 108 7 104 -4', fill: 'none', stroke: '#D9CBD0', 'stroke-width': mini ? 6 : 2.6, 'stroke-linecap': 'round', pathLength: 1 }, top);
+    var rays = S('g', { stroke: '#F5C451', 'stroke-width': mini ? 6 : 2.6, 'stroke-linecap': 'round', fill: 'none' }, top), rayList = [];
+    [-158, -122, -90, -58, -22, 14, 166].forEach(function (deg) {
+      var a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+      rayList.push(S('path', { d: 'M' + (101 + c * 23).toFixed(1) + ' ' + (40 + s * 25).toFixed(1) + 'L' + (101 + c * 34).toFixed(1) + ' ' + (40 + s * 36).toFixed(1), pathLength: 1 }, rays));
+    });
+
+    /* osm špendlíků */
+    var pins = [];
+    for (var k = 1; k <= MAXW; k++) {
+      var g = S('g', { 'data-pin': k }, svg);
+      S('path', { d: 'M-9 0 H8', stroke: PIN, 'stroke-width': mini ? 5 : 2.4, 'stroke-linecap': 'round', fill: 'none' }, g);
+      S('circle', { cx: 9.5, cy: 0, r: mini ? 6.5 : 3.8, fill: PIN }, g);
+      pins.push(g);
+    }
+    function onCandle(k) { return 'translate(132px,' + (TOP + STEP * k - 7) + 'px) rotate(0deg)'; }
+    function lying(k) { var f = FALLEN[k - 1]; return 'translate(' + f[0] + 'px,' + f[1] + 'px) rotate(' + f[2] + 'deg)'; }
+    function topT(st) { return 'translateY(' + (STEP * st) + 'px)'; }
+    function bodyS(st) { return 'scaleY(' + ((BASE - TOP - STEP * st) / (BASE - TOP)).toFixed(4) + ')'; }
+    function dripS(st) { return 'scaleY(' + Math.min(1, (BASE - TOP - STEP * st) / 60).toFixed(3) + ')'; }
+
+    var cur = null, anims = [], loop = [];
+    function anim(e, kf, o) { if (o.delay) { o.delay = ts(o.delay); if (!o.fill) o.fill = 'backwards'; } o.duration = ts(o.duration); var a = e.animate(kf, o); anims.push(a); return a; }
+    function stopAll() { anims.concat(loop).forEach(function (a) { try { a.cancel(); } catch (e) {} }); anims = []; loop = []; }
+    function flicker(st, oc) {
+      if (REDUCE || oc === 'lost') return;
+      var nervous = oc === 'play' && st >= 6;
+      loop.push(flame.animate([
+        { transform: 'scale(1,1) rotate(0deg)' }, { transform: 'scale(.93,1.07) rotate(' + (nervous ? -9 : -3) + 'deg)', offset: .22 }, { transform: 'scale(1.05,.94) rotate(1deg)', offset: .45 },
+        { transform: 'scale(.96,1.05) rotate(' + (nervous ? 10 : 3) + 'deg)', offset: .68 }, { transform: 'scale(1,1) rotate(0deg)' }], { duration: ts(nervous ? 620 : 1700), iterations: Infinity, easing: 'ease-in-out' }));
+      if (!mini) loop.push(glow.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: .72, transform: 'scale(.95)' }, { opacity: 1, transform: 'scale(1)' }], { duration: ts(nervous ? 900 : 2600), iterations: Infinity, easing: 'ease-in-out' }));
+    }
+    function applyStatic(t) {
+      var st = t.stage, oc = t.outcome, out = oc === 'lost';
+      top.style.transform = topT(st); body.style.transform = bodyS(st); drips.style.transform = dripS(st);
+      for (var k = 1; k <= MAXW; k++) pins[k - 1].style.transform = k <= st ? lying(k) : onCandle(k);
+      puddle.style.transform = 'scale(' + (out ? 1 : st >= 4 ? (.55 + (st - 4) * .09).toFixed(2) : 0) + ')';
+      flameOut.style.opacity = out ? '0' : '1'; flameOut.style.transform = oc === 'won' ? 'scale(1.2)' : st >= 6 ? 'scale(.88)' : '';
+      glow.style.visibility = out ? 'hidden' : '';
+      smoke.style.display = out ? '' : 'none'; smoke.style.opacity = '.55'; smoke.setAttribute('stroke-dasharray', '1 2'); smoke.style.strokeDashoffset = '0';
+      rays.style.display = oc === 'won' ? '' : 'none';
+      card.className = 'sb-card' + (mini ? ' mini' : '') + (oc === 'won' ? ' won' : out ? ' lost' : '');
+      svg.setAttribute('aria-label', 'Šibenice: ' + st + ' z ' + MAXW + ' chyb');
+    }
+    function play(from, t) {
+      var st = t.stage, oc = t.outcome, a = from.stage, n = st - a, gap = n > 2 ? 140 : 240, last = 0;
+      if (n > 0) {
+        var dur = 420 + (n - 1) * gap;
+        anim(top, [{ transform: topT(a) }, { transform: topT(st) }], { duration: dur, easing: 'cubic-bezier(.4,0,.3,1)' });
+        anim(body, [{ transform: bodyS(a) }, { transform: bodyS(st) }], { duration: dur, easing: 'cubic-bezier(.4,0,.3,1)' });
+        anim(flameOut, [{ transform: 'scale(1,1) rotate(0deg)', opacity: 1 }, { transform: 'scale(1.3,.42) rotate(-14deg)', opacity: 1, offset: .25 }, { transform: 'scale(.82,1.25) rotate(8deg)', opacity: 1, offset: .55 }, { transform: flameOut.style.transform || 'scale(1,1) rotate(0deg)', opacity: 1 }], { duration: 560 });
+        for (var k = a + 1; k <= st; k++) {
+          var d = 90 + (k - a - 1) * gap, f = FALLEN[k - 1], y0 = TOP + STEP * k - 7;
+          anim(pins[k - 1], [{ transform: onCandle(k) }, { transform: 'translate(' + (132 + (f[0] > 100 ? 8 : -2)) + 'px,' + (y0 - 5) + 'px) rotate(' + (f[0] > 100 ? 35 : -40) + 'deg)', offset: .18, easing: 'cubic-bezier(.5,0,1,.7)' },
+            { transform: 'translate(' + f[0] + 'px,' + f[1] + 'px) rotate(' + (f[0] > 100 ? 180 + f[2] : -180 + f[2]) + 'deg)', offset: .68, easing: 'ease-out' },
+            { transform: 'translate(' + f[0] + 'px,' + (f[1] - 9) + 'px) rotate(' + (f[0] > 100 ? 270 : -270) + 'deg)', offset: .82, easing: 'ease-in' },
+            { transform: 'translate(' + f[0] + 'px,' + f[1] + 'px) rotate(' + (f[0] > 100 ? 360 + f[2] : -360 + f[2]) + 'deg)' }], { duration: 640, delay: d });
+          last = d;
         }
-        if (t < 1) raf = requestAnimationFrame(frame);
-        else { raf = 0; segs.forEach(function (s) { clearDash(s.pp); }); if (pen) { pen.setAttribute('opacity', 0); svg.appendChild(pen); } done && done(); }
       }
-      raf = requestAnimationFrame(frame);
-    }
-    function partsOfStage(n) { return PARTS.filter(function (p) { return p.stage === n; }); }
-    function bump(amp) {   // tlumený kop do závěsu: každé končetině větší, doznívá ~1,8 s
-      if (REDUCE) return;
-      amp = amp === true ? 12 : amp === false || !amp ? 4 : amp;
-      var kf = [{ transform: 'rotate(0deg)', offset: 0 }], dir = 1, a = amp, off = .11, i;
-      for (i = 0; i < 6; i++) { kf.push({ transform: 'rotate(' + (dir * a).toFixed(2) + 'deg)', offset: off }); a *= .55; dir = -dir; off += (1 - off) / 3.1 * (1 + i * .05); }
-      kf.push({ transform: 'rotate(0deg)', offset: 1 });
-      anim(G.bump, kf, { duration: ts(1500 + amp * 35), easing: 'ease-in-out' });
-    }
-    var BIRD_AT = 3;
-    function birdIn(animate) {
-      bird.style.display = '';
-      if (!animate || REDUCE) { bird.style.transform = ''; return; }
-      anim(bird, [{ transform: 'translate(-90px,-44px) rotate(-14deg)', opacity: 0, offset: 0 }, { transform: 'translate(-40px,-30px) rotate(-8deg)', opacity: 1, offset: .35 }, { transform: 'translate(0,-6px) rotate(0deg)', opacity: 1, offset: .75, easing: 'ease-in' }, { transform: 'translate(0,1.5px) scale(1.08,.86)', offset: .86 }, { transform: 'translate(0,0) scale(1,1)', offset: 1 }], { duration: ts(900), easing: 'cubic-bezier(.3,.6,.4,1)', delay: ts(120) });
-      birdPeck();
-    }
-    function birdPeck() {
-      if (REDUCE) return; stopLoop('peck');
-      loops.peck = [birdHead.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(0deg)', offset: .7 }, { transform: 'rotate(26deg)', offset: .78 }, { transform: 'rotate(0deg)', offset: .86 }, { transform: 'rotate(22deg)', offset: .92 }, { transform: 'rotate(0deg)' }], { duration: ts(3400), iterations: Infinity, delay: ts(1200) })];
-    }
-    function birdOut(animate) {
-      stopLoop('peck');
-      if (!animate || REDUCE) { bird.style.display = 'none'; return; }
-      var a = anim(bird, [{ transform: 'translate(0,0)', opacity: 1 }, { transform: 'translate(0,-5px) scale(1.05,.9)', offset: .2 }, { transform: 'translate(60px,-40px) rotate(14deg)', opacity: 1, offset: .75 }, { transform: 'translate(110px,-70px)', opacity: 0 }], { duration: ts(700), easing: 'ease-in', fill: 'forwards' });
-      a.onfinish = function () { bird.style.display = 'none'; };
-    }
-
-    function seqStages(from, to, then) {
-      var tok = token, n = to - from, dur = n > 2 ? 300 : 620;
-      (function step(k) {
-        if (tok !== token) return;
-        if (k > to) { then && then(); return; }
-        var list = partsOfStage(k);
-        if (k === 5) { headFill.style.display = ''; }
-        if (k === 6 && bird.style.display !== 'none') birdOut(true);
-        if (k === 8) setFace('oh', true);
-        drawParts(list, ts(dur), function () {
-          if (tok !== token) return;
-          if (k >= 5 && k <= 7) setFace(faceFor(k), true);
-          if (k === 5) { syncLoops({ stage: 5, outcome: 'play' }); }
-          if (k >= 5 && !loops.sw) startSwing(2.6);
-          if (k >= 5) bump(k === 5 ? 4 : k === 6 ? 5.5 : k === 7 ? 7.5 : 10);
-          if (k >= 5 && !loops.blink) startBlink();
-          if (k === 4) bump(3);
-          if (k === BIRD_AT && !mini) birdIn(true);
-          step(k + 1);
+      if (oc === 'lost' && from.outcome !== 'lost') {
+        var w = n > 0 ? last + 480 : 100;
+        anim(flameOut, [{ transform: 'scale(1,1)', opacity: 1 }, { transform: 'scale(1.35,.35) rotate(-16deg)', opacity: 1, offset: .4 }, { transform: 'scale(.6,1.2) rotate(8deg)', opacity: .9, offset: .65 }, { transform: 'scale(.1,.1)', opacity: 0 }], { duration: 520, delay: w, fill: 'both' });
+        anim(smoke, [{ strokeDashoffset: 1.1, opacity: .9, transform: 'translateY(0)' }, { strokeDashoffset: 0, opacity: .9, transform: 'translateY(-2px)', offset: .55 }, { strokeDashoffset: 0, opacity: .55, transform: 'translateY(0)' }], { duration: 1500, delay: w + 400 });
+        anim(puddle, [{ transform: 'scale(.5)' }, { transform: 'scale(1)' }], { duration: 600, delay: n > 0 ? last : 1, easing: 'ease-out' });
+      }
+      if (oc === 'won' && from.outcome !== 'won') {
+        anim(flameOut, [{ transform: 'scale(1)' }, { transform: 'scale(1.75,1.9)', offset: .4 }, { transform: 'scale(1.05)', offset: .7 }, { transform: 'scale(1.2)' }], { duration: 760, delay: 60, easing: 'ease-out' });
+        rayList.forEach(function (r, ix) {
+          r.setAttribute('stroke-dasharray', '1 2');
+          anim(r, [{ strokeDashoffset: 1.1 }, { strokeDashoffset: 0 }], { duration: 260, delay: 280 + ix * 45, easing: 'ease-out' });
         });
-      })(from + 1);
-    }
-    function doLose(then) {
-      var tok = token;
-      stopLoop('blink'); setFace('dead', true);
-      anim(G.head, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(17deg) translateY(3px)', offset: .55 }, { transform: 'rotate(11deg) translateY(2px)' }], { duration: ts(800), easing: 'ease-out', fill: 'forwards' });
-      bump(11); startSwing(1.3, true); later(startDizzy, 450);
-      card.classList.add('lost');
-      later(function () { if (tok === token) then && then(); }, ts(820));
-    }
-    function doWin(fromStage, then) {
-      var tok = token, hung = fromStage >= 5, missing = PARTS.filter(function (p) { return (FIG_IDS.indexOf(p.id) >= 0 || p.id === 'ground') && p.stage > fromStage; });
-      var startAng = angleOf(G.swing), D = D_DROP, y0 = hung ? 0 : -(110 + D);
-      stopLoop('sw'); stopLoop('blink'); G.swing.style.transform = 'rotate(' + startAng + 'deg)';
-      if (bird.style.display !== 'none') birdOut(true);
-      G.bump.style.transform = '';
-      if (!hung) { G.drop.style.transform = 'translateY(' + y0 + 'px)'; }
-      PARTS.forEach(function (p) { if (FIG_IDS.indexOf(p.id) >= 0) partEl[p.id].style.display = ''; });
-      headFill.style.display = '';
-      if (missing.length) drawParts(missing, ts(240), null, { simult: true });
-      setFace('oh');
-      var dur = ts(hung ? 300 : 480);
-      // snap
-      if (fromStage >= 4) {
-        burst.style.display = ''; anim(burst, [{ opacity: 1, transform: 'scale(.5)' }, { opacity: 0, transform: 'scale(1.5)' }], { duration: ts(380), easing: 'ease-out', fill: 'forwards' }); burst.style.transformBox = 'fill-box'; burst.style.transformOrigin = 'center';
-        anim(G.ropeAg, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(10deg)', offset: .2 }, { transform: 'rotate(-7deg)', offset: .45 }, { transform: 'rotate(4deg)', offset: .7 }, { transform: 'rotate(0deg)' }], { duration: ts(800), easing: 'ease-in-out' });
       }
-      anim(G.swing, [{ transform: 'rotate(' + startAng + 'deg)' }, { transform: 'rotate(0deg)' }], { duration: dur, easing: 'ease-out', fill: 'forwards' });
-      anim(G.drop, [{ transform: 'translateY(' + y0 + 'px)' }, { transform: 'translateY(' + D + 'px)' }], { duration: dur, easing: 'cubic-bezier(.55,0,.95,.6)', fill: 'forwards' });
-      later(function () {
-        if (tok !== token) return;
-        G.drop.style.transform = 'translateY(' + D + 'px)'; G.swing.style.transform = '';
-        partEl.ropeB.style.display = 'none';
-        dust.style.display = ''; [dustL, dustR].forEach(function (d, ix) { anim(d, [{ opacity: .9, transform: 'translateX(0)' }, { opacity: 0, transform: 'translateX(' + (ix ? 9 : -9) + 'px)' }], { duration: ts(520), easing: 'ease-out', fill: 'forwards' }); });
-        anim(G.drop, [{ transform: 'translateY(' + D + 'px)' }, { transform: 'translateY(' + (D - 11) + 'px)', offset: .42, easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: 'translateY(' + D + 'px)' }], { duration: ts(520), easing: 'cubic-bezier(.1,.5,.4,1)' });
-        anim(G.sq, [{ transform: 'scale(1,1)' }, { transform: 'scale(1.2,.8)', offset: .3 }, { transform: 'scale(.93,1.08)', offset: .62 }, { transform: 'scale(1.03,.98)', offset: .82 }, { transform: 'scale(1,1)' }], { duration: ts(520), easing: 'ease-out' });
-        later(function () {
-          if (tok !== token) return;
-          setFace('happy', true);
-          anim(G.armL, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(104deg)', offset: .7 }, { transform: 'rotate(90deg)' }], { duration: ts(420), easing: 'cubic-bezier(.2,.8,.3,1.2)', fill: 'forwards' });
-          anim(G.armR, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(-104deg)', offset: .7 }, { transform: 'rotate(-90deg)' }], { duration: ts(420), easing: 'cubic-bezier(.2,.8,.3,1.2)', fill: 'forwards' });
-          card.classList.add('won');
-          later(function () { if (tok !== token) return; renderInstant({ stage: fromStage, outcome: 'won' }); then && then(); }, ts(420));
-        }, ts(300));
-      }, dur);
     }
 
     var api = {
@@ -425,30 +212,13 @@
       set: function (stage, outcome, animate) {
         stage = Math.max(0, Math.min(MAXW, stage | 0)); outcome = outcome || 'play';
         if (cur && cur.stage === stage && cur.outcome === outcome) return;
-        var prev = cur, target = { stage: stage, outcome: outcome };
-        if (!prev || animate === false || REDUCE) { cur = target; renderInstant(target); return; }
-        // dokonči rozdělanou animaci (cílový stav předchozího volání) a pokračuj z něj
-        cancelAll(); applyStatic(prev);
-        // pozice houpání zůstane z loopu (nezastavujeme ji zbytečně)
-        cur = target; syncLoopsFor(prev);
-        var tok = token;
-        var afterDraw = function () {
-          if (tok !== token) return;
-          if (outcome === 'lost') doLose(function () { renderInstant(target); });
-          else if (outcome === 'won') doWin(stage, function () {});
-          else { if (stage < 5) { stopLoop('sw'); stopLoop('blink'); } sizeCard(); }
-        };
-        if (prev.outcome !== 'play') { renderInstant(target); return; }
-        if (stage > prev.stage) {
-          var upto = stage;
-          seqStages(prev.stage, upto, function () { afterDraw(); });
-        } else if (stage < prev.stage) { renderInstant(target); }
-        else afterDraw();
-        if (!anims.length && !raf && !timers.length) sizeCard();
+        var prev = cur; cur = { stage: stage, outcome: outcome };
+        stopAll(); applyStatic(cur);
+        if (prev && animate !== false && !REDUCE && stage >= prev.stage) play(prev, cur);
+        flicker(stage, outcome);
       },
-      destroy: function () { cancelAll(); stopLoops(); var i = TH.scenes.indexOf(api); if (i >= 0) TH.scenes.splice(i, 1); }
+      destroy: function () { stopAll(); var i = TH.scenes.indexOf(api); if (i >= 0) TH.scenes.splice(i, 1); }
     };
-    function syncLoopsFor(prev) { if (prev.outcome === 'play' && prev.stage >= 5) { if (!loops.sw) startSwing(2.6); startBlink(); } }
     TH.scenes.push(api);
     return api;
   }
@@ -504,9 +274,12 @@
     '.sb-strip{grid-area:strip;display:flex;align-items:center;gap:9px;min-height:52px;padding:3px 10px 3px 8px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:13px;line-height:1.3;color:var(--muted);box-sizing:border-box}',
     '.sb-strip .sb-mini{width:38px;height:46px;flex:none}.sb-strip .sb-cnt{flex:none;font:600 12px/1 var(--sans);color:var(--ink);background:#F3E9E2;border-radius:10px;padding:5px 8px;white-space:nowrap}.sb-strip .sb-cnt.hot{background:#F7E4E9;color:#A5384F}.sb-strip b{color:var(--ink);font-weight:600}.sb-strip .sb-ms{min-width:0;flex:1 1 0}',
     '.sb-scenebox{grid-area:scene;position:relative;min-width:0;min-height:0}',
-    '.sb-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100px;height:120px;box-sizing:border-box;background:#FFFCF9;border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 26px -20px rgba(43,30,34,.5);overflow:hidden;transition:box-shadow .5s,filter .5s,border-color .5s}',
-    '.sb-card.mini{position:relative;left:auto;top:auto;transform:none;border-radius:9px;box-shadow:none;border-color:transparent;background:transparent;width:100%;height:100%}',
-    '.sb-card.won{border-color:#9CC9B0;box-shadow:0 0 0 3px rgba(78,143,107,.18),0 12px 26px -20px rgba(43,30,34,.5)}',
+    '.sb-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100px;height:120px;box-sizing:border-box;background:#33232A;border-radius:18px;box-shadow:inset 0 -5px 0 #1B1115,0 14px 24px -18px rgba(43,30,34,.7);overflow:hidden;transition:box-shadow .5s,filter .5s}',
+    '.sb-card.mini{position:relative;left:auto;top:auto;transform:none;border-radius:8px;box-shadow:inset 0 -2px 0 #1B1115;width:100%;height:100%}',
+    '.sb-card.mini>svg{overflow:hidden!important}',
+    '.sb-card>svg{overflow:hidden!important}',
+    '.sb-card.won{box-shadow:inset 0 -5px 0 #1B1115,0 0 0 3px #4E8F6B,0 14px 24px -18px rgba(43,30,34,.7)}',
+    '.sb-card.mini.won{box-shadow:0 0 0 2px #4E8F6B}',
     '.sb-card.lost{filter:saturate(.7)}',
     '.sb-word{grid-area:word;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:0;overflow:hidden}',
     '.sb-meta{font-size:12px;color:var(--muted);text-align:center;line-height:1.3;max-width:100%}.sb-meta i{font-style:normal;color:var(--ink);font-weight:600}',
@@ -535,7 +308,7 @@
     '.sb-wait .ic{font-size:26px;display:inline-block;transform-origin:20% 90%;animation:sbPen 1.6s ease-in-out infinite}.sb-wait .dd{display:inline-flex;gap:5px;margin-left:8px;vertical-align:middle}.sb-wait .dd i{width:7px;height:7px;border-radius:50%;background:var(--rose);animation:sbDd 1.2s ease-in-out infinite}.sb-wait .dd i:nth-child(2){animation-delay:.18s}.sb-wait .dd i:nth-child(3){animation-delay:.36s}',
     '@keyframes sbPen{0%,100%{transform:rotate(-10deg) translate(0,0)}25%{transform:rotate(6deg) translate(5px,2px)}50%{transform:rotate(-6deg) translate(10px,-1px)}75%{transform:rotate(8deg) translate(15px,2px)}}',
     '@keyframes sbDd{0%,70%,100%{transform:translateY(0);opacity:.35}35%{transform:translateY(-5px);opacity:1}}',
-    '.sb-setup.short .sb-st-s,.sb-setup.short .sb-steps{display:none}.sb-setup.short .sb-st-t{font-size:18px}.sb-setup.short .in{gap:7px}.sb-setup.short .sb-ban{font-size:12px;padding:6px 10px}.sb-setup.short .sb-inp{height:44px}.sb-setup.short .sb-prev{min-height:0;padding:7px 8px;gap:3px}',
+    '.sb-setup.short .sb-st-s,.sb-setup.short .sb-steps{display:none}.sb-setup.short .sb-st-t{font-size:18px}.sb-setup.short .in{gap:7px}.sb-setup.short .sb-ban{font-size:12px;padding:6px 10px}.sb-setup.short .sb-inp{height:44px}.sb-setup.short .sb-inp:not(.h){font-size:17px;letter-spacing:.02em}.sb-setup.short .sb-prev{min-height:0;padding:7px 8px;gap:3px}',
     '.sb-steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;font-size:12px;color:var(--soft)}.sb-steps span{padding:4px 10px;border-radius:12px;background:#F3E9E2}.sb-steps span.on{background:#F7E4E9;color:#8F2F4C;font-weight:600}.sb-steps span.done{background:#E3F1E8;color:#2F6B4A}',
     '.sb-setup{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 16px 14px;display:none;scroll-padding-bottom:70px}',
     '.sb-setup .in{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:10px}',
@@ -565,9 +338,9 @@
   ].join('\n');
 
   TukGames.register({
-    id: 'sibenice', name: 'Šibenice', icon: '🪢',
+    id: 'sibenice', name: 'Šibenice', icon: '🕯️',
     blurb: 'Vymysli slovo pro toho druhého a hádejte po písmenkách.',
-    rules: 'Každý vymyslí tajné slovo nebo frázi pro toho druhého. Pak každý hádá to druhé po písmenkách.\nHáduješ základní písmena (E odhalí i É a Ě). Osm chyb a figurka je dokreslená.\nVyhrává ten, kdo uhodl s méně chybami; uhodnuto poráží neuhodnuto. Hrajete každý sám, kdykoli.',
+    rules: 'Každý vymyslí tajné slovo nebo frázi pro toho druhého. Pak každý hádá to druhé po písmenkách.\nHádáš základní písmena (E odhalí i É a Ě). Osm chyb a svíčka dohoří.\nVyhrává ten, kdo uhodl s méně chybami; uhodnuto poráží neuhodnuto. Hrajete každý sám, kdykoli.',
     create: function () { return { w: { teri: null, miki: null }, h: { teri: '', miki: '' }, g: { teri: '', miki: '' } }; },
     firstTurn: function () { return 'both'; },
     mount: function (stage, api, view) {
@@ -858,7 +631,7 @@
           else if (m.phase === 'over') {
             var ttl = m.my.solved ? 'Uhodl' + fem(m.me, 'a', '') + ' jsi ' + chybyOn(m.my.wrong) + '! 🎉' : 'Tohle slovo ti uteklo 😅';
             var sub = v.done ? (m.my.solved ? tahu(m.my.total) + ' celkem.' : 'Šedá písmena zbyla.') : (v.names[o] + ' ještě hádá tvoje slovo. Přijde ti upozornění.');
-            setPanel(ttl, sub, v.done ? 'Porovnat obě kresby' : null, function () { showSum = true; paintAll(); });
+            setPanel(ttl, sub, v.done ? 'Porovnat obě svíčky' : null, function () { showSum = true; paintAll(); });
           }
         }
         var dn = v.done ? '1' : '0'; if (panelEl.getAttribute('data-dn') !== dn) panelEl.setAttribute('data-dn', dn);
