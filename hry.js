@@ -329,7 +329,7 @@
       record: function (kind, name, score) { return S().rpc('tuk_record_put', { p_kind: kind, p_name: name, p_score: score }); },
       saveGet: function (kind, key) { return S().rpc('tuk_save_get', { p_kind: kind, p_key: key }); },
       savePut: function (kind, key, value) { return S().rpc('tuk_save_put', { p_kind: kind, p_key: key, p_value: value }); },
-      svet: function () { return S().rpc('tuk_svet_klice', { p_svet: 'ostrov-1', p_klice: ['n'] }); },
+      svet: function () { return S().rpc('tuk_svet_klice', { p_svet: 'ostrov-2', p_klice: ['n'] }); },
       react: function (id, e) { return S().rpc('tuk_game_react', { p_id: id, p_emoji: e }); },
       end: function (id, act) { return S().rpc('tuk_game_end', { p_id: id, p_action: act }); }
     };
