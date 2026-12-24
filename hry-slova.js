@@ -38,7 +38,18 @@
   function loadDict() {
     if (DICT) return Promise.resolve(DICT);
     if (dictP) return dictP;
-    var get = function (f) { return fetch(f).then(function (r) { if (!r.ok) throw new Error('dict ' + r.status); return r.text(); }).then(function (t) { var a = t.split('\n'); if (a.length && a[a.length - 1] === '') a.pop(); return a; }); };
+    /* po odchodu ze hry se slovník z paměti zahodí → kopie v CacheStorage, ať jde hrát znovu i bez signálu */
+    var text = function (f) {
+      return fetch(f).then(function (r) {
+        if (!r.ok) throw new Error('dict ' + r.status);
+        try { if (window.caches) { var copy = r.clone(); window.caches.open('tuk-slova').then(function (c) { return c.put(f, copy); }).catch(function () {}); } } catch (e) {}
+        return r.text();
+      }).catch(function (e) {
+        if (!window.caches) throw e;
+        return window.caches.open('tuk-slova').then(function (c) { return c.match(f); }).then(function (r) { if (!r) throw e; return r.text(); });
+      });
+    };
+    var get = function (f) { return text(f).then(function (t) { var a = t.split('\n'); if (a.length && a[a.length - 1] === '') a.pop(); return a; }); };
     /* běžná slova (malý seznam) slouží jen k výběru mřížky a k nápovědě „Co šlo najít“; když se nenačte, hra jede dál */
     dictP = Promise.all([get('hry-slova-slovnik.txt'), get('hry-slova-bezna.txt').catch(function () { return null; })]).then(function (r) {
       COMMON = r[1]; DICT = r[0]; return DICT;

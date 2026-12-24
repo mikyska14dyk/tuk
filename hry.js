@@ -335,6 +335,113 @@
     };
   }
 
+  /* ---------- hry se stahují až na požádání ----------
+     Menu zná hry jen z katalogu (window.TUK_KATALOG, skládá build_hry.py). Kód hry se stáhne a spustí, až když ji hráč
+     otevře; po odchodu se modul zahodí i s tím, co drží (slovník, banky otázek, obrázky, styly). Stažený kód zůstává
+     v CacheStorage, takže jednou otevřená hra jde otevřít i bez signálu. */
+  var KOD = 'tuk-hry-kod', lazy = {};
+  (window.TUK_KATALOG || []).forEach(function (k) {
+    var stub = { id: k.id, name: k.name, icon: k.icon, blurb: k.blurb };
+    lazy[k.id] = { src: k.src, solo: !!k.solo, stub: stub, loaded: false, wait: null, globals: [], styles: [] };
+    if (k.solo) { solos[k.id] = stub; soloOrder.push(k.id); } else { mods[k.id] = stub; order.push(k.id); }
+  });
+  function ready(id) { return !lazy[id] || lazy[id].loaded; }
+  /* zapamatuj styly, které hra během fn přidala do stránky, ať je jde s ní zase odstranit */
+  function ownStyles(id, fn) {
+    var was = Array.prototype.slice.call(document.head.querySelectorAll('style'));
+    try { return fn(); }
+    finally { if (lazy[id]) Array.prototype.forEach.call(document.head.querySelectorAll('style'), function (s) { if (was.indexOf(s) < 0 && /-css\d*$/.test(s.id) && s.id.indexOf('tuk-') !== 0) lazy[id].styles.push(s); }); }
+  }
+  function kodZCache(src) {
+    if (!window.caches) return Promise.resolve(null);
+    return window.caches.open(KOD).then(function (c) { return c.match(src); }).then(function (r) { return r ? r.text() : null; }).catch(function () { return null; });
+  }
+  function kodZeSite(src) {
+    var stop = window.AbortController ? new AbortController() : null, t = 0;
+    var limit = new Promise(function (ok, no) { t = setTimeout(function () { if (stop) stop.abort(); no(new Error('timeout')); }, 30000); });
+    var net = fetch(src, stop ? { signal: stop.signal } : {}).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.text(); });
+    return Promise.race([net, limit]).then(function (x) { clearTimeout(t); return x; }, function (e) { clearTimeout(t); throw e; });
+  }
+  function ulozKod(src, code) {
+    if (!window.caches) return;
+    window.caches.open(KOD).then(function (c) {
+      var full = new URL(src, location.href);
+      return c.keys().then(function (ks) {
+        return Promise.all(ks.filter(function (q) { var u = new URL(q.url); return u.pathname === full.pathname && u.href !== full.href; }).map(function (q) { return c.delete(q); }));
+      }).then(function () { return c.put(src, new Response(code, { headers: { 'Content-Type': 'text/javascript; charset=utf-8' } })); });
+    }).catch(function () {});
+  }
+  function spust(id, code) {
+    var L = lazy[id];
+    if (L.loaded) return true;
+    var was = Object.keys(window);
+    ownStyles(id, function () {
+      var s = document.createElement('script'); s.textContent = code + '\n//# sourceURL=' + L.src;
+      document.head.appendChild(s); s.remove();
+    });
+    L.globals = Object.keys(window).filter(function (k) { return was.indexOf(k) < 0; });
+    if (!L.loaded) release(id, true);
+    return L.loaded;
+  }
+  /* Promise, který uspěje, až je hra spuštěná */
+  function need(id) {
+    var L = lazy[id];
+    if (!L || L.loaded) return Promise.resolve();
+    if (L.wait) return L.wait;
+    var p = kodZCache(L.src).then(function (cached) {
+      if (cached !== null) { if (spust(id, cached)) return; }
+      return kodZeSite(L.src).then(function (code) { if (!spust(id, code)) throw new Error('hra ' + id + ' se nespustila'); ulozKod(L.src, code); });
+    }).then(function () { L.wait = null; }, function (e) { L.wait = null; console.warn(e); throw e; });
+    L.wait = p; return p;
+  }
+  /* zahoď modul hry (jen když zrovna není na obrazovce) */
+  function release(id, force) {
+    var L = lazy[id];
+    if (!L || (!force && (!L.loaded || A.instKind === id))) return;
+    L.loaded = false;
+    if (L.solo) solos[id] = L.stub; else mods[id] = L.stub;
+    L.globals.forEach(function (k) { try { delete window[k]; } catch (e) { window[k] = undefined; } });
+    L.styles.forEach(function (s) { s.remove(); });
+    L.globals = []; L.styles = [];
+  }
+  function loadBox(failed, retry) {
+    if (!failed) return el('div', { role: 'status', 'data-load': 'wait', style: 'padding:48px 20px;text-align:center;color:var(--soft);font-size:14px', text: 'Stahuju hru…' });
+    return el('div', { role: 'alert', 'data-load': 'fail', style: 'padding:32px 20px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;font-size:14px;color:var(--muted)' }, [
+      el('div', { text: 'Hru se nepodařilo stáhnout. Zkontroluj připojení.' }),
+      el('button', { class: 'h-btn', 'data-load-retry': '1', text: 'Zkusit znovu', onclick: retry })
+    ]);
+  }
+  /* obrazovka hry, než se kód stáhne; překreslení lobby/dotazování ji nesmí stavět znovu */
+  function loadScreen(key, kind, title) {
+    if (A.instId === 'load:' + key) return;
+    unmount(kind); root.textContent = '';
+    var box = el('div', 'h-scroll h-wrap');
+    root.appendChild(header(title, '', closeGame)); root.appendChild(box);
+    A.instId = 'load:' + key;
+    function here() { return A.instId === 'load:' + key && box.isConnected; }
+    function go() {
+      box.textContent = ''; box.appendChild(loadBox(false));
+      need(kind).then(function () {
+        if (here()) { A.instId = null; render(); } else release(kind);
+      }, function () { if (here()) { box.textContent = ''; box.appendChild(loadBox(true, go)); } });
+    }
+    go(); devBar();
+  }
+  /* „Nová hra": nejdřív stáhnout, pak teprve list s nastavením výzvy */
+  function challenge(id) {
+    if (ready(id)) { newSheet(mods[id]); return; }
+    var bg = el('div', { class: 'h-sheet-bg', onclick: function (e) { if (e.target === bg) bg.remove(); } }), sh = el('div', 'h-sheet');
+    bg.appendChild(sh); document.body.appendChild(bg);
+    function go() {
+      sh.textContent = ''; sh.appendChild(el('div', { class: 'h-title', text: lazy[id].stub.name })); sh.appendChild(loadBox(false));
+      need(id).then(function () {
+        if (!bg.isConnected) { release(id); return; }
+        bg.remove(); if (A.view === 'lobby') newSheet(mods[id]); else release(id);
+      }, function () { if (bg.isConnected) { sh.lastChild.remove(); sh.appendChild(loadBox(true, go)); } });
+    }
+    go();
+  }
+
   /* ---------- stav ---------- */
   var A = { data: null, role: null, view: 'lobby', gid: null, inst: null, instId: null, note: '', seenReact: {}, busy: false, endShown: {}, failed: false };
   function games() { return A.data ? A.data.live.concat(A.data.done) : []; }
@@ -475,7 +582,16 @@
     if (A.view === 'solo' && A.sid && solos[A.sid]) { renderSolo(); return; }
     A.view = 'lobby'; unmount(); renderLobby();
   }
-  function unmount() { closeLink(); if (A.inst && A.inst.destroy) { try { A.inst.destroy(); } catch (e) {} } A.inst = null; A.instId = null; }
+  /* keep = hra, která se hned kreslí znovu (nezahazovat) */
+  function unmount(keep) {
+    closeLink();
+    if (A.inst && A.inst.destroy) { try { A.inst.destroy(); } catch (e) {} }
+    var kind = A.instKind, stage = (gameDom && gameDom.stage) || (soloDom && soloDom.stage);
+    /* plátna uvolnit hned, iPhone na ně má malý strop a nečeká na úklid paměti */
+    if (stage) Array.prototype.forEach.call(stage.querySelectorAll('canvas'), function (c) { c.width = c.height = 0; });
+    A.inst = null; A.instId = null; A.instKind = null; gameDom = null; soloDom = null;
+    if (kind && kind !== keep) release(kind);
+  }
 
   function scoreOf() {
     var s = { teri: 0, miki: 0, draw: 0 }, streak = { who: null, n: 0 }, list = (A.data && A.data.score) || [];
@@ -548,7 +664,7 @@
     var grid = el('div', 'h-grid');
     order.forEach(function (id) {
       var m = mods[id];
-      grid.appendChild(el('button', { class: 'h-tile', 'data-game': id, onclick: function () { newSheet(m); } }, [
+      grid.appendChild(el('button', { class: 'h-tile', 'data-game': id, onclick: function () { challenge(id); } }, [
         gameIcon(id, m.icon, 56, { style: 'font-size:30px;line-height:56px;height:56px' }),
         el('div', { style: 'font-size:15px;font-weight:600;margin-top:4px', text: m.name }),
         el('div', { style: 'font-size:12px;color:var(--muted);line-height:1.35', text: m.blurb || '' }),
@@ -618,7 +734,7 @@
 
   function newSheet(m) {
     var o = other(A.role), stake = null, first = 'rnd', custom;
-    var bg = el('div', { class: 'h-sheet-bg', onclick: function (e) { if (e.target === bg) bg.remove(); } }), sh = el('div', 'h-sheet');
+    var bg = el('div', { class: 'h-sheet-bg', onclick: function (e) { if (e.target === bg) { bg.remove(); release(m.id); } } }), sh = el('div', 'h-sheet');
     function chips(list, get, set) {
       var box = el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px' });
       function draw() { box.textContent = ''; list.forEach(function (x) { box.appendChild(el('button', { class: 'h-chip' + (get() === x[0] ? ' on' : ''), text: x[1], onclick: function () { set(x[0]); draw(); } })); }); }
@@ -631,7 +747,7 @@
     sh.appendChild(custom);
     /* hra může do výzvy přidat vlastní nastavení: options(ctx) → { get() } */
     var extra = null;
-    if (m.options) { try { extra = m.options({ el: el, chips: chips, sheet: sh, me: A.role, other: o, names: NAMES }); } catch (e) { console.error(e); } }
+    if (m.options) { try { extra = ownStyles(m.id, function () { return m.options({ el: el, chips: chips, sheet: sh, me: A.role, other: o, names: NAMES }); }); } catch (e) { console.error(e); } }
     sh.appendChild(el('div', { class: 'h-sec', text: 'Kdo začíná' }));
     sh.appendChild(chips([['rnd', 'Náhodně'], ['me', 'Já'], ['o', NAMES[o]]], function () { return first; }, function (v) { first = v; }));
     var go = el('button', { class: 'h-btn', style: 'margin-top:22px;width:100%', text: 'Vyzvat ' + (o === 'teri' ? 'Teri' : 'Mikiho'), onclick: function () {
@@ -670,13 +786,14 @@
   }
   function renderSolo() {
     var m = solos[A.sid];
+    if (!ready(A.sid)) { loadScreen('s:' + A.sid, A.sid, m.name); return; }
     if (A.instId !== 'solo:' + A.sid) {
-      unmount(); root.textContent = '';
+      unmount(A.sid); root.textContent = '';
       var more = el('button', { class: 'h-round', 'aria-label': 'Pravidla', onclick: function () { soloMenu(m); } }, '⋯');
       var stage = el('div', 'h-stage'), strip = el('div', { style: 'display:flex;gap:8px' });
       root.appendChild(header(m.name, 'na rekord · kdo dá víc', closeGame, more));
       root.appendChild(el('div', 'h-game', [stage, el('div', 'h-foot h-wrap', [strip])]));
-      soloDom = { stage: stage, strip: strip }; gameDom = null; A.instId = 'solo:' + A.sid;
+      soloDom = { stage: stage, strip: strip }; gameDom = null; A.instId = 'solo:' + A.sid; A.instKind = m.id;
       var api = { toast: toast, haptic: haptic, confetti: confetti, ui: UI, info: function () { return soloInfo(m.id); },
         store: B.saveGet ? { get: function (key) { return B.saveGet(m.id, key); }, set: function (key, value) { return B.savePut(m.id, key, value); } } : null,
         submit: function (score) {
@@ -689,7 +806,7 @@
             return { best: r.best, prev: r.prev, other: r.other, record: !!r.record, beat: !!r.beat };
           }, function () { toast('Výsledek se neuložil. Zkontroluj připojení.'); return { best: null, record: false, beat: false, failed: true }; });
         } };
-      try { A.inst = m.mount(stage, api, soloInfo(m.id)) || null; } catch (e) { console.error(e); stage.appendChild(el('div', { style: 'padding:40px 20px;text-align:center;color:var(--warn)', text: 'Hra se nenačetla.' })); }
+      try { A.inst = ownStyles(m.id, function () { return m.mount(stage, api, soloInfo(m.id)); }) || null; } catch (e) { console.error(e); stage.appendChild(el('div', { style: 'padding:40px 20px;text-align:center;color:var(--warn)', text: 'Hra se nenačetla.' })); }
       devBar();
     }
     soloStrip();
@@ -712,12 +829,14 @@
 
   var gameDom = null;
   function renderGame() {
-    var g = byId(A.gid), m = mods[g.kind];
+    var g = byId(A.gid);
+    if (!ready(g.kind)) { loadScreen('g:' + g.id, g.kind, g.name); return; }
+    var m = mods[g.kind];
     if (A.instId !== g.id) {
-      unmount(); root.textContent = '';
+      unmount(g.kind); root.textContent = '';
       var more = el('button', { class: 'h-round', 'aria-label': 'Možnosti', onclick: function () { gameMenu(byId(A.gid)); } }, '⋯');
       /* živé hry: nápověda vedle „…", podtitul jen když se o něco hraje */
-      if (m && m.live && m.help) more = el('div', { style: 'display:flex;gap:8px;flex-shrink:0' }, [el('button', { class: 'h-round', 'aria-label': 'Jak se hraje', style: 'font-weight:600;font-size:16px;color:#6E595F', onclick: function () { m.help(el); } }, '?'), more]);
+      if (m && m.live && m.help) more = el('div', { style: 'display:flex;gap:8px;flex-shrink:0' }, [el('button', { class: 'h-round', 'aria-label': 'Jak se hraje', style: 'font-weight:600;font-size:16px;color:#6E595F', onclick: function () { ownStyles(m.id, function () { m.help(el); }); } }, '?'), more]);
       if (m && m.live) {
         var sayB = el('button', { class: 'h-round', 'aria-label': 'Poslat zprávu', 'data-say': '1', onclick: function () { toggleSay(); } });
         sayB.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg>';
@@ -736,13 +855,13 @@
       root.appendChild(top); root.appendChild(wrap);
       gameDom = { status: status, stage: stage, noteBox: noteBox, input: input, foot: foot, emo: emo, end: null, live: !!(m && m.live) };
       if (gameDom.live) { status.style.display = 'none'; foot.style.display = 'none'; }
-      A.instId = g.id;
+      A.instId = g.id; A.instKind = g.kind;
       if (!m) { stage.appendChild(el('div', { style: 'padding:40px 20px;text-align:center;color:var(--muted)', text: 'Tuhle hru tahle verze appky ještě neumí. Zavři a otevři Ťuk znovu.' })); }
       else {
         var api = { commit: function (mut, o) { return commit(g.id, mut, o); }, toast: toast, haptic: haptic, confetti: confetti, ui: UI };
         api.link = openLink(g.id);
         if (m.live) liveApi(api, g, m);
-        try { A.inst = m.mount(stage, api, mkView(g)) || null; } catch (e) { console.error(e); stage.appendChild(el('div', { style: 'padding:40px 20px;text-align:center;color:var(--warn)', text: 'Hra se nenačetla.' })); }
+        try { A.inst = ownStyles(m.id, function () { return m.mount(stage, api, mkView(g)); }) || null; } catch (e) { console.error(e); stage.appendChild(el('div', { style: 'padding:40px 20px;text-align:center;color:var(--warn)', text: 'Hra se nenačetla.' })); }
       }
       devBar();
     }
@@ -786,7 +905,7 @@
         el('div', { style: 'font-family:var(--serif);font-size:22px;font-weight:600', text: g.winner === 'draw' ? 'Remíza' : (won ? 'Vyhrál' + (fem(v.me) ? 'a' : '') + ' jsi! 🎉' : NAMES[g.winner] + ' vyhrál' + (fem(g.winner) ? 'a' : '')) }),
         el('div', { style: 'font-size:13px;color:var(--muted);margin-top:4px;line-height:1.4', text: g.stake ? (g.winner === 'draw' ? 'Sázka „' + g.stake + '" propadá.' : NAMES[other(g.winner)] + ' dluží ' + (g.winner === 'teri' ? 'Teri' : 'Mikimu') + ': ' + g.stake) : 'Hrálo se jen tak.' }),
         el('div', { style: 'display:flex;gap:10px;margin-top:14px' }, [
-          m ? el('button', { class: 'h-btn', style: 'flex:1 1 0', text: 'Odveta', onclick: function () { var loser = g.winner === 'draw' ? other(g.by) : other(g.winner); A.view = 'lobby'; startGame(m, loser, g.stake); } }) : null,
+          m ? el('button', { class: 'h-btn', style: 'flex:1 1 0', text: 'Odveta', onclick: function () { var loser = g.winner === 'draw' ? other(g.by) : other(g.winner); need(g.kind).then(function () { A.view = 'lobby'; startGame(mods[g.kind], loser, g.stake); }, function () { toast('Hru se nepodařilo stáhnout. Zkontroluj připojení.'); }); } }) : null,
           el('button', { class: 'h-btn ghost', style: 'flex:1 1 0', text: 'Zpět do her', onclick: closeGame }),
           null
         ])
@@ -847,10 +966,20 @@
   /* ---------- registrace her a start ---------- */
   window.TukGames = {
     ui: UI,
-    register: function (m) { if (!m || !m.id || mods[m.id]) return; mods[m.id] = m; order.push(m.id); if (A.data && A.view === 'lobby') renderLobby(); },
-    registerSolo: function (m) { if (!m || !m.id || solos[m.id]) return; solos[m.id] = m; soloOrder.push(m.id); if (A.data && A.view === 'lobby') renderLobby(); },
+    register: function (m) {
+      if (!m || !m.id) return;
+      var L = lazy[m.id];
+      if (L && !L.solo) { L.loaded = true; mods[m.id] = m; return; }
+      if (mods[m.id]) return; mods[m.id] = m; order.push(m.id); if (A.data && A.view === 'lobby') renderLobby();
+    },
+    registerSolo: function (m) {
+      if (!m || !m.id) return;
+      var L = lazy[m.id];
+      if (L && L.solo) { L.loaded = true; solos[m.id] = m; return; }
+      if (solos[m.id]) return; solos[m.id] = m; soloOrder.push(m.id); if (A.data && A.view === 'lobby') renderLobby();
+    },
     /* pro testy */
-    _debug: function () { return { A: A, mods: mods, B: B, refresh: refresh, openGame: openGame }; }
+    _debug: function () { return { A: A, mods: mods, solos: solos, lazy: lazy, need: need, B: B, refresh: refresh, openGame: openGame }; }
   };
   renderLobby();
   B.ready().then(function () {
