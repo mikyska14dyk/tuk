@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Náš svět: měření</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#33242A"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:,">
+<style>
+html,body{margin:0;height:100%;background:#33242A;overflow:hidden;overscroll-behavior:none;color:#FBF5F0;font:16px/1.45 system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+#platno{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}#chyba{position:fixed;left:0;right:0;bottom:30%;text-align:center}
+#m{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;box-sizing:border-box;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));touch-action:none}
+#m.plna{background:#33242A;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#m>div{margin:auto;width:100%;max-width:560px;text-align:center}
+#m.bezi>div{margin:0 auto auto;width:auto;background:rgba(51,36,42,.82);border-radius:16px;padding:8px 16px;font-weight:600}
+h1{font-size:30px;line-height:1.2;margin:.2em 0 .3em}p{margin:.5em 0}.mala{font-size:14px;opacity:.75}.pozor{background:#7A3B2E;border-radius:12px;padding:10px 12px}
+button{display:block;width:100%;min-height:54px;margin:10px 0;border:0;border-radius:18px;font:700 18px system-ui;background:#F2B35D;color:#33242A;touch-action:manipulation}button.vedl{background:#594450;color:#FBF5F0}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}th,td{padding:7px 4px;border-bottom:1px solid #594450;text-align:right;font-weight:400}th{text-align:left;font-weight:600}tr:first-child>*{font-size:12px;opacity:.7;vertical-align:bottom}
+td:nth-child(2){text-align:left}.z0 td:nth-child(2){color:#9FD88A}.z1 td:nth-child(2){color:#FFD277}.z2 td:nth-child(2){color:#FF8F7A}
+textarea{width:100%;box-sizing:border-box;height:9em;margin-top:8px;border-radius:12px;border:0;padding:8px;background:#241A1F;color:#FBF5F0;font:11px/1.4 ui-monospace,monospace;-webkit-user-select:text;user-select:text}
+</style>
+</head><body>
+<canvas id="platno" aria-label="Náš svět"></canvas><p id="chyba" role="alert" hidden></p>
+<div id="m" class="plna"><div>
+<h1>Jak hra běží na tomhle telefonu</h1>
+<p>Trvá to minutu a půl až dvě. Telefon jen nechte být a nepřepínejte jinam.</p>
+<button id="start">Změřit</button>
+<p class="mala">Nic se nikam neposílá a váš uložený svět zůstane, jak je.</p>
+</div></div>
+<script>
+(function () {
+  'use strict';
+  var m = document.getElementById('m'), box = m.firstElementChild;
+  var Z = window.__mereni = { t0: 0, obrazovka: [], chyby: [], ztraty: 0, obnovy: 0, preruseno: false, hotovo: false, otoceno: false, bdi: '' };
+  var bezi = false, zamek = null;
+  function tlacitko(text, trida, co) { var b = document.createElement('button'); b.textContent = text; if (trida) b.className = trida; b.addEventListener('click', function () { co(b); }); return b; }
+  function znovu() { location.reload(); }
+  function pust() { if (zamek) { try { zamek.release(); } catch (e) {} zamek = null; } }
+  function panel(html) { bezi = false; pust(); m.className = 'plna'; box.innerHTML = html; m.scrollTop = 0; }
+  Z.ui = {
+    stav: function (t) { if (Z.preruseno) return; m.className = 'bezi'; box.textContent = t; },
+    chyba: function (t, podrobne) { panel('<h1></h1><p class="mala"></p>'); box.firstChild.textContent = t; box.lastChild.textContent = podrobne || ''; box.append(tlacitko('Zkusit znovu', '', znovu)); },
+    vysledek: function (html, text) {
+      panel(html); var t = document.createElement('textarea'); t.readOnly = true; t.value = text;
+      var k = tlacitko('Zkopírovat výsledek', '', function (b) {
+        function ok() { b.textContent = 'Zkopírováno. Teď ho vložte do zprávy.'; }
+        function rucne() { t.focus(); t.setSelectionRange(0, t.value.length); var u = false; try { u = document.execCommand('copy'); } catch (e) {} if (u) ok(); else b.textContent = 'Podržte text níže a zkopírujte ho'; }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t.value).then(ok, rucne); else rucne();
+      });
+      var h1 = box.querySelector('.pod'); (h1 || box.firstChild).after(k); box.append(tlacitko('Zkusit znovu', 'vedl', znovu), t);
+    }
+  };
+  Z.prerus = function () { if (!bezi || Z.hotovo || Z.preruseno) return; Z.preruseno = true; if (window.__svet) window.__svet.stuj(true); Z.ui.chyba('Měření se přerušilo, výsledek neplatí.'); };
+  document.addEventListener('visibilitychange', function () { if (document.hidden) Z.prerus(); }); addEventListener('pagehide', function () { Z.prerus(); });
+  addEventListener('resize', function () { var s = innerWidth > innerHeight; if (bezi && Z.sirka !== undefined && s !== Z.sirka) Z.otoceno = true; });
+  document.addEventListener('webglcontextlost', function () { Z.ztraty++; }, true); document.addEventListener('webglcontextrestored', function () { Z.obnovy++; }, true);
+  // chyby hry; hlášky o uloženém světě sem patří (stránka ho záměrně nepustí), takže se nepočítají
+  function zapis(t) { t = String(t).slice(0, 200); if (!/Uložený svět|Uložení se nepovedlo|měření: bez úložiště/.test(t) && Z.chyby.length < 20 && Z.chyby.indexOf(t) < 0) Z.chyby.push(t); }
+  addEventListener('error', function (e) { zapis(e.message || (e.target && e.target.src) || 'chyba'); }, true); addEventListener('unhandledrejection', function (e) { zapis(e.reason && e.reason.message || e.reason); });
+  var puvodni = console.error; console.error = function () { zapis([].map.call(arguments, function (a) { return a && a.message || a; }).join(' ')); puvodni.apply(console, arguments); };
+  // uložený svět: hra se k němu z téhle stránky nedostane, takže ho nepřečte ani nepřepíše
+  try { Object.defineProperty(window, 'indexedDB', { configurable: true, value: { open: function () { throw new Error('měření: bez úložiště'); } } }); Z.bezUloziste = window.indexedDB.open.toString().indexOf('bez úložiště') > 0; } catch (e) { Z.bezUloziste = false; }
+  function bdi() { if (!navigator.wakeLock) { Z.bdi = 'nehlídán'; return; } navigator.wakeLock.request('screen').then(function (z) { zamek = z; Z.bdi = 'hlídán'; }, function () { Z.bdi = 'nehlídán'; }); }
+  document.getElementById('start').addEventListener('click', function () {
+    if (!Z.bezUloziste) { Z.ui.chyba('Na tomhle telefonu nejde měřit bez sahání na uložený svět, proto se neměří.'); return; }
+    bezi = true; Z.sirka = innerWidth > innerHeight; bdi(); Z.ui.stav('Chvilku…');
+    // nejdřív vteřina prázdné stránky: kolik obrázků za vteřinu obrazovka vůbec ukáže
+    var min = 0, od = 0;
+    requestAnimationFrame(function k(t) {
+      if (Z.preruseno) return; if (!od) od = t; else Z.obrazovka.push(t - min); min = t;
+      if (t - od < 1200 || Z.obrazovka.length < 8) { requestAnimationFrame(k); return; }
+      var q = new URLSearchParams(location.search); q.set('ui', '0'); ['test', 'pohled', 'scena', 'cas', 'x', 'y', 'z', 'ry', 'rx', 'stoji', 'dva', 'seed'].forEach(function (p) { q.delete(p); }); history.replaceState(null, '', location.pathname + '?' + q);
+      Z.t0 = performance.now(); Z.ui.stav('Načítám krajinu…'); window.SVET_MERENI = 1;
+      var s = document.createElement('script'); s.src = 'svet.js?v=' + window.SVET_VER; s.onerror = function () { Z.ui.chyba('Hra se nestáhla. Zkontrolujte připojení.'); }; document.body.append(s);
+      setTimeout(function () { if (!window.__svet && !Z.preruseno) Z.ui.chyba('Svět se nepodařilo otevřít.', Z.chyby.join(' | ')); }, 60000);
+    });
+  });
+})();
+</script>
+<script>window.SVET_VER='1798106970';</script>
+</body></html>

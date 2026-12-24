@@ -280,6 +280,7 @@
       setRole: function (r) { devRole = r; try { sessionStorage.setItem('tuk:hry:devrole', r); } catch (e) {} },
       ready: function () { return Promise.resolve(); },
       onChange: function (fn) { window.addEventListener('storage', function (e) { if (e.key === KEY) fn(); }); },
+      svet: function () { return later(qs.get('svet') === '1' ? [{ k: 'n', d: '{"privitani":[1,"miki",{"zapnuto":true}]}' }] : []); },
       list: function () {
         var a = load(), done = a.filter(function (g) { return g.status === 'done'; }).sort(function (x, y) { return x.updated_at < y.updated_at ? 1 : -1; });
         var recs = []; try { recs = JSON.parse(localStorage.getItem(KEY + ':rec') || '[]'); } catch (e) {}
@@ -328,6 +329,7 @@
       record: function (kind, name, score) { return S().rpc('tuk_record_put', { p_kind: kind, p_name: name, p_score: score }); },
       saveGet: function (kind, key) { return S().rpc('tuk_save_get', { p_kind: kind, p_key: key }); },
       savePut: function (kind, key, value) { return S().rpc('tuk_save_put', { p_kind: kind, p_key: key, p_value: value }); },
+      svet: function () { return S().rpc('tuk_svet_klice', { p_svet: 'ostrov-1', p_klice: ['n'] }); },
       react: function (id, e) { return S().rpc('tuk_game_react', { p_id: id, p_emoji: e }); },
       end: function (id, act) { return S().rpc('tuk_game_end', { p_id: id, p_action: act }); }
     };
@@ -482,6 +484,30 @@
     return { s: s, streak: streak, n: list.length };
   }
 
+  var svetStav = null;   /* null = ještě nevím, 0 = ptám se, true/false */
+  function svetProTeri() {
+    if (svetStav === null) {
+      svetStav = 0;
+      try { if (localStorage.getItem('tuk:svet:teri') === '1') svetStav = true; } catch (e) {}
+      if (svetStav !== true && B.svet) B.svet().then(function (r) {
+        var ano = false; (r || []).forEach(function (x) { try { var p = JSON.parse(x.d).privitani; if (p && p[2] && p[2].zapnuto) ano = true; } catch (e) {} });
+        svetStav = ano; if (ano) { try { localStorage.setItem('tuk:svet:teri', '1'); } catch (e) {} if (A.view === 'lobby') renderLobby(); }
+      }).catch(function () { svetStav = false; });
+    }
+    return svetStav === true;
+  }
+  function svetKarta() {
+    var b = el('button', { 'data-svet': '1', 'aria-label': 'Náš svět', style: 'display:block;width:100%;margin-top:14px;padding:0;border:0;border-radius:22px;overflow:hidden;position:relative;height:148px;text-align:left;background:#8FC7E8;color:#fff;cursor:pointer', onclick: function () { location.href = 'svet.html'; } });
+    b.innerHTML = '<svg viewBox="0 0 358 148" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%">' +
+      '<defs><linearGradient id="svN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5D6FB5"/><stop offset=".6" stop-color="#E9A9A8"/><stop offset="1" stop-color="#FBD9B0"/></linearGradient></defs><path fill="url(#svN)" d="M0 0h358v148H0z"/>' +
+      '<circle cx="292" cy="40" r="15" fill="#FFF1D6"/><path fill="#fff" opacity=".5" d="M30 34h52v8H30zM46 27h26v7H46zM196 22h44v7h-44z"/>' +
+      '<path fill="#8B7FA8" d="M214 104V70h10V54h12V42h22v8h12v14h12v18h10v22z"/><path fill="#F0B4AC" d="M238 74h18v18h-18z"/><path fill="#F7F3F6" d="M236 42h22v6h-22zM224 54h12v5h-12zM270 64h12v5h-12z"/>' +
+      '<path fill="#4F9C93" d="M0 118h358v30H0z"/><path fill="#6FAE4E" d="M150 108h22v-8h46v-4h96v8h26v14H150z"/><path fill="#7B5238" d="M298 72h6v26h-6zM184 82h5v18h-5z"/><path fill="#F0A6B4" d="M284 58h34v18h-34zM291 50h20v8h-20z"/><path fill="#4E8E46" d="M174 66h25v18h-25zM179 59h15v7h-15z"/>' +
+      '<path fill="#F4EBDD" d="M210 82h22v16h-22z"/><path fill="#B9533F" d="M206 82l15-12 15 12z"/><path fill="#FFD777" d="M217 87h8v11h-8z"/></svg>' +
+      '<span style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(51,36,42,.62),rgba(51,36,42,.12) 62%,rgba(51,36,42,0))"></span>' +
+      '<span style="position:absolute;left:20px;bottom:18px;display:block"><span style="display:block;font-family:var(--serif);font-size:27px;font-weight:600;line-height:1.1">Náš svět</span><span style="display:block;font-size:13px;margin-top:5px;opacity:.95">Ostrov jen pro nás dva. Otoč telefon na šířku.</span></span>';
+    return b;
+  }
   function renderLobby() {
     root.textContent = '';
     root.appendChild(header('Hry', 'jen my dva · na tahy', goHome));
@@ -499,6 +525,8 @@
       ]),
       el('div', { style: 'flex:1 1 0;text-align:center' }, [el('div', { style: 'font-size:12px;font-weight:600;color:var(--miki)', text: 'Miki' }), el('div', { style: 'font-family:var(--serif);font-size:40px;font-weight:600;line-height:1.1', text: String(so.s.miki) })])
     ]));
+    /* Náš svět: Miki ho vidí vždy, Teri až když jí Miki v nabídce hry zapne vánoční přivítání */
+    if (me === 'miki' || svetProTeri()) w.appendChild(svetKarta());
     /* rozehrané */
     var mine = A.data.live.filter(function (g) { return g.turn === me || g.turn === 'both'; }), theirs = A.data.live.filter(function (g) { return g.turn === o; });
     function rowOf(g, hot) {

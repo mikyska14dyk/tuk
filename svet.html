@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Náš svět</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Náš svět"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#33242A"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="data:,">
+<style>html,body{margin:0;height:100%;background:#33242A;overflow:hidden;overscroll-behavior:none;touch-action:none}#platno{position:fixed;inset:0;width:100%;height:100%;display:block}#chyba{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:#33242A;color:#FBF5F0;font:600 17px/1.4 ui-rounded,-apple-system,system-ui,sans-serif}#chyba[hidden]{display:none}#chyba button{min-height:48px;padding:0 26px;border:0;border-radius:24px;background:#BE4668;color:#fff;font:inherit}</style>
+<link rel="preload" href="svet-missi.js?v=1798106970" as="script">
+</head><body>
+<canvas id="platno" aria-label="Náš svět"></canvas><div id="chyba" role="alert" hidden><span>Svět se nemůže stáhnout. Zkontroluj připojení.</span><button type="button" onclick="location.reload()">Zkusit znovu</button></div>
+<script>window.svetChyba=function(){var c=document.getElementById('chyba');if(c&&!window.svetJede&&!document.querySelector('.sv'))c.hidden=false};setTimeout(window.svetChyba,15000)/* rozhraní se do 15 s neobjevilo */</script>
+<script>window.TUK_CFG={"url": "https://slsgiccunxolbmwnefgq.supabase.co", "key": "sb_publishable_ZdcIsiq8LBrPZuq8JhDURQ_Gm8McSCO"};</script>
+<script src="vendor.js?v=1798106970"></script>
+<script src="sync.js?v=1798106970"></script>
+<script>window.SVET_VER='1798106970';/*MERENI*/</script>
+<script src="svet.js?v=1798106970" onerror="svetChyba()"></script>
+</body></html>
