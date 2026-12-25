@@ -13,6 +13,7 @@ html,body{margin:0;height:100%;background:#33242A;overflow:hidden;overscroll-beh
 #m.bezi>div{margin:0 auto auto;width:auto;background:rgba(51,36,42,.82);border-radius:16px;padding:8px 16px;font-weight:600}
 h1{font-size:30px;line-height:1.2;margin:.2em 0 .3em}p{margin:.5em 0}.mala{font-size:14px;opacity:.75}.pozor{background:#7A3B2E;border-radius:12px;padding:10px 12px}
 button{display:block;width:100%;min-height:54px;margin:10px 0;border:0;border-radius:18px;font:700 18px system-ui;background:#F2B35D;color:#33242A;touch-action:manipulation}button.vedl{background:#594450;color:#FBF5F0}
+.foto{display:flex;gap:10px;margin:.4em 0}.foto div{flex:1;background:#594450;border-radius:14px;padding:8px 4px;font-size:13px;line-height:1.2}.foto b{display:block;font-size:30px;line-height:1.15;color:#F2B35D}
 table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}th,td{padding:7px 4px;border-bottom:1px solid #594450;text-align:right;font-weight:400}th{text-align:left;font-weight:600}tr:first-child>*{font-size:12px;opacity:.7;vertical-align:bottom}
 td:nth-child(2){text-align:left}.z0 td:nth-child(2){color:#9FD88A}.z1 td:nth-child(2){color:#FFD277}.z2 td:nth-child(2){color:#FF8F7A}
 textarea{width:100%;box-sizing:border-box;height:9em;margin-top:8px;border-radius:12px;border:0;padding:8px;background:#241A1F;color:#FBF5F0;font:11px/1.4 ui-monospace,monospace;-webkit-user-select:text;user-select:text}
@@ -23,6 +24,7 @@ textarea{width:100%;box-sizing:border-box;height:9em;margin-top:8px;border-radiu
 <h1>Jak hra běží na tomhle telefonu</h1>
 <p>Každé měření trvá minutu a půl až dvě. Telefon jen nechte být a nepřepínejte jinam.</p>
 <button id="start">Změřit</button>
+<button id="startv" class="vedl">Změřit nový svět</button>
 <button id="startg" class="vedl">Podrobné měření grafiky</button>
 <p class="mala">Nic se nikam neposílá a váš uložený svět zůstane, jak je.</p>
 </div></div>
@@ -60,7 +62,7 @@ textarea{width:100%;box-sizing:border-box;height:9em;margin-top:8px;border-radiu
   // uložený svět: hra se k němu z téhle stránky nedostane, takže ho nepřečte ani nepřepíše
   try { Object.defineProperty(window, 'indexedDB', { configurable: true, value: { open: function () { throw new Error('měření: bez úložiště'); } } }); Z.bezUloziste = window.indexedDB.open.toString().indexOf('bez úložiště') > 0; } catch (e) { Z.bezUloziste = false; }
   function bdi() { if (!navigator.wakeLock) { Z.bdi = 'nehlídán'; return; } navigator.wakeLock.request('screen').then(function (z) { zamek = z; Z.bdi = 'hlídán'; }, function () { Z.bdi = 'nehlídán'; }); }
-  function spust(druh) {
+  function spust(druh, svet) {
     if (!Z.bezUloziste) { Z.ui.chyba('Na tomhle telefonu nejde měřit bez sahání na uložený svět, proto se neměří.'); return; }
     bezi = true; Z.sirka = innerWidth > innerHeight; bdi(); Z.ui.stav('Chvilku…');
     // nejdřív vteřina prázdné stránky: kolik obrázků za vteřinu obrazovka vůbec ukáže
@@ -68,14 +70,14 @@ textarea{width:100%;box-sizing:border-box;height:9em;margin-top:8px;border-radiu
     requestAnimationFrame(function k(t) {
       if (Z.preruseno) return; if (!od) od = t; else Z.obrazovka.push(t - min); min = t;
       if (t - od < 1200 || Z.obrazovka.length < 8) { requestAnimationFrame(k); return; }
-      var q = new URLSearchParams(location.search); q.set('ui', '0'); ['test', 'pohled', 'scena', 'cas', 'x', 'y', 'z', 'ry', 'rx', 'stoji', 'dva', 'seed'].forEach(function (p) { q.delete(p); }); history.replaceState(null, '', location.pathname + '?' + q);
+      var q = new URLSearchParams(location.search); q.set('ui', '0'); if (svet) q.set('svet', svet); ['test', 'pohled', 'scena', 'cas', 'x', 'y', 'z', 'ry', 'rx', 'stoji', 'dva', 'seed'].forEach(function (p) { q.delete(p); }); history.replaceState(null, '', location.pathname + '?' + q);
       Z.t0 = performance.now(); Z.ui.stav('Načítám krajinu…'); window.SVET_MERENI = druh;
       var s = document.createElement('script'); s.src = 'svet.js?v=' + window.SVET_VER; s.onerror = function () { Z.ui.chyba('Hra se nestáhla. Zkontrolujte připojení.'); }; document.body.append(s);
       setTimeout(function () { if (!window.__svet && !Z.preruseno) Z.ui.chyba('Svět se nepodařilo otevřít.', Z.chyby.join(' | ')); }, 60000);
     });
   }
-  document.getElementById('start').addEventListener('click', function () { spust(1); }); document.getElementById('startg').addEventListener('click', function () { spust(2); });   // 1 plynulost, 2 grafický čip po částech
+  document.getElementById('start').addEventListener('click', function () { spust(1); }); document.getElementById('startv').addEventListener('click', function () { spust(1, 'ostrov-9'); }); document.getElementById('startg').addEventListener('click', function () { spust(2); });   // 1 plynulost, 2 grafický čip po částech
 })();
 </script>
-<script>window.SVET_VER='1798144333';</script>
+<script>window.SVET_VER='1798213042';</script>
 </body></html>
