@@ -8,7 +8,7 @@
   /* VER = verze pravidel zápasu (s.ver; chybí = 1). Zápas si ji nese s sebou: starý běží postaru (krátké úvody, staré souboje),
      nový má dlouhé úvody s tlačítkem „Jasné" a historii kol v s.h místo s.hist — stará appka na tom spadne hned při otevření
      („Hra se nenačetla"), takže nikdy tiše neukáže jiný souboj ani jiný čas startu. */
-  var VER = 2;
+  var VER = 3;     /* 3 = sada rozšířená o sedm soubojů z 13_models2.js, jinak stejná pravidla jako 2 */
   var T = { FIRST: 5600, INTRO: 4600, FIRST2: 10000, INTRO2: 9000, LEAD: 3400, GRACE: 3200, RES: 4600, END: 900 };
   var ROUNDS = 7;
   function other(r) { return r === 'miki' ? 'teri' : 'miki'; }
@@ -30,8 +30,8 @@
   function showRace(r) { return r.n >= r.m ? sec(r.x, 2) + ' s' : r.n + ' z ' + r.m; }
   function noteRace(r) { return r.n < r.m ? 'nestihnuto' : (r.e ? r.e + ' ' + plural(r.e, 'chyba', 'chyby', 'chyb') : 'bez chyby'); }
   /* IDS = souboje v losování, ALL = všechny, které umíme zobrazit, V1 = sada, kterou zná i stará appka */
-  var D = {}, IDS = [], ALL = [], V1 = [], legacy = true;
-  function def(id, o) { o.id = id; D[id] = o; ALL.push(id); if (o.off) return; IDS.push(id); if (legacy) V1.push(id); }
+  var D = {}, IDS = [], ALL = [], V1 = [], V2 = [], gen = 1;
+  function def(id, o) { o.id = id; D[id] = o; ALL.push(id); if (o.off) return; IDS.push(id); if (gen === 1) V1.push(id); if (gen <= 2) V2.push(id); }
   function H(s) { return s.h || s.hist || []; }
   function ver(s) { return s.ver || 1; }
   function introLen(s, first) { return ver(s) >= 2 ? (first ? T.FIRST2 : T.INTRO2) : (first ? T.FIRST : T.INTRO); }
@@ -155,7 +155,8 @@
     var groups = avoid && avoid.length ? (Array.isArray(avoid[0]) ? avoid.slice(0, 3) : [avoid]) : [];
     for (var g = groups.length - 1; g >= 0; g--) groups[g].forEach(function (x) { age[x] = g; });
     var pool = shuffle(ids.slice(), r), main = [], cats = {};
-    function rank(x) { return age[x] === undefined ? 99 : age[x]; }
+    /* nejnovější souboje mají přednost, ale nejvýš čtyři na zápas, ať se to míchá */
+    function rank(x) { return age[x] === undefined ? (V2.indexOf(x) < 0 && main.filter(function (y) { return V2.indexOf(y) < 0; }).length < 4 ? 100 : 99) : age[x]; }
     function take() {
       var top = Math.max.apply(null, pool.map(rank)), best = -1;
       pool.forEach(function (x, i) { if (rank(x) === top && (best < 0 || (cats[D[x].cat] || 0) < (cats[D[pool[best]].cat] || 0))) best = i; });
@@ -240,7 +241,7 @@
         var l = s.last, m = a.last, av = l && m ? (l.at > m.at ? l : m) : (l || m);
         s.seed = String(a.seed);
         /* nová pravidla jen když výzvu založila i přijala nová appka; jinak zápas, který umí oba */
-        if (s.app >= 2) { s.ver = VER; s.h = []; delete s.hist; s.list = Z.core.draw(recent(av), s.seed); }
+        if (s.app >= 2) { s.ver = s.app >= 3 ? 3 : 2; s.h = []; delete s.hist; s.list = Z.core.draw(recent(av), s.seed, s.ver >= 3 ? null : V2); }
         else s.list = Z.core.draw(recent(av), s.seed, V1);
         delete s.last;
         s.p = { k: 'ready', i: 0, t: now }; return { turn: 'both', push: c.names[me] + ' přijal' + (me === 'teri' ? 'a' : '') + ' výzvu. Pojď hrát!' };
@@ -268,7 +269,7 @@
     }
     return null;
   }
-  Z.core = { int: int, pick: pick, VER: VER, T: T, ROUNDS: ROUNDS, D: D, IDS: IDS, ALL: ALL, V1: V1, H: H, ver: ver, def: def, recent: recent, newSet: function () { legacy = false; }, other: other, clone: clone, hash: hash, rng: rng, shuffle: shuffle, race: race, sec: sec, dec: dec, plural: plural,
+  Z.core = { int: int, pick: pick, VER: VER, T: T, ROUNDS: ROUNDS, D: D, IDS: IDS, ALL: ALL, V1: V1, H: H, ver: ver, def: def, recent: recent, V2: V2, newSet: function () { gen++; }, other: other, clone: clone, hash: hash, rng: rng, shuffle: shuffle, race: race, sec: sec, dec: dec, plural: plural,
     draw: draw, content: content, clean: clean, judge: judge, pts: pts, score: score, create: create, dur: dur, deadline: deadline, eff: eff, act: act };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -605,6 +606,131 @@
     gen: W.gen, show: function (r) { return sec(r.x, 1) + ' s'; }, note: function () { return 've správném tempu'; } });
 })(typeof window !== 'undefined' ? window : globalThis);
 
+/* Souboje — modely třetí sady (verze 3): sedm soubojů. Čisté funkce bez DOM, stejné zásady jako 12_models.js. */
+(function (G) {
+  'use strict';
+  var Z = G.TukDUEL = G.TukDUEL || {};
+  var C = Z.core, M = Z.model, int = C.int, pick = C.pick, shuffle = C.shuffle, dec = C.dec, sec = C.sec, plural = C.plural;
+  function showRace(r) { return r.n >= r.m ? sec(r.x, 2) + ' s' : r.n + ' z ' + r.m; }
+  function noteRace(r) { return r.n < r.m ? 'nestihnuto' : (r.e ? r.e + ' ' + plural(r.e, 'chyba', 'chyby', 'chyb') : 'bez chyby'); }
+  function f3(x) { return Math.round(x * 1000) / 1000; }
+  C.newSet();
+
+  /* ---------- Na koš: koš jezdí, míč letí rovně nahoru ---------- */
+  var B = M.kos = { FLY: 520, LOAD: 260, HIT: 8.5, CLEAN: 3, AMP: 33,
+    gen: function (r) { return { p: f3(r() * 6.283), d: r() < 0.5 ? -1 : 1, k: f3(0.95 + r() * 0.1), x: [0, 1, 2, 3, 4, 5, 6, 7].map(function () { return int(r, 36, 64); }) }; },
+    hoop: function (q, t) { var s = t / 1000; return 50 + B.AMP * Math.sin(q.p + q.d * q.k * (2.5 * s + 0.055 * s * s)); },
+    init: function () { return { n: 0, hit: 0, clean: 0, off: 0, last: -1e6 }; },
+    x: function (q, s) { return q.x[s.n % q.x.length]; },
+    can: function (s, t) { return t >= s.last + B.FLY + B.LOAD; },
+    shoot: function (q, s, t) {
+      if (!B.can(s, t) || t < 200) return null; var x = B.x(q, s), d = B.hoop(q, t + B.FLY) - x, a = Math.abs(d), k = a <= B.CLEAN ? 'clean' : (a <= B.HIT ? 'hit' : 'miss');
+      s.n++; s.last = t; s.off += Math.round(Math.min(30, a) * 10); if (k !== 'miss') s.hit++; if (k === 'clean') s.clean++;
+      return { k: k, x: x, d: d, t: t };
+    },
+    res: function (s) { return { x: s.hit * 2 + s.clean, y: s.n ? Math.round(s.off / s.n) : 999, n: s.hit, m: s.n, e: s.clean }; }
+  };
+  C.def('kos', { name: 'Na koš', cat: 'reflex', D: 16000, low: false, rule: 'Ťukni a vystřel, ať se míč potká s košem.', how: 'Koš jsou dva body, čistý zásah doprostřed tři.',
+    gen: B.gen, show: function (r) { return r.x + ' ' + plural(r.x, 'bod', 'body', 'bodů'); }, note: function (r) { return r.n + ' z ' + r.m + ' střel' + (r.e ? ', ' + r.e + '× čistě' : ''); } });
+
+  /* ---------- Kolečko od ruky: odchylka od nejbližší kružnice ---------- */
+  var O = M.kruh = { N: 3, MISS: 500, MINR: 13,
+    gen: function (r) { return { x: int(r, 46, 54), y: int(r, 52, 60) }; },
+    /* p = [[x,y]…] v jednotkách desky → { err, c, r } (err v promile poloměru), nebo { why } */
+    rate: function (p) {
+      var i, a = [p[0]], L = 0; if (!p.length) return { why: 'short' };
+      for (i = 1; i < p.length; i++) { var l = a[a.length - 1], d = Math.hypot(p[i][0] - l[0], p[i][1] - l[1]); if (d >= 1) { a.push(p[i]); L += d; } }
+      if (a.length < 12 || L < 60) return { why: 'short' };
+      /* stejně husté body podél čáry, ať nerozhoduje rychlost prstu */
+      function even(q, n) {
+        var s = [0], k; for (k = 1; k < q.length; k++) s.push(s[k - 1] + Math.hypot(q[k][0] - q[k - 1][0], q[k][1] - q[k - 1][1]));
+        var o = [], j = 0; for (k = 0; k < n; k++) { var g = s[s.length - 1] * k / (n - 1); while (j < s.length - 2 && s[j + 1] < g) j++; var u = (g - s[j]) / Math.max(1e-9, s[j + 1] - s[j]); o.push([q[j][0] + (q[j + 1][0] - q[j][0]) * u, q[j][1] + (q[j + 1][1] - q[j][1]) * u]); } return o;
+      }
+      function fit(q) {
+        var n = q.length, mx = 0, my = 0; q.forEach(function (z) { mx += z[0] / n; my += z[1] / n; });
+        var uu = 0, uv = 0, vv = 0, a1 = 0, b1 = 0; q.forEach(function (z) { var u = z[0] - mx, v = z[1] - my, w = u * u + v * v; uu += u * u; uv += u * v; vv += v * v; a1 += u * w / 2; b1 += v * w / 2; });
+        var D = uu * vv - uv * uv; if (Math.abs(D) < 1e-6) return null; var cx = (a1 * vv - b1 * uv) / D, cy = (b1 * uu - a1 * uv) / D;
+        return { c: [cx + mx, cy + my], r: Math.sqrt(cx * cx + cy * cy + (uu + vv) / n) };
+      }
+      var e = even(a, 96), F = fit(e); if (!F) return { why: 'short' };
+      /* co je přes celou otáčku, se nepočítá */
+      var sw = 0, prev = null, cut = e.length; for (i = 0; i < e.length; i++) { var g = Math.atan2(e[i][1] - F.c[1], e[i][0] - F.c[0]); if (prev !== null) { var dg = g - prev; if (dg > Math.PI) dg -= 2 * Math.PI; if (dg < -Math.PI) dg += 2 * Math.PI; sw += dg; if (Math.abs(sw) > 6.4 && cut === e.length) cut = i; } prev = g; }
+      if (Math.abs(sw) < 5.2) return { why: 'open' }; if (F.r < O.MINR) return { why: 'small' }; if (Math.abs(sw) > 9.5) return { why: 'twice' };
+      e = even(e.slice(0, cut), 96); F = fit(e); var q2 = 0; e.forEach(function (z) { var d = Math.hypot(z[0] - F.c[0], z[1] - F.c[1]) - F.r; q2 += d * d; });
+      var gap = Math.hypot(e[0][0] - e[95][0], e[0][1] - e[95][1]) / F.r;
+      return { err: Math.min(O.MISS - 1, Math.round(1000 * Math.sqrt(q2 / 96) / F.r + 1000 * Math.max(0, gap - 0.15) * 0.12)), c: F.c, r: F.r };
+    },
+    res: function (a) { var x = 0; for (var i = 0; i < O.N; i++) x += i < a.length ? a[i] : O.MISS; return { x: x, y: 0, n: a.length, m: O.N }; }
+  };
+  C.def('kruh', { name: 'Kolečko od ruky', cat: 'motor', D: 17000, low: true, rule: 'Nakresli jedním tahem co nejkulatější kolečko.', how: 'Tři kolečka, rozhoduje součet odchylek. Na velikosti nezáleží, malinká ale neplatí.',
+    gen: O.gen, show: function (r) { return dec(r.x / 10, 1) + ' %'; }, note: function (r) { return r.n < r.m ? r.n + ' z ' + r.m + ' koleček' : 'křivost celkem'; } });
+
+  /* ---------- Okna v noci ---------- */
+  var N = M.okna = { COLS: 4, ROWS: 5, LV: [4, 5, 6], SHOW: [1500, 1800, 2100], PEN: 1500,
+    gen: function (r) { return { q: N.LV.map(function (n) { var a = []; for (var i = 0; i < 20; i++) a.push(i); return shuffle(a, r).slice(0, n).sort(function (x, y) { return x - y; }); }) }; } };
+  C.def('okna', { name: 'Okna v noci', cat: 'pamet', D: 20000, low: true, rule: 'Zapamatuj si, kde se svítí. Pak ta okna rozsviť.', how: 'Tři domy, rozhoduje čas. Špatné okno přidá 1,5 vteřiny.',
+    gen: N.gen, show: showRace, note: noteRace });
+
+  /* ---------- Přesmyčka: každé slovo má ve slovníku jediné řešení (hlídá tduel_unit.js) ---------- */
+  var S = M.slovo = { PEN: 1500, W: {"4":[["koza","zvíře"],["žába","zvíře"],["ovce","zvíře"],["tygr","zvíře"],["bobr","zvíře"],["slon","zvíře"],["dort","jídlo"],["rýže","jídlo"],["okno","v domě"],["stůl","v domě"],["klíč","v domě"],["mrak","v přírodě"],["řeka","v přírodě"],["kufr","na cestách"],["mapa","na cestách"],["šála","na sebe"],["boty","na sebe"]],"5":[["krtek","zvíře"],["ježek","zvíře"],["opice","zvíře"],["hroch","zvíře"],["želva","zvíře"],["panda","zvíře"],["zajíc","zvíře"],["motýl","zvíře"],["losos","zvíře"],["chléb","jídlo"],["pizza","jídlo"],["guláš","jídlo"],["vejce","jídlo"],["koláč","jídlo"],["toust","jídlo"],["banán","ovoce a zelenina"],["rajče","ovoce a zelenina"],["celer","ovoce a zelenina"],["hrách","ovoce a zelenina"],["skříň","v domě"],["talíř","v domě"],["strom","v přírodě"],["potok","v přírodě"],["měsíc","v přírodě"],["houba","v přírodě"],["tráva","v přírodě"],["sukně","na sebe"]],"6":[["pavouk","zvíře"],["medvěd","zvíře"],["křeček","zvíře"],["králík","zvíře"],["sýkora","zvíře"],["jogurt","jídlo"],["rohlík","jídlo"],["omáčka","jídlo"],["houska","jídlo"],["jablko","ovoce a zelenina"],["hruška","ovoce a zelenina"],["třešeň","ovoce a zelenina"],["jahoda","ovoce a zelenina"],["okurka","ovoce a zelenina"],["cibule","ovoce a zelenina"],["citron","ovoce a zelenina"],["česnek","ovoce a zelenina"],["postel","v domě"],["schody","v domě"],["peřina","v domě"],["pračka","v domě"],["hodiny","v domě"],["kbelík","v domě"],["jezero","v přírodě"],["bouřka","v přírodě"],["hvězda","v přírodě"],["slunce","v přírodě"],["přívěs","na cestách"],["čepice","na sebe"],["košile","na sebe"]]},
+    gen: function (r) { return { q: [4, 5, 6].map(function (n) { var w = pick(r, S.W[n]), a = w[0].toUpperCase().split(''), o = a.map(function (x, i) { return i; }), k = 0; do { shuffle(o, r); k++; } while (k < 40 && o.filter(function (x, i) { return a[x] === a[i]; }).length > 1); return { w: w[0].toUpperCase(), k: w[1], o: o }; }) }; } };
+  C.def('slovo', { name: 'Přesmyčka', cat: 'slova', D: 20000, low: true, rule: 'Ťukej na písmena, ať složíš slovo.', how: 'Tři slova, rozhoduje čas. Špatné písmeno přidá 1,5 vteřiny.',
+    PEN: S.PEN, gen: S.gen, show: showRace, note: noteRace });
+
+  /* ---------- Drobné: zaplať přesně ---------- */
+  var D = M.drobne = { PEN: 1500, COINS: [1, 2, 5, 10, 20, 50],
+    ways: function (c, v) { var n = 0, best = 9; for (var m = 1; m < 1 << c.length; m++) { var s = 0, k = 0; for (var i = 0; i < c.length; i++) if (m >> i & 1) { s += c[i]; k++; } if (s === v) { n++; best = Math.min(best, k); } } return { n: n, k: best }; },
+    gen: function (r) {
+      return { q: [2, 3, 3, 4].map(function (k) {
+        for (;;) {
+          var c = []; while (c.length < 8) { var v = pick(r, D.COINS); if (c.filter(function (x) { return x === v; }).length < 2) c.push(v); }
+          var s = 0; for (var i = 0; i < k; i++) s += c[i]; if (s < 8 || D.ways(c, s).k !== k) continue; return { c: shuffle(c, r), v: s };
+        }
+      }) };
+    } };
+  C.def('drobne', { name: 'Drobné', cat: 'hlava', D: 20000, low: true, rule: 'Zaplať přesnou částku mincemi, které máš.', how: 'Čtyři nákupy, rozhoduje čas. Přeplatek přidá 1,5 vteřiny. Mince jde vzít zpátky.',
+    PEN: D.PEN, gen: D.gen, show: showRace, note: noteRace });
+
+  /* ---------- Kolik je hodin: slovy → ručičky ---------- */
+  var H = M.hodiny = { PEN: 2500,
+    NA: ['', 'jednu', 'dvě', 'tři', 'čtyři', 'pět', 'šest', 'sedm', 'osm', 'devět', 'deset', 'jedenáct', 'dvanáct'],
+    PUL: ['', 'jedné', 'druhé', 'třetí', 'čtvrté', 'páté', 'šesté', 'sedmé', 'osmé', 'deváté', 'desáté', 'jedenácté', 'dvanácté'],
+    TY: [['čtvrt na ', 'NA', 15, 45], ['půl ', 'PUL', 30, 0], ['tři čtvrtě na ', 'NA', 45, 15], ['za pět minut půl ', 'PUL', 25, 35], ['za deset minut ', 'JE', 50, 10]],
+    gen: function (r) {
+      var hs = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], r);
+      return { q: shuffle([0, 1, 2, 3, 4], r).map(function (ty, i) {
+        var T = H.TY[ty], h = hs[i], b = (h - 1) * 60, m = function (x) { return (x + 720) % 720; }, v = m(b + T[2]);
+        var o = shuffle([v, m(v + 60), m(b + T[3]), m(b + 60 + T[3])], r);
+        return { t: T[0] + (T[1] === 'JE' ? (h === 1 ? 'jedna' : H.NA[h]) : H[T[1]][h]), v: v, o: o };
+      }) };
+    } };
+  C.def('hodiny', { name: 'Kolik je hodin', cat: 'hlava', D: 20000, low: true, rule: 'Ťukni na hodiny, které ukazují napsaný čas.', how: 'Pět časů, rozhoduje čas. Chyba přidá 2,5 vteřiny.',
+    PEN: H.PEN, gen: H.gen, show: showRace, note: noteRace });
+
+  /* ---------- Otočený tvar: jeden je jen otočený, ostatní zrcadlové nebo jiné ---------- */
+  var T = M.tvar = { PEN: 2500,
+    norm: function (c) { var x = Math.min.apply(null, c.map(function (p) { return p[0]; })), y = Math.min.apply(null, c.map(function (p) { return p[1]; })); return c.map(function (p) { return [p[0] - x, p[1] - y]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }); },
+    rot: function (c, k) { for (; k > 0; k--) c = c.map(function (p) { return [-p[1], p[0]]; }); return T.norm(c); },
+    mir: function (c) { return T.norm(c.map(function (p) { return [-p[0], p[1]]; })); },
+    key: function (c) { return [0, 1, 2, 3].map(function (k) { return T.rot(c, k).join(' '); }).sort()[0]; },
+    grow: function (r, n) { var c = [[0, 0]]; while (c.length < n) { var p = pick(r, c), d = pick(r, [[1, 0], [-1, 0], [0, 1], [0, -1]]), z = [p[0] + d[0], p[1] + d[1]]; if (!c.some(function (q) { return q[0] === z[0] && q[1] === z[1]; })) c.push(z); } return T.norm(c); },
+    ok: function (c) { return Math.max.apply(null, c.map(function (p) { return Math.max(p[0], p[1]); })) <= 3 && T.key(c) !== T.key(T.mir(c)) && T.rot(c, 2).join(' ') !== T.norm(c).join(' '); },
+    gen: function (r) {
+      return { q: [5, 5, 6, 6].map(function (n) {
+        var a, b, i; do { a = T.grow(r, n); } while (!T.ok(a));
+        /* podobný tvar: jedna kostička jinde */
+        for (;;) { b = a.slice(); b.splice(int(r, 0, n - 1), 1); var p = pick(r, b), d = pick(r, [[1, 0], [-1, 0], [0, 1], [0, -1]]); b.push([p[0] + d[0], p[1] + d[1]]); b = T.norm(b);
+          var seen = {}, st = [b[0]], cnt = 0; while (st.length) { var z = st.pop(), k = z.join(); if (seen[k] || !b.some(function (q) { return q[0] === z[0] && q[1] === z[1]; })) continue; seen[k] = 1; cnt++; st.push([z[0] + 1, z[1]], [z[0] - 1, z[1]], [z[0], z[1] + 1], [z[0], z[1] - 1]); }
+          if (cnt === n && T.ok(b) && T.key(b) !== T.key(a) && T.key(b) !== T.key(T.mir(a))) break; }
+        var ks = shuffle([0, 1, 2, 3], r), all = [{ c: T.rot(a, int(r, 1, 3)), y: 1 }, { c: T.rot(T.mir(a), ks[0]) }, { c: T.rot(T.mir(a), ks[1]) }, { c: T.rot(b, int(r, 0, 3)) }];
+        shuffle(all, r); for (i = 0; i < 4; i++) if (all[i].y) break;
+        return { a: a, o: all.map(function (x) { return x.c; }), i: i };
+      }) };
+    } };
+  C.def('tvar', { name: 'Otočený tvar', cat: 'prostor', D: 20000, low: true, rule: 'Najdi stejný tvar, jen otočený.', how: 'Čtyři tvary, rozhoduje čas. Zrcadlový neplatí, chyba přidá 2,5 vteřiny.',
+    PEN: T.PEN, gen: T.gen, show: showRace, note: noteRace });
+})(typeof window !== 'undefined' ? window : globalThis);
+
 /* Souboje — živé spojení. Používá kanál, který otevřené hře dává základ (api.link); stav hry je vždy na serveru.
    Po kanálu jde: 'dst' (čerstvý stav, ať soupeř nečeká na dotaz) a 'dpg' (průběžný postup v kole, jen na ukázku).
    Bez kanálu se dál hraje: stav se dotazuje po vteřině a přítomnost drží značka ve stavu (hb). */
@@ -903,6 +1029,27 @@
   g.klika = { drag: [[80, 30], [104, 40], [114, 64], [104, 88], [80, 98]], ms: 2400 };
 })(typeof window !== 'undefined' ? window : globalThis);
 
+/* Souboje — kresby a gesta na úvodní kartu třetí sady */
+(function (G) {
+  'use strict';
+  var Z = G.TukDUEL = G.TukDUEL || {};
+  var A = Z.art, K = A.K, E = A.E, g = Z.gest;
+  function R(x, y, w, h, rx, f, more) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + rx + '" fill="' + f + '" ' + (more || '') + '/>'; }
+  function P(d, f, more) { return '<path d="' + d + '" fill="' + (f || 'none') + '" ' + (more || '') + '/>'; }
+  function S(c, w) { return 'stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"'; }
+  function X(x, y, z, t, f) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + z + '" font-weight="700" fill="' + (f || K.ink) + '">' + t + '</text>'; }
+  E.kos = function () { return R(28, 6, 64, 42, 5, '#fff', S(K.ink, 3)) + R(46, 24, 28, 18, 0, 'none', S(K.rose, 3)) + P('M42 48L48 72M54 48L56 74M66 48L64 74M78 48L72 72M44 56H76M46 65H74', null, S('#B9AFB3', 2.5)) + R(38, 45, 44, 6, 3, '#C0392B') + '<g transform="translate(60 98)">' + (Z.ball ? Z.ball(15) : '') + '</g>'; };
+  E.kruh = function () { return R(8, 8, 104, 104, 8, '#FFFDF8', 'stroke="#D9C6C0" stroke-width="2"') + '<circle cx="60" cy="60" r="36" fill="none" ' + S(K.green, 3) + ' stroke-dasharray="7 7"/>' + P('M60 23C84 22 98 42 96 61S78 98 59 96S22 80 24 58S42 25 62 24', null, S(K.rose, 6)); };
+  E.okna = function () { var o = P('M10 34L24 12H96L110 34Z', K.roseD) + R(16, 32, 88, 80, 4, '#3A2A4A'), i; for (i = 0; i < 9; i++) o += R(24 + (i % 3) * 26, 38 + Math.floor(i / 3) * 24, 20, 19, 3, [1, 3, 8].indexOf(i) >= 0 ? '#FFD667' : '#55446A'); return o; };
+  E.slovo = function () { return [['S', 12, 14], ['L', 46, 8], ['O', 80, 14]].map(function (z) { return R(z[1], z[2], 30, 34, 7, '#fff', 'stroke="#D9C6C0" stroke-width="2"') + X(z[1] + 15, z[2] + 25, 24, z[0]); }).join('') + R(6, 78, 24, 28, 5, K.greenL) + X(18, 99, 20, 'O', K.greenD) + R(34, 78, 24, 28, 5, K.greenL) + X(46, 99, 20, 'S', K.greenD) + P('M66 104H86M92 104H112', null, S(K.mut, 5)) + P('M60 54v14M54 62l6 7 6-7', null, S(K.mut, 4)); };
+  E.drobne = function () { function c(x, y, q, a, b, t) { return '<circle cx="' + x + '" cy="' + y + '" r="' + q + '" fill="' + b + '"/><circle cx="' + x + '" cy="' + y + '" r="' + (q - 4) + '" fill="' + a + '"/>' + X(x, y + 8, 23, t); } return c(38, 38, 28, '#E8C35A', '#A9821F', '20') + c(86, 50, 24, '#C98A5A', '#8A5A3C', '10') + c(52, 88, 23, '#C9C1C4', '#8F868B', '5'); };
+  E.hodiny = function () { return '<g transform="translate(6 6) scale(1.080)"><circle cx="50" cy="50" r="47" fill="#8A5A3C"/><circle cx="50" cy="50" r="42" fill="#FFFDF8"/>' + [0, 1, 2, 3].map(function (i) { return '<path d="M50 11V19" transform="rotate(' + i * 90 + ' 50 50)" ' + S(K.ink, 4) + '/>'; }).join('') + '<path d="M50 52V29" transform="rotate(142.500 50 50)" ' + S(K.ink, 6.5) + '/><path d="M50 54V17" transform="rotate(270 50 50)" ' + S(K.rose, 4) + '/><circle cx="50" cy="50" r="4.500" fill="#2B1E22"/></g>'; };
+  E.tvar = function () { function b(x, y, f) { return R(x, y, 18, 18, 4, f, 'stroke="#2B1E22" stroke-width="2"'); } return [[8, 12], [8, 31], [8, 50], [27, 50]].map(function (p) { return b(p[0], p[1], K.gold); }).join('') + [[56, 88], [75, 88], [94, 88], [56, 69]].map(function (p) { return b(p[0], p[1] - 0, K.rose); }).join('') + P('M58 22q34-4 40 30M88 44l10 9 8-11', null, S(K.ink, 4)); };
+  g.kos = { tap: [[96, 84, 0.55]], ms: 2000 }; g.kruh = { drag: [[80, 24], [108, 34], [116, 60], [106, 86], [80, 96], [54, 86], [44, 60], [54, 34], [80, 24]], ms: 2800 };
+  g.okna = { tap: [[82, 50, 0.25], [56, 74, 0.5], [110, 98, 0.75]], ms: 2600 }; g.slovo = { tap: [[116, 34, 0.25], [48, 34, 0.5], [82, 28, 0.75]], ms: 2600 };
+  g.drobne = { tap: [[60, 42, 0.3], [74, 92, 0.65]], ms: 2300 }; g.hodiny = { tap: [[98, 78, 0.6]], ms: 2000 }; g.tvar = { tap: [[106, 98, 0.6]], ms: 2100 };
+})(typeof window !== 'undefined' ? window : globalThis);
+
 /* Souboje — styly. Nahoře skóre na světlém, pod ním jedna společná „aréna" (tmavá švestková deska), na které leží věci z každého souboje.
    Pohyb jen přes transform/opacity; hry.html při omezeném pohybu zkracuje všechny animace. */
 (function (G) {
@@ -1058,6 +1205,26 @@
   ].join('\n');
   var add = Z.addCss;
   Z.addCss = function () { add(); if (document.getElementById('du-css2')) return; var s = document.createElement('style'); s.id = 'du-css2'; s.textContent = CSS; document.head.appendChild(s); };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* Souboje — styly třetí sady */
+(function (G) {
+  'use strict';
+  var Z = G.TukDUEL = G.TukDUEL || {};
+  var CSS = [
+    '.du-house{position:relative;flex:none;--w:min(74cqw,calc((100cqh - 84px)*.76),420px);width:var(--w);background:#3A2A4A;border-radius:6px 6px 4px 4px;box-shadow:0 6px 0 #1F1519;margin-top:calc(var(--w)*.13);padding:calc(var(--w)*.05);box-sizing:border-box}.du-roof{position:absolute;left:-5%;right:-5%;bottom:calc(100% - 1px);height:calc(var(--w)*.13);background:#8F2F4C;clip-path:polygon(12% 0,88% 0,100% 100%,0 100%)}',
+    '.du-okna{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--w)*.03)}.du-okno{all:unset;box-sizing:border-box;cursor:pointer;aspect-ratio:1/1.08;border-radius:7px;background:linear-gradient(#251A30,#251A30) center/3px 100% no-repeat,linear-gradient(#251A30,#251A30) center/100% 3px no-repeat,#55446A;border:3px solid #251A30}.du-okno.lit{background-color:#FFD667;box-shadow:0 0 16px rgba(255,214,103,.55)}.du-okno.bad{background-color:#C0392B}.du-lock .du-okno{pointer-events:none}',
+    '.du-slova{flex:none;display:flex;gap:clamp(5px,1.8cqw,12px);justify-content:center}.du-slova span{width:clamp(38px,12.5cqw,68px);height:clamp(46px,15cqw,80px);border-radius:12px;background:rgba(251,245,240,.14);border-bottom:4px solid rgba(251,245,240,.5);box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:600 clamp(26px,8cqw,46px)/1 var(--serif)}.du-slova span.f{background:#CDE5D6;color:#2F6B48;border-color:#4E8F6B}',
+    '.du-pism{flex:none;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:clamp(9px,2.6cqmin,16px);width:min(92cqw,calc((100cqh - 190px)*1.5),460px);margin-top:clamp(6px,3cqh,30px);padding-bottom:6px}.du-pism .du-k{height:clamp(56px,15cqh,120px);font:600 clamp(30px,10cqmin,56px)/1 var(--serif)}',
+    '.du-uct{flex:none;display:flex;gap:12px}.du-uct>div{min-width:clamp(120px,36cqw,200px);background:rgba(251,245,240,.12);border-radius:16px;padding:8px 14px;text-align:center}.du-uct span{display:block;font-size:14px;opacity:.85}.du-uct strong,.du-uct b{font:600 clamp(28px,8cqmin,44px)/1.15 var(--serif);font-variant-numeric:lining-nums;white-space:nowrap}.du-uct strong{color:#F5CB66}',
+    '.du-mince{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,2.6cqmin,18px);width:min(96cqw,calc((100cqh - 130px)*1.7),520px)}.du-minc{all:unset;box-sizing:border-box;cursor:pointer;aspect-ratio:1/1.04;border-radius:50%;transition:transform .1s,box-shadow .1s;min-height:44px}.du-minc>*{pointer-events:none}.du-minc svg{display:block;width:100%;height:100%}.du-minc.on{transform:translateY(-5px) scale(.94);box-shadow:0 0 0 5px #7CC79C}.du-minc.bad{box-shadow:0 0 0 5px #C0392B}.du-lock .du-minc{pointer-events:none}',
+    '.du-cas{flex:none;font:600 clamp(24px,7.4cqw,42px)/1.15 var(--serif);text-align:center;min-height:1.2em}',
+    '.du-ctyri{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:clamp(9px,2.6cqmin,18px);padding-bottom:6px;width:min(90cqw,calc(100cqh - 90px),520px)}.du-ctyri .du-k{aspect-ratio:1;border-radius:20px}.du-ctyri svg{width:86%;height:86%}.du-ctyri.tv{width:min(84cqw,calc((100cqh - 60px)*.68),460px)}.du-ctyri.tv svg{width:78%;height:78%}',
+    '.du-vzor{flex:none;width:min(34cqw,26cqh,190px);aspect-ratio:1;background:rgba(251,245,240,.14);border-radius:18px;padding:6px;box-sizing:border-box}.du-vzor svg{width:100%;height:100%}',
+    '@container (min-aspect-ratio:5/4){.du-ctyri{grid-template-columns:repeat(4,1fr);width:min(94cqw,calc((100cqh - 90px)*3.2),900px)}.du-ctyri.tv{width:min(94cqw,calc((100cqh - 60px)*2.2),860px)}.du-pism{grid-template-columns:repeat(6,1fr);width:min(92cqw,700px)}}'
+  ].join('\n');
+  var add = Z.addCss;
+  Z.addCss = function () { add(); if (document.getElementById('du-css3')) return; var s = document.createElement('style'); s.id = 'du-css3'; s.textContent = CSS; document.head.appendChild(s); };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* Souboje — hrací plochy, 1. část: reakce, odhad času a míry.
@@ -1235,6 +1402,8 @@
   function wrap(box, kids) { box.textContent = ''; var w = Z.ui('div', 'du-in', kids); box.appendChild(w); return w; }
   /* strana čtvercového políčka mřížky, aby se vešla do plochy */
   function cell(box, cols, rows, gap, resW, resH, max) { var b = box.getBoundingClientRect(); return Math.floor(Math.min((b.width - resW - gap * (cols - 1)) / cols, (b.height - resH - gap * (rows - 1)) / rows, max)); }
+
+  Z.racer = racer;
 
   P.kolik = function (box, q, c) {
     var NM = ['červených', 'modrých', 'žlutých'], R;
@@ -1918,6 +2087,148 @@
       W.run(q, s, Math.min(t, c.D)); draw(t);
       if (t - lastSave > 500) { lastSave = t; c.save({ in: s.in, dev: s.dev, n: s.n }); c.prog(Math.min(1, t / c.D), C.sec(s.in, 1) + ' s', s.in); }
     }, force: function () { W.run(q, s, c.D); return W.res(s); }, _s: s, _b: B, _c: [CX, CY] };
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* Souboje — hrací plochy třetí sady. Pravidla a body jsou v 13_models2.js. */
+(function (G) {
+  'use strict';
+  var Z = G.TukDUEL = G.TukDUEL || {};
+  var C = Z.core, A = Z.art, K = A.K, P = Z.play, M = Z.model, kit = Z.kit, board = kit.board, move = kit.move, stage = kit.stage, anim = kit.anim, col = kit.col, f1 = kit.f1;
+  function show(c, box, kids) { box.textContent = ''; var w = c.el('div', 'du-in', kids); box.appendChild(w); return w; }
+  function ball(r) { return '<circle r="' + r + '" fill="#D9793A"/><path d="M' + -r + ' 0H' + r + 'M0 ' + -r + 'V' + r + 'M' + -r * 0.7 + ' ' + -r * 0.7 + 'Q0 0 ' + -r * 0.7 + ' ' + r * 0.7 + 'M' + r * 0.7 + ' ' + -r * 0.7 + 'Q0 0 ' + r * 0.7 + ' ' + r * 0.7 + '" fill="none" stroke="#5F3B26" stroke-width="' + f1(r * 0.13) + '"/>'; }
+  Z.ball = ball;
+
+  /* ---------- Na koš ---------- */
+  P.kos = function (box, q, c) {
+    var B = M.kos, s = c.saved || B.init(), full = c.el('div', { class: 'du-full', 'data-hit': '1' }), shot = null, HY = 34, BY = 116;
+    var floor = '<rect width="100" height="130" rx="8" fill="#E7C08A"/>'; for (var i = 1; i < 6; i++) floor += '<path d="M' + i * 16.7 + ' 0V130" stroke="#D3A768" stroke-width=".8"/>';
+    floor += '<path d="M14 130V112a36 36 0 0 1 72 0V130" fill="none" stroke="#fff" stroke-width="1.6" opacity=".8"/>';
+    var g = floor + '<g class="hb"><rect x="-17" y="-26" width="34" height="23" rx="2.5" fill="#fff" stroke="#2B1E22" stroke-width="1.6"/><rect x="-7" y="-15" width="14" height="10" fill="none" stroke="#BE4668" stroke-width="1.6"/></g><g class="bl">' + ball(6.4) + '</g>' +
+      '<g class="hf"><path d="M-9.500 0L-6 13M-4 0L-2.500 14M4 0L2.500 14M9.500 0L6 13M-8.500 4H8.500M-7.300 9H7.300" stroke="#fff" stroke-width="1.100" fill="none"/><rect x="-10.500" y="-1.600" width="21" height="3.400" rx="1.700" fill="#C0392B"/></g><g class="fx"></g>';
+    var W = board(c, 100, 130, 46, g), hb = W.q('.hb'), hf = W.q('.hf'), bl = W.q('.bl'), fx = W.q('.fx'), say = c.el('div', 'du-say');
+    stage(c, box, [say, W.el], full);
+    function info(t) { var x = B.res(s).x; say.textContent = t || (x + ' ' + C.plural(x, 'bod', 'body', 'bodů')); }
+    function pop(x, txt, cl) { fx.insertAdjacentHTML('beforeend', '<text x="' + f1(x) + '" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="' + cl + '" stroke="#fff" stroke-width="3" paint-order="stroke">' + txt + '</text>'); var e = fx.lastChild; anim(c, e, [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-12px)' }], { duration: 700, fill: 'forwards' }); setTimeout(function () { e.remove(); }, 700); }
+    function draw(t) {
+      var hx = B.hoop(q, t); move(hb, hx, HY); move(hf, hx, HY);
+      if (!shot) { move(bl, B.x(q, s), BY); return; }
+      var u = (t - shot.t) / B.FLY, x = shot.x, y, k = 1;
+      if (u < 1) { y = BY + (HY - BY) * (1 - (1 - u) * (1 - u)) - 10 * Math.sin(Math.PI * u); k = 1 - 0.18 * u; }
+      else {
+        if (!shot.said) { shot.said = 1; if (shot.k === 'miss') { c.haptic(8); info(Math.abs(shot.d) < 13 ? 'O obroučku!' : 'Vedle'); } else { c.haptic(shot.k === 'clean' ? 40 : 20); pop(hx, shot.k === 'clean' ? '+3' : '+2', shot.k === 'clean' ? '#B9821B' : '#35694D'); info(); } }
+        var w = (t - shot.t - B.FLY) / B.LOAD; k = 0.82;
+        if (shot.k === 'miss') { x = shot.x - (shot.d > 0 ? 1 : -1) * 22 * w; y = HY + 40 * w * w; } else { x = shot.x + (hx - shot.x) * Math.min(1, w * 2); y = HY + 26 * w; }
+        if (w >= 1) { shot = null; move(bl, B.x(q, s), BY); return; }
+      }
+      move(bl, x, y, ' scale(' + k.toFixed(2) + ')');
+    }
+    c.down(full, function (t) { var r = B.shoot(q, s, t); if (!r) return; shot = r; c.save(s); c.haptic(10); var x = B.res(s).x; c.prog(Math.min(1, t / c.D), String(x), x); });
+    info(s.n ? '' : 'Ťukni a hoď'); draw(c.t());
+    return { frame: draw, force: function () { return B.res(s); }, _s: s, _b: W };
+  };
+
+  /* ---------- Kolečko od ruky ---------- */
+  P.kruh = function (box, q, c) {
+    var O = M.kruh, a = (c.saved && c.saved.a) || [], pts = null, lock = 0, mc = col(c), full = c.el('div', { class: 'du-full', 'data-drag': '1' }), tr = Z.tries(c, O.N), say = c.el('div', 'du-say', 'Nakresli kolečko jedním tahem');
+    var lines = ''; for (var i = 1; i < 11; i++) lines += '<path d="' + (i < 10 ? 'M' + i * 10 + ' 0V110' : '') + 'M0 ' + i * 10 + 'H100" stroke="#E6DCCF" stroke-width=".6"/>';
+    var W = board(c, 100, 110, 104, '<rect width="100" height="110" rx="6" fill="#FFFDF8"/>' + lines + '<circle class="id" fill="none" stroke="#4E8F6B" stroke-width="1.200" stroke-dasharray="3 2.500" opacity="0"/><path class="ln" fill="none" stroke="' + mc + '" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>'), ln = W.q('.ln'), id = W.q('.id');
+    stage(c, box, [say, W.el, tr.el], full);
+    function fmt(x) { return C.dec(x / 10, 1) + ' %'; }
+    function show() { tr.set(a, fmt); }
+    function path() { ln.setAttribute('d', pts && pts.length ? 'M' + pts.map(function (p) { return f1(p[0]) + ' ' + f1(p[1]); }).join('L') : ''); }
+    function add(x, y) { var u = W.unit(x, y), l = pts[pts.length - 1]; u = [Math.max(0, Math.min(100, u[0])), Math.max(0, Math.min(110, u[1]))]; if (!l || Math.hypot(u[0] - l[0], u[1] - l[1]) > 0.5) pts.push(u); }
+    c.touch(full, {
+      down: function (x, y, t) { if (t < lock || a.length >= O.N) return; pts = []; id.setAttribute('opacity', '0'); add(x, y); path(); say.textContent = 'A dokola…'; },
+      move: function (x, y) { if (!pts) return; add(x, y); path(); },
+      up: function (x, y, t) {
+        if (!pts) return; var r = O.rate(pts); pts = null;
+        if (r.why) { say.textContent = { open: 'Dotáhni ho až dokola', small: 'Větší! Tohle je puntík', twice: 'Stačí jednou dokola', short: 'Kresli jedním tahem' }[r.why]; c.haptic(30); return; }
+        a.push(r.err); lock = t + 420; id.setAttribute('cx', f1(r.c[0])); id.setAttribute('cy', f1(r.c[1])); id.setAttribute('r', f1(r.r)); id.setAttribute('opacity', '1');
+        say.textContent = r.err < 25 ? 'Jako podle kružítka!' : (r.err < 50 ? 'Pěkné kolečko' : (r.err < 90 ? 'Trochu šišaté' : 'Spíš brambora')); c.haptic(r.err < 50 ? 30 : 12); c.save({ a: a }); show(); c.prog(a.length / O.N, a.length + '/' + O.N);
+        if (a.length >= O.N) setTimeout(function () { c.done(O.res(a)); }, 650);
+      } });
+    show();
+    return { force: function () { return O.res(a); }, _a: a, _b: W };
+  };
+
+  /* ---------- Okna v noci ---------- */
+  P.okna = function (box, q, c) {
+    var N = M.okna, R, lit = {}, mode = 'look', from = 0, btn = [], say, look;
+    function build() {
+      lit = {}; btn = []; mode = 'look'; from = c.t(); say = c.el('div', 'du-say', 'Zapamatuj si, kde se svítí'); look = c.el('div', 'du-look', [c.el('i')]);
+      var g = c.el('div', 'du-okna'); for (var i = 0; i < 20; i++) (function (i) { var b = c.el('button', { class: 'du-okno', 'data-i': String(i), 'aria-label': 'okno ' + (i + 1) }); c.down(b, function (t) { tap(i, b, t); }); btn.push(b); g.appendChild(b); })(i);
+      q.q[R.r.n].forEach(function (i) { btn[i].classList.add('lit'); });
+      show(c, box, [say, c.el('div', 'du-house', [c.el('div', 'du-roof'), g]), look]); box.setAttribute('data-mode', 'look');
+    }
+    function tap(i, b, t) {
+      if (mode !== 'ask' || R.locked() || lit[i]) return; var w = q.q[R.r.n];
+      if (w.indexOf(i) < 0) { R.bad(b); return; } lit[i] = 1; b.classList.add('lit'); c.haptic(8);
+      if (Object.keys(lit).length >= w.length) { mode = 'wait'; R.ok(t); }
+    }
+    R = Z.racer(box, c, 3, N.PEN, build); build();
+    return { frame: function (t) {
+      if (mode !== 'look') return; var u = (t - from) / N.SHOW[R.r.n]; look.firstChild.style.transform = 'scaleX(' + Math.max(0, 1 - u).toFixed(3) + ')';
+      if (u >= 1) { mode = 'ask'; box.setAttribute('data-mode', 'ask'); look.style.visibility = 'hidden'; btn.forEach(function (b) { b.classList.remove('lit'); }); say.textContent = 'Rozsviť ' + q.q[R.r.n].length + ' ' + C.plural(q.q[R.r.n].length, 'okno', 'okna', 'oken'); }
+    }, force: R.res, _st: function () { return { mode: mode, n: R.r.n, left: (q.q[R.r.n] || []).filter(function (i) { return !lit[i]; }) }; } };
+  };
+
+  /* ---------- Přesmyčka ---------- */
+  P.slovo = function (box, q, c) {
+    var R, k = 0;
+    function next() {
+      k = 0; var x = q.q[R.r.n], n = x.w.length, sl = [], i, row = c.el('div', 'du-slova'), ks = c.el('div', { class: 'du-pism', style: '--n:' + (n > 4 ? 3 : 2) });
+      for (i = 0; i < n; i++) { sl.push(c.el('span')); row.appendChild(sl[i]); }
+      x.o.forEach(function (j) { var ch = x.w[j], b = c.el('button', { class: 'du-k', 'data-v': ch, text: ch }); c.down(b, function (t) {
+        if (R.locked() || b.classList.contains('ok')) return; if (ch !== x.w[k]) { R.bad(b); return; }
+        b.classList.add('ok'); sl[k].textContent = ch; sl[k].className = 'f'; k++; if (k >= n) R.ok(t); else c.haptic(8); }); ks.appendChild(b); });
+      show(c, box, [c.el('div', { class: 'du-say', text: 'Nápověda: ' + x.k }), row, ks]);
+    }
+    R = Z.racer(box, c, 3, M.slovo.PEN, next); next();
+    return { force: R.res, _st: function () { var x = q.q[R.r.n]; return { n: R.r.n, ch: x && x.w[k] }; } };
+  };
+
+  /* ---------- Drobné ---------- */
+  var CO = { 1: ['#C9C1C4', '#8F868B', 40], 2: ['#C9C1C4', '#8F868B', 43], 5: ['#C9C1C4', '#8F868B', 46], 10: ['#C98A5A', '#8A5A3C', 46], 20: ['#E8C35A', '#A9821F', 48], 50: ['#E8C35A', '#8A5A3C', 50] };
+  function coin(v) { var o = CO[v], in50 = v === 50 ? '<circle cx="50" cy="50" r="33" fill="#C98A5A"/>' : ''; return A.svg('0 0 100 104', '<circle cx="50" cy="54" r="' + (o[2] - 1) + '" fill="#1F1519" opacity=".35"/><circle cx="50" cy="50" r="' + (o[2] - 1) + '" fill="' + o[1] + '"/><circle cx="50" cy="50" r="' + (o[2] - 5) + '" fill="' + o[0] + '"/>' + in50 + '<text x="50" y="64" text-anchor="middle" font-size="40" font-weight="700" fill="#2B1E22">' + v + '</text>'); }
+  Z.coin = coin;
+  P.drobne = function (box, q, c) {
+    var R, on, sum;
+    function next() {
+      on = {}; sum = 0; var x = q.q[R.r.n], have = c.el('b', null, '0 Kč'), g = c.el('div', 'du-mince');
+      x.c.forEach(function (v, i) { var b = c.el('button', { class: 'du-minc', 'data-i': String(i), 'data-v': String(v), 'aria-label': v + ' korun' }); b.innerHTML = coin(v); c.down(b, function (t) {
+        if (R.locked()) return;
+        if (on[i]) { delete on[i]; sum -= v; b.classList.remove('on'); }
+        else { if (sum + v > x.v) { R.bad(); b.classList.add('bad'); setTimeout(function () { b.classList.remove('bad'); }, 450); return; } on[i] = 1; sum += v; b.classList.add('on'); }
+        have.textContent = sum + ' Kč'; if (sum === x.v) R.ok(t); else c.haptic(8); }); g.appendChild(b); });
+      show(c, box, [c.el('div', 'du-uct', [c.el('div', null, [c.el('span', null, 'Zaplať'), c.el('strong', null, x.v + ' Kč')]), c.el('div', null, [c.el('span', null, 'Dáváš'), have])]), g]);
+    }
+    R = Z.racer(box, c, 4, M.drobne.PEN, next); next();
+    return { force: R.res, _st: function () { var x = q.q[R.r.n]; if (!x) return null; for (var m = 1; m < 256; m++) { var s = 0, l = []; for (var i = 0; i < 8; i++) if (m >> i & 1) { s += x.c[i]; l.push(i); } if (s === x.v && Object.keys(on).every(function (k) { return m >> k & 1; })) return { n: R.r.n, left: l.filter(function (i) { return !on[i]; }) }; } return { n: R.r.n, left: [], back: Object.keys(on)[0] }; } };
+  };
+
+  /* ---------- Kolik je hodin ---------- */
+  function clock(m) {
+    var g = '<circle cx="50" cy="50" r="47" fill="#8A5A3C"/><circle cx="50" cy="50" r="42" fill="#FFFDF8"/>', i;
+    for (i = 0; i < 12; i++) g += '<path d="M50 ' + (i % 3 ? 11 : 10) + 'V' + (i % 3 ? 15 : 19) + '" transform="rotate(' + i * 30 + ' 50 50)" stroke="#2B1E22" stroke-width="' + (i % 3 ? 2 : 4) + '" stroke-linecap="round"/>';
+    return g + '<path d="M50 52V29" transform="rotate(' + m / 2 + ' 50 50)" stroke="#2B1E22" stroke-width="6.500" stroke-linecap="round"/><path d="M50 54V17" transform="rotate(' + (m % 60) * 6 + ' 50 50)" stroke="#BE4668" stroke-width="3.600" stroke-linecap="round"/><circle cx="50" cy="50" r="4.500" fill="#2B1E22"/>';
+  }
+  Z.clock = clock;
+  function four(c, box, R, top, list, ok, cls) {
+    var g = c.el('div', 'du-ctyri ' + cls); list.forEach(function (h, i) { var b = c.el('button', { class: 'du-k', 'data-i': String(i), 'aria-label': 'možnost ' + (i + 1) }); b.innerHTML = h; c.down(b, function (t) { if (R.locked()) return; if (i === ok) R.ok(t); else R.bad(b); }); g.appendChild(b); });
+    show(c, box, [top, g]).setAttribute('data-ok', String(ok));
+  }
+  P.hodiny = function (box, q, c) {
+    var R; function next() { var x = q.q[R.r.n]; four(c, box, R, c.el('div', 'du-cas', x.t), x.o.map(function (m) { return A.svg('0 0 100 100', clock(m)); }), x.o.indexOf(x.v), 'hod'); }
+    R = Z.racer(box, c, 5, M.hodiny.PEN, next); next(); return { force: R.res };
+  };
+
+  /* ---------- Otočený tvar ---------- */
+  function cells(a, fill) { var w = 0, h = 0; a.forEach(function (p) { w = Math.max(w, p[0] + 1); h = Math.max(h, p[1] + 1); }); return A.svg('-2 -2 84 84', a.map(function (p) { return '<rect x="' + ((4 - w) * 10 + p[0] * 20 + 0.8) + '" y="' + ((4 - h) * 10 + p[1] * 20 + 0.8) + '" width="18.400" height="18.400" rx="4" fill="' + fill + '" stroke="#2B1E22" stroke-width="1.600"/>'; }).join('')); }
+  Z.cells = cells;
+  P.tvar = function (box, q, c) {
+    var R; function next() { var x = q.q[R.r.n], t = c.el('div', 'du-vzor'); t.innerHTML = cells(x.a, '#E8B23A'); four(c, box, R, t, x.o.map(function (o) { return cells(o, col(c)); }), x.i, 'tv'); }
+    R = Z.racer(box, c, 4, M.tvar.PEN, next); next(); return { force: R.res };
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
