@@ -109,6 +109,14 @@
       return tile('#3A272F', spoon(-40, '#5B8FB8') + G('translate(1.200 1.800)', G('translate(24 24.500) rotate(40)', R(-2.200, -6, 4.400, 26, 2.200, '#000', ' fill-opacity=".3"'))) + spoon(40, '#D4567A'));
     })();
 
+    /* Kresli a hádej: papír s čárou a tužka */
+    I.kresli = tile('#2E5A52', G('translate(1.200 1.800)', R(8, 9, 26, 30, 3, '#000', ' fill-opacity=".25"')) + R(8, 8, 26, 30, 3, '#FFFDF8') + L('M13 29c1.500-11 5-14 7.500-9s4 8 6 4 2.500-7 4-7', '#D8342F', 3) +
+      G('translate(33 24) rotate(38)', R(-3.600, -17, 7.200, 24, 1, '#E8B23A') + R(0, -17, 3.600, 24, 0, '#C9921F') + R(-3.600, -17, 7.200, 4.500, 1, '#D4607F') + P('M-3.600 7H3.600L0 14Z', '#F2C9A5') + P('M-1.300 11.500H1.300L0 14Z', '#2B1E22')));
+
+    /* Troufneš si?: dvě bubliny s čísly */
+    I.troufas = tile('#2A3150', P('M6 8h21a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H15l-6 5.500V26H8a4 4 0 0 1-4-4V10a2 2 0 0 1 2-2Z', '#BE4668') + T(17.500, 22, 13, '#fff', '7?') +
+      G('translate(1 1.500)', P('M42 22H22a4 4 0 0 0-4 4v9a4 4 0 0 0 4 4h12l6 5v-5h2a4 4 0 0 0 3-4v-9a4 4 0 0 0-3-4Z', '#000', ' fill-opacity=".28"')) + P('M41 21H21a4 4 0 0 0-4 4v9a4 4 0 0 0 4 4h12l6 5v-5h2a4 4 0 0 0 4-4v-9a4 4 0 0 0-4-4Z', '#5B93BD') + T(31, 34, 13, '#fff', '9!'));
+
     /* My dva: dvě překrývající se bubliny */
     I.mydva = tile('#F3E3DC',
       P('M9 8h19a5 5 0 0 1 5 5v9a5 5 0 0 1-5 5H15l-7 6 1.500-6.500A5 5 0 0 1 4 22v-9a5 5 0 0 1 5-5Z', '#BE4668') +
@@ -309,6 +317,7 @@
         localStorage.setItem(KEY + ':rec', JSON.stringify(recs));
         return later({ best: mine.score, prev: prev, other: ob, record: rec, beat: rec && ob !== null && score > ob && (prev === null || prev <= ob) });
       },
+      say: function (id, t) { var a = load(), g = a.filter(function (x) { return x.id === id; })[0]; if (g) { g.note = { who: devRole, txt: t.slice(0, 120), at: new Date().toISOString() }; save(a); } return later({ ok: true }); },
       react: function (id, e) { var a = load(), g = a.filter(function (x) { return x.id === id; })[0]; if (g) { g.react = { who: devRole, e: e, at: new Date().toISOString() }; save(a); } return later(null); },
       end: function (id, act) {
         var a = load();
@@ -330,6 +339,7 @@
       saveGet: function (kind, key) { return S().rpc('tuk_save_get', { p_kind: kind, p_key: key }); },
       savePut: function (kind, key, value) { return S().rpc('tuk_save_put', { p_kind: kind, p_key: key, p_value: value }); },
       svet: function () { return S().rpc('tuk_svet_klice', { p_svet: 'ostrov-2', p_klice: ['n'] }); },
+      say: function (id, t, push) { return S().rpc('tuk_game_say', { p_id: id, p_text: t, p_push: !!push }); },
       react: function (id, e) { return S().rpc('tuk_game_react', { p_id: id, p_emoji: e }); },
       end: function (id, act) { return S().rpc('tuk_game_end', { p_id: id, p_action: act }); }
     };
@@ -465,7 +475,7 @@
       refreshing = false; A.failed = false;
       if (d && d.now) { var t1 = Date.now(), rtt = t1 - t0, sv = Date.parse(d.now); if (!isNaN(sv) && (rtt <= skewRtt + 120 || Math.abs(sv - (t0 + t1) / 2 - skew) > 1500)) { skew = sv - (t0 + t1) / 2; skewRtt = Math.min(skewRtt, rtt); } }
       var role = B.role() || d.role;
-      var sig = JSON.stringify([role, d.live.map(function (g) { return [g.id, g.rev, g.react && g.react.at, g.paid]; }), d.done.map(function (g) { return [g.id, g.paid]; }), d.score.length, (d.records || []).map(function (x) { return [x.kind, x.who, x.score]; })]);
+      var sig = JSON.stringify([role, d.live.map(function (g) { return [g.id, g.rev, g.react && g.react.at, g.paid, g.note && g.note.at]; }), d.done.map(function (g) { return [g.id, g.paid, g.react && g.react.at, g.note && g.note.at]; }), d.score.length, (d.records || []).map(function (x) { return [x.kind, x.who, x.score]; })]);
       if (!force && sig === lastSig && A.data) return;
       /* nepřepisuj tah, který právě odesílám */
       if (A.busy && A.data) return;
@@ -485,7 +495,7 @@
       if (m.e === 'hi') { if (m.ask) L.send('hi'); return; }
       if (m.e === 'bye') { last = 0; return; }
       if (m.e === 'st') { pullNow(); return; }
-      if (m.e === 'say') { if (typeof m.t === 'string' && m.t.trim()) say(o, m.t.trim().slice(0, 120)); return; }
+      if (m.e === 'say') { if (typeof m.t === 'string' && m.t.trim()) { heardSay = { t: m.t.trim().slice(0, 120), at: Date.now() }; say(o, heardSay.t); } return; }
       if (L.on) { try { L.on(m); } catch (e) { console.error(e); } }
     }
     L.send = function (e, d) {
@@ -527,14 +537,24 @@
     setTimeout(function () { b.remove(); }, 4200 + txt.length * 40);
   }
   function closeSay() { if (sayBox) { sayBox.remove(); sayBox = null; } }
+  /* zpráva odejde hned: kdo je ve hře, vidí ji okamžitě, jinak mu přijde upozornění. Uloží se i ke hře, takže se neztratí. */
+  var heardSay = { t: '', at: 0 };
+  function sendSay(t) {
+    t = String(t || '').trim().slice(0, 120); var gid = A.gid; if (!t || !gid) return Promise.resolve(false);
+    var on = !!(link && link.peer() && link.send('say', { t: t })); say(A.role, t); haptic(8);
+    return B.say(gid, t, !on).then(function (o) { if (o && o.gone) { toast('Hra už neexistuje.'); return false; } if (link && A.gid === gid) link.send('st'); if (!on) toast('Odesláno. ' + NAMES[other(A.role)] + ' dostane upozornění.'); return true; }, function () {
+      if (on) return true; var g = byId(gid), own = document.querySelector('.h-say'); if (own) own.remove();
+      if (A.gid === gid) { A.note = t; saveNote(gid, t); if (gameDom) { gameDom.input.value = t; if (gameDom.typing) gameDom.typing(); } }
+      toast(g && g.status === 'live' ? 'Zpráva se neodeslala. Zkus to znovu, jinak odejde s tvým příštím tahem.' : 'Zpráva se neodeslala. Zkus to znovu.'); return false;
+    });
+  }
   function toggleSay() {
     if (sayBox) { closeSay(); return; }
     var inp = el('input', { class: 'h-input', placeholder: 'Napiš zprávu…', maxlength: '120', enterkeyhint: 'send', 'aria-label': 'Zpráva', oninput: function () { sayDraft = inp.value; } });
     inp.value = sayDraft;
     function go() {
       var t = inp.value.trim(); if (!t) return;
-      /* druhý není připojený → zpráva odejde s příštím tahem */
-      if (link && link.peer() && link.send('say', { t: t })) say(A.role, t); else { A.note = t; toast('Druhý teď není ve hře. Zpráva odejde s tvým příštím tahem.'); }
+      sendSay(t);
       sayDraft = ''; closeSay();
     }
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
@@ -846,14 +866,19 @@
       var status = el('div', { class: 'h-wrap', style: 'padding:2px 20px 8px;display:flex;justify-content:center;flex-shrink:0' });
       var stage = el('div', 'h-stage');
       var noteBox = el('div', { style: 'display:none' });
-      var input = el('input', { class: 'h-input', placeholder: 'Vzkaz…', maxlength: '120', 'aria-label': 'Vzkaz k tahu', oninput: function () { A.note = input.value; saveNote(A.gid, A.note); } });
+      var input = el('input', { class: 'h-input', placeholder: 'Zpráva…', maxlength: '120', 'aria-label': 'Zpráva', oninput: function () { A.note = input.value; saveNote(A.gid, A.note); } });
       var emo = el('div', 'h-emorow');
       EMOJI.forEach(function (e) { emo.appendChild(el('button', { class: 'h-emo', 'aria-label': 'Reakce ' + e, text: e, onclick: function () { react(e); } })); });
-      emo.appendChild(input);
+      input.setAttribute('enterkeyhint', 'send');
+      var sendB = el('button', { class: 'h-btn', type: 'button', 'data-send': '1', style: 'height:44px;min-height:0;padding:0 18px;border-radius:22px;flex-shrink:0;display:none', text: 'Poslat', onclick: function () { sendNote(); } });
+      function typing() { var on = !!input.value.trim(); sendB.style.display = on ? '' : 'none'; emo.querySelectorAll('.h-emo').forEach(function (b) { b.style.display = on ? 'none' : ''; }); }
+      function sendNote() { var t = input.value.trim(); if (!t) return; input.value = ''; A.note = ''; saveNote(A.gid, ''); typing(); input.blur(); sendSay(t); }
+      input.addEventListener('input', typing); input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); sendNote(); } });
+      emo.appendChild(input); emo.appendChild(sendB);
       var foot = el('div', 'h-foot h-wrap', [noteBox, emo]);
       var wrap = el('div', 'h-game', [status, stage, foot]);
       root.appendChild(top); root.appendChild(wrap);
-      gameDom = { status: status, stage: stage, noteBox: noteBox, input: input, foot: foot, emo: emo, end: null, live: !!(m && m.live) };
+      gameDom = { status: status, stage: stage, noteBox: noteBox, input: input, foot: foot, emo: emo, typing: typing, end: null, live: !!(m && m.live) };
       if (gameDom.live) { status.style.display = 'none'; foot.style.display = 'none'; }
       A.instId = g.id; A.instKind = g.kind;
       if (!m) { stage.appendChild(el('div', { style: 'padding:40px 20px;text-align:center;color:var(--muted)', text: 'Tuhle hru tahle verze appky ještě neumí. Zavři a otevři Ťuk znovu.' })); }
@@ -884,9 +909,9 @@
     else gameDom.noteBox.style.display = 'none';
     if (gameDom.live && g.note && g.note.who === o && g.note.txt) {
       var nk = 'tuk:say:' + g.id, nv = String(g.note.at || g.note.txt), sn = null; try { sn = localStorage.getItem(nk); } catch (e) {}
-      if (sn !== nv) { try { localStorage.setItem(nk, nv); } catch (e) {} if (gameDom.noteSeen !== nv) { gameDom.noteSeen = nv; say(o, g.note.txt); } }
+      if (sn !== nv) { try { localStorage.setItem(nk, nv); } catch (e) {} if (gameDom.noteSeen !== nv) { gameDom.noteSeen = nv; if (!(heardSay.t === g.note.txt && Date.now() - heardSay.at < 60000)) say(o, g.note.txt); } }
     }
-    if (document.activeElement !== gameDom.input) gameDom.input.value = A.note || '';
+    if (document.activeElement !== gameDom.input) { gameDom.input.value = A.note || ''; gameDom.typing(); }
     /* reakce od druhého */
     if (g.react && g.react.who === o && A.seenReact[g.id] !== g.react.at) {
       var fresh = (Date.now() - new Date(g.react.at).getTime()) < 5 * 60 * 1000;
@@ -910,7 +935,7 @@
           null
         ])
       ]);
-      gameDom.end = card; gameDom.foot.insertBefore(card, gameDom.foot.firstChild); gameDom.input.style.display = 'none'; gameDom.emo.style.justifyContent = 'center';
+      gameDom.end = card; gameDom.foot.insertBefore(card, gameDom.foot.firstChild);
     }
   }
   /* ---------- rozšíření pro hry v reálném čase (m.live) ---------- */
