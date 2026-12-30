@@ -57,7 +57,8 @@
     '.tr-row{display:flex;gap:10px;width:100%;margin-top:4px}.tr-row .h-btn{flex:1 1 0;padding:0 12px;box-shadow:0 4px 0 var(--sh)}.tr-row .h-btn.ghost{background:var(--cream);border:0}',
     '.tr-pres{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--dim)}.tr-pres i{width:9px;height:9px;border-radius:50%;background:#6E858B}.tr-pres i.on{background:#7FD3A2}',
     '.tr-fin{display:flex;align-items:baseline;justify-content:center;gap:14px;font:600 clamp(54px,17cqmin,96px)/1 var(--serif);font-variant-numeric:lining-nums}.tr-fin .x{opacity:.5;font-size:.7em}.tr-fin span:not(.x){min-width:1.1em;padding:.08em .16em;border-radius:22px;background:var(--ar2)}.tr-fin .t.won{background:#BE4668}.tr-fin .m.won{background:#3F6C8F}',
-    '.tr-off{position:absolute;left:16px;right:16px;bottom:22px;z-index:9;background:#FBF5F0;color:#2B1E22;border-radius:14px;padding:9px 14px;font-size:14px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}',
+    /* hláška o spojení leží nahoře mezi jmény a nechytá dotyk: dole zakrývala tlačítka a klávesnici */
+    '.tr-off{position:absolute;left:0;right:0;top:4px;z-index:9;width:fit-content;max-width:min(380px,calc(100% - 212px));margin:0 auto;pointer-events:none;background:#FBF5F0;color:#2B1E22;border-radius:14px;padding:5px 9px;font-size:13px;line-height:1.25;text-align:center;text-wrap:balance;box-shadow:0 3px 10px rgba(0,0,0,.3)}',
     /* klávesnice */
     '.tr-kb{flex:none;display:flex;flex-direction:column;gap:6px;width:100%;max-width:560px;margin:0 auto;touch-action:none}.tr-kb>div{display:flex;gap:4px;justify-content:center}',
     '.tr-kb button{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 0;max-width:52px;height:clamp(42px,6.4cqh,54px);border-radius:9px;background:var(--cream);color:#2B1E22;box-shadow:0 3px 0 var(--sh);font:600 19px/1 var(--sans);display:flex;align-items:center;justify-content:center;touch-action:none}.tr-kb button:active,.tr-kb button.dn{transform:translateY(2px);background:#E9DCD3}.tr-kb button.w2{flex:1.6 1 0;max-width:86px;background:#D8CBC2;font-size:15px}.tr-kb button.sp{flex:4 1 0;max-width:none;font-size:14px;font-weight:500;color:#6E595F}.tr-kb button.go{flex:2.4 1 0;max-width:none;background:var(--me);color:#fff;box-shadow:0 3px 0 var(--med);font-size:16px}',
@@ -213,7 +214,7 @@
     'dá se ukrást|musí se vydřít', 'sbírá prach|používám denně'
   ];
   var MY = [
-    'spíš Teri|spíš Miki', 'na gauč|do hor', 'odpustím hned|pamatuju si to roky', 'doma to dělá Teri|doma to dělá Miki', 'víc to baví Teri|víc to baví Miki', 'v obchodě to vezme Teri|v obchodě to vezme Miki', 'Missi to miluje|Missi uteče', 'jen pro Missi|jen pro lidi',
+    'spíš Teri|spíš Miki', 'na gauč|do hor', 'odpustím hned|pamatuju si to roky', 'doma to dělá Teri|doma to dělá Miki', 'víc to baví Teri|víc to baví Miki', 'v obchodě to vezme Teri|v obchodě to vezme Miki', 'Missi to miluje|Missi před tím uteče', 'jen pro Missi|jen pro lidi',
     'rande na gauči|rande ve velkém stylu', 'snídaně do postele|večeře ve městě', 'řeknu ti hned|překvapení k výročí', 'na první rande|na zlatou svatbu', 'k nám domů určitě|k nám domů nikdy', 'radši spolu|radši každý zvlášť', 'u nás pravidlo|u nás zakázané', 'tomu se smějeme|kvůli tomu se škorpíme',
     'stihneme to dnes|stihneme to v důchodu', 'zabalit na dovolenou|nechat doma', 'víkend ve dvou|víkend s celou partou', 'malá pusa|obří objetí', 'romantika podle Teri|romantika podle Mikiho', 'u toho usneme|u toho ani nedýcháme', 'připomíná mi tebe|to vůbec nejsi ty', 'umí líp Teri|umí líp Miki', 'drobnost pro radost|největší důkaz lásky'
   ];
@@ -369,14 +370,14 @@
 
   Z.mount = function (stage, api, view) {
     var X, el, me = view.me, ot = view.other, KX = 'tuk:vlna:x:' + view.id, KD = 'tuk:vlna:d:' + view.id, KR = 'tuk:vlna:rekord';
-    var D = null, raf = 0, mine = false, pos = 50, shown = 50, moved = false, posI = -1, sentT = 0, trail = 0, savT = 0, typAt = 0, resI = -1, resT = 0, saw = false, seenP = {}, own = null, ownOk = false, tot, bars, drawT = 0, dragging = false;
+    var D = null, raf = 0, mine = false, pos = 50, shown = 50, moved = false, posI = -1, sentT = 0, trail = 0, savT = 0, typAt = 0, resI = -1, resT = 0, saw = false, seenP = {}, own = null, own0 = 0, ownOk = false, KS = 'tuk:vlna:s:' + view.id, sawI = parseInt(R.ls(KS), 10), zm = null, fix = null, fixT = 0, fixAt = 0, fixOn = false, wait = false, paintK = '', tot, bars, drawT = 0, dragging = false;
     function perf() { return performance.now(); }
     function E() { return X.E(); }
     function act(a) { a.away = X.here() ? 0 : 1; return X.userAct(a); }
     function clue(E, i) { return E.log[i] ? E.log[i].c : (E.p.k === 'guess' && E.p.i === i ? E.p.c : ''); }
 
     /* ---------- společný rekord: každý telefon ho má u sebe i na serveru a do hry pošle svůj, platí ten vyšší ---------- */
-    function pull() { var l = parseInt(R.ls(KR), 10) || 0; own = l; try { api.store.get('rekord').then(function (v) { own = Math.max(l, v && v.b > 0 ? Math.min(C.MAX, v.b) : 0); ownOk = true; }, function () { ownOk = l > 0; }); } catch (e) { ownOk = l > 0; } }
+    function pull() { var l = parseInt(R.ls(KR), 10) || 0; own = own0 = l; try { api.store.get('rekord').then(function (v) { own = own0 = Math.max(l, v && v.b > 0 ? Math.min(C.MAX, v.b) : 0); ownOk = true; }, function () { ownOk = l > 0; }); } catch (e) { ownOk = l > 0; } }
     function keepBest(E) { if (E.log.length < C.N || !ownOk) return; var b = Math.max(C.total(E), C.best(E) || 0, own); if (b <= own) return; own = b; R.ls(KR, String(b)); try { api.store.set('rekord', { b: b }).catch(function () {}); } catch (e) {} }
 
     /* ---------- korálek ---------- */
@@ -384,8 +385,10 @@
     function setPos(v) {
       v = Math.max(0, Math.min(100, v)); if (Math.floor(v / 5) !== Math.floor(pos / 5)) X.haptic(4); pos = v; if (!moved) { moved = true; foot(); } pushPos(); drawT = 0;
     }
-    function savePos() { R.ls(KX, JSON.stringify({ i: posI, x: Math.round(pos) })); }
-    function canDrag() { var e = E(); return !!(D && e && e.p.k === 'guess' && !mine && !D.lock); }
+    function savePos() { R.ls(KX, JSON.stringify({ i: posI, x: Math.round(pos), l: fixed() ? 1 : 0 })); }
+    /* fix = potvrzený tip. Doručuje se, dokud ho server nevezme, a cíl se ukáže až potom: při výpadku by jinak šlo cíl zahlédnout a tip změnit. */
+    function fixed() { return !!fix && fix.i === posI; }
+    function canDrag() { var e = E(); return !!(D && e && e.p.k === 'guess' && !mine && !fixed()); }
     function bind(cv) {
       var id = null; function v(ev) { var b = cv.getBoundingClientRect(), m = Z.pad(b.width); return (ev.clientX - b.left - m) / (b.width - 2 * m) * 100; }
       cv.addEventListener('pointerdown', function (ev) { if (ev.button > 0 || id !== null || !canDrag()) return; ev.preventDefault(); id = ev.pointerId; dragging = true; try { cv.setPointerCapture(id); } catch (z) {} setPos(v(ev)); });
@@ -394,7 +397,11 @@
       ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { cv.addEventListener(n, function (ev) { if (ev.pointerId === id) end(); }); });
       cv.addEventListener('keydown', function (ev) { var k = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -10, PageUp: 10 }[ev.key]; if (!k || !canDrag()) return; ev.preventDefault(); setPos(Math.round(pos) + k); savePos(); });
     }
-    function lock() { if (!canDrag() || !moved) return; D.lock = true; var i = posI, v = Math.round(pos); pos = v; pushPos(true); savePos(); X.haptic(30); foot(); act({ t: 'lock', i: i, x: v }).then(function (r) { if (r || !D) return; D.lock = false; foot(); var e = E(); if (e && e.p.k === 'guess' && e.p.i === i) X.toast('Neodeslalo se. Zkus to ještě jednou.'); }); }
+    function lock() { if (!canDrag() || !moved) return; var v = Math.round(pos); pos = v; fix = { i: posI, x: v }; fixT = Date.now(); fixAt = 0; pushPos(true); savePos(); X.haptic(30); foot(); sendLock(); }
+    function sendLock() {
+      var e = E(); if (!fix || fixOn || !e || e.p.k !== 'guess' || e.p.i !== fix.i || Date.now() - fixAt < 2000) return;
+      fixOn = true; fixAt = Date.now(); X.act({ t: 'lock', i: fix.i, x: fix.x, away: X.here() ? 0 : 1 }).then(function () { fixOn = false; X.paint(); });
+    }
 
     /* ---------- zprávy kanálem ---------- */
     function msg(m) {
@@ -408,9 +415,9 @@
     function button(cls, t, fn, act_) { var b = el('button', { type: 'button', class: cls, text: t, 'data-act': act_ }); b.addEventListener('pointerdown', function (e) { if (e.button > 0) return; e.preventDefault(); fn(b); }); b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(b); } }); return b; }
     function build(E) {
       var i = E.p.i, cv = el('canvas', { tabindex: '0', role: 'slider', 'aria-label': 'Vlna mezi dvěma póly', 'aria-valuemin': '0', 'aria-valuemax': '100' }), pa = el('div'), pb = el('div'), cl = el('div', { class: 'vl-clue', 'data-clue': '' }), say = el('div', 'vl-say'), ft = el('div', 'vl-ft'), sea = el('div', 'vl-sea', [cv, cl, say]), tag = el('div', 'vl-tag');
-      X.play.textContent = ''; D = { i: i, say: say, cv: cv, pa: pa, pb: pb, cl: cl, ft: ft, sea: sea, tag: tag, fk: '', pair: -1, ck: '', lock: false, inp: null, g: el('div', 'vl-g', [tag, el('div', 'vl-po', [pa, pb]), sea, ft]) };
+      X.play.textContent = ''; D = { i: i, say: say, cv: cv, pa: pa, pb: pb, cl: cl, ft: ft, sea: sea, tag: tag, fk: '', pair: -1, ck: '', inp: null, g: el('div', 'vl-g', [tag, el('div', 'vl-po', [pa, pb]), sea, ft]) };
       X.play.appendChild(D.g); bind(cv); mine = C.giver(E, i) === me;
-      pos = shown = 50; moved = false; if (posI !== i || posI < 0) posI = i; var sv = R.lj(KX); if (!mine && sv && sv.i === i && E.p.k === 'guess') { pos = shown = sv.x; moved = true; } else if (E.p.k === 'guess' && E.p.x !== undefined) { pos = shown = E.p.x; moved = true; }
+      pos = shown = 50; moved = false; if (posI !== i || posI < 0) posI = i; var sv = R.lj(KX); if (!mine && sv && sv.i === i && E.p.k === 'guess') { pos = shown = sv.x; moved = true; if (sv.l) { fix = { i: i, x: sv.x }; fixT = Date.now(); } } else if (E.p.k === 'guess' && E.p.x !== undefined) { pos = shown = E.p.x; moved = true; }
       if (mine && E.p.k === 'guess') X.send('vask', { i: i });
     }
     function pole(d, t, c) { d.textContent = t.replace(/(^|\s)([kosuvzai])\s/gi, '$1$2\u00a0'); d.appendChild(el('i', { style: 'background:' + c })); }
@@ -429,8 +436,9 @@
     }
     /* spodní část se staví znovu jen při změně kroku, ať psaní a klávesnice nezmizí */
     function foot() {
-      var e = E(); if (!e || !D || D.i !== e.p.i) return; var p = e.p, k = p.k, dl = k === 'res' ? perf() - resT : 0, said = k === 'res' && (dl >= RT.SAY || R.reduced()), typ = k === 'clue' && !mine && Date.now() - typAt < 2500, okm = k === 'res' && p.ok[me], on = X.here();
-      var key = [k, mine, k === 'guess' ? moved + '|' + D.lock + '|' + on : '', typ, said, okm ? 1 : 0, k === 'clue' && p.sw ? 1 : 0].join('|');
+      var e = E(); if (!e || !D || wait || D.i !== e.p.i) return; var p = e.p, k = p.k, dl = k === 'res' ? perf() - resT : 0, said = k === 'res' && (dl >= RT.SAY || R.reduced()), typ = k === 'clue' && !mine && Date.now() - typAt < 2500, okm = k === 'res' && p.ok[me], on = X.here(), lk = k === 'guess' && !mine && fixed(), slow = lk && Date.now() - fixT > 1500;
+      var key = [k, mine, k === 'guess' ? moved + '|' + lk + '|' + slow + '|' + on : '', typ, said, okm ? 1 : 0, k === 'clue' && p.sw ? 1 : 0].join('|');
+      if (said && sawI !== p.i && document.visibilityState === 'visible') sawRes(p.i);
       if (D.fk === key) return; var was = D.fk; D.fk = key;
       if (k === 'clue' && mine && D.inp && was.indexOf('clue|') === 0) { if (p.sw && D.swap) { D.swap.remove(); D.swap = null; } return; }
       var f = D.ft; f.textContent = ''; D.inp = D.hint = D.swap = D.au = null;
@@ -439,11 +447,11 @@
         if (sv && sv.i === D.i) inp.value = sv.t; inp.addEventListener('input', function () { R.ls(KD, JSON.stringify({ i: D.i, t: inp.value })); hint(HINT); if (X.once('typ', 900)) X.send('vt', { i: D.i }); });
         inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); sendClue(); } }); inp.addEventListener('focus', function () { fit(); setTimeout(fit, 120); setTimeout(fit, 420); }); inp.addEventListener('blur', function () { setTimeout(fit, 60); });
         f.appendChild(el('div', 'vl-form', [inp, button('vl-b', 'Poslat', sendClue, 'clue')])); f.appendChild(D.hint = el('div', { class: 'vl-hint', role: 'status', text: HINT }));
-        if (!p.sw) f.appendChild(D.swap = button('vl-q', 'Vyměnit stupnici', function () { if (D.busy) return; act({ t: 'swap', i: D.i }).then(function (r) { if (r && D && D.inp) { D.inp.value = ''; R.ls(KD, ''); hint(HINT); X.haptic(12); } }); }, 'swap'));
+        if (!p.sw) f.appendChild(D.swap = button('vl-q', 'Vyměnit stupnici', function () { if (D.busy) return; act({ t: 'swap', i: D.i }).then(function (r) { if (r && D && D.inp) { D.inp.value = ''; R.ls(KD, ''); hint(HINT); X.haptic(12); } else if (!r) X.toast('Nevyměnilo se. Zkus to ještě jednou.'); }); }, 'swap'));
       } else if (k === 'clue') {
         f.appendChild(el('p', 'big', X.names[ot] + (typ ? ' píše…' : ' vymýšlí nápovědu'))); f.appendChild(el('div', 'vl-hint', p.sw ? 'Stupnici si vyměnil' + X.a_(ot) + '. Ty pak najdeš místo na vlně.' : 'Vidí tajné místo na vlně. Ty ho budeš hledat.'));
       } else if (k === 'guess' && !mine) {
-        f.appendChild(el('p', null, moved ? (on ? 'Sedí to? ' + X.names[ot] + ' tě vidí, ale nesmí radit.' : 'Sedí to? Odkryj to, i když tu ' + X.names[ot] + ' není.') : 'Táhni korálek po vlně tam, kam nápověda patří.')); var b = button('vl-b w', D.lock ? 'Odkrývám…' : 'Tady to je', lock, 'lock'); if (!moved || D.lock) b.setAttribute('disabled', ''); f.appendChild(b);
+        f.appendChild(el('p', null, slow ? 'Posílám, jen co se chytne síť.' : moved ? (on ? 'Sedí to? ' + X.names[ot] + ' tě vidí, ale nesmí radit.' : 'Sedí to? Odkryj to, i když tu ' + X.names[ot] + ' není.') : 'Táhni korálek po vlně tam, kam nápověda patří.')); var b = button('vl-b w', lk ? 'Odkrývám…' : 'Tady to je', lock, 'lock'); if (!moved || lk) b.setAttribute('disabled', ''); f.appendChild(b);
       } else if (k === 'guess') {
         f.appendChild(el('p', 'big', on ? X.names[ot] + (moved ? ' hledá místo' : ' přemýšlí') : 'Na tahu je ' + X.names[ot])); f.appendChild(el('div', 'vl-hint', on ? 'Dívej se, ale neraď. Ani obličejem.' : 'Teď tu není. Kolo počká.'));
       } else if (!said) f.appendChild(el('p', 'big', 'Vlna se zvedá…'));
@@ -472,16 +480,19 @@
       return o;
     }
     function frame() {
-      raf = 0; var e = E(); if (!D || !e || document.visibilityState !== 'visible') return; raf = requestAnimationFrame(frame); if (['clue', 'guess', 'res'].indexOf(e.p.k) < 0 || e.p.i !== D.i) return;
+      raf = 0; var e = E(); if (!D || !e || document.visibilityState !== 'visible') return; raf = requestAnimationFrame(frame); if (wait || ['clue', 'guess', 'res'].indexOf(e.p.k) < 0 || e.p.i !== D.i) return;
       var now = perf(), busy = dragging || e.p.k === 'res' && now - resT < RT.END || shown !== pos; if (now - drawT < (R.reduced() && !busy ? 240 : busy ? 0 : 30)) return; drawT = now; Z.sea(D.cv, scene(e, now));
       if (e.p.k === 'res') foot(); D.cv.setAttribute('aria-valuenow', String(Math.round(pos)));
     }
     function run() { if (!raf && D) raf = requestAnimationFrame(frame); }
 
     function still(l, mini) { var cv = el('canvas', { 'aria-hidden': 'true' }), p = C.IX[l.o]; function go() { Z.sea(cv, { cols: p.col, t: 900, x: l.x, who: R.other(l.g), bands: l.t, open: 1, up: 1, mini: mini }); } requestAnimationFrame(go); cv._go = go; return cv; }
+    function sawRes(i) { sawI = i; R.ls(KS, String(i)); }
+    function unzoom() { if (zm) { zm.remove(); zm = null; } }
     function zoom(l, i) {
+      unzoom();
       var p = C.IX[l.o], a = el('div'), b = el('div'), n = C.pts(l.t, l.x); pole(a, p.a, p.col[0]); pole(b, p.b, p.col[2]);
-      var z = el('div', { class: 'vl-zoom', role: 'button', 'aria-label': 'zavřít', onclick: function () { z.remove(); } }, [el('div', 'vl-tag', [el('b', null, 'Kolo ' + (i + 1)), ' · napovídal' + X.a_(l.g) + ' ' + X.names[l.g] + ', ' + (n ? n + ' ' + R.plural(n, 'bod', 'body', 'bodů') : 'bez bodu')]), el('div', 'vl-po', [a, b]), el('div', 'vl-sea', [still(l, false), el('div', 'vl-clue', [el('span', null, l.c)])]), el('div', { class: 'vl-hint', style: 'text-align:center', text: 'Ťuknutím zavřeš' })]); X.arena.appendChild(z);
+      var z = el('div', { class: 'vl-zoom', role: 'button', 'aria-label': 'zavřít', onclick: unzoom }, [el('div', 'vl-tag', [el('b', null, 'Kolo ' + (i + 1)), ' · napovídal' + X.a_(l.g) + ' ' + X.names[l.g] + ', ' + (n ? n + ' ' + R.plural(n, 'bod', 'body', 'bodů') : 'bez bodu')]), el('div', 'vl-po', [a, b]), el('div', 'vl-sea', [still(l, false), el('div', 'vl-clue', [el('span', null, l.c)])]), el('div', { class: 'vl-hint', style: 'text-align:center', text: 'Ťuknutím zavřeš' })]); zm = z; X.arena.appendChild(z);
     }
 
     var g = {
@@ -490,13 +501,17 @@
       init: function (x) { X = x; el = x.el; tot = el('b', { 'data-tot': '', text: '0' }); bars = el('div', { class: 'vl-bars', 'aria-hidden': 'true' }); for (var i = 0; i < C.N; i++) bars.appendChild(el('i')); x.mid.appendChild(el('div', 'vl-tot', [tot, el('span', null, 'z ' + C.MAX)])); x.mid.appendChild(bars); pull(); },
       msg: msg, joined: function () { var e = E(); if (!e || e.p.k !== 'guess' || !D) return; if (mine) X.send('vask', { i: e.p.i }); else if (moved) pushPos(true); },
       paint: function (E, k, n, x) {
-        var p = E.p, i, play = k === 'clue' || k === 'guess' || k === 'res';
+        var p = E.p, i, play = k === 'clue' || k === 'guess' || k === 'res', gm = x.api.game && x.api.game();
+        wait = k === 'res' && !!fix && fix.i === p.i && !!(gm && gm._pending); if (wait) return;   /* tip je na cestě, ještě nic neodkrývej */
+        if (fix && (k !== 'guess' || fix.i !== p.i)) fix = null; if (k === 'res' || k === 'end') { if (paintK !== k) unzoom(); } paintK = k;
         if (play) {
-          if (!D || D.i !== p.i) build(E); if (k === 'res' && resI !== p.i) { resI = p.i; saw = true; D.lock = false; resT = perf() - (n - p.t > 5000 ? 1e6 : 0); if (D.inp) D.inp.blur(); }
+          if (!D || D.i !== p.i) build(E); if (k === 'res' && resI !== p.i) { resI = p.i; saw = true; resT = perf() - (n - p.t > 5000 ? 1e6 : 0); if (D.inp) D.inp.blur(); }
           if (k === 'guess') resI = -1;
           if (k === 'guess' && mine && p.x !== undefined && !x.live()) { pos = p.x; moved = true; }
           if (!seenP[E.o[p.i]]) { seenP[E.o[p.i]] = 1; Z.memo.add(me, [E.o[p.i]], x.api); }
           x.card(null); x.show(true); top(E); foot(); if (D.au) D.au.style.transform = 'scaleX(' + Math.max(0, Math.min(1, (p.t + T.RES - n) / (T.RES - RT.SAY))).toFixed(3) + ')'; run();
+          /* odkrytí proběhlo, když jsem tu nebyl: ukaž ho dodatečně */
+          var li = E.log.length - 1; if (k !== 'res' && li >= 0 && !(sawI >= li) && document.visibilityState === 'visible') { sawRes(li); zoom(E.log[li], li); }
         } else if (D) { cancelAnimationFrame(raf); raf = 0; D = null; x.play.textContent = ''; }
         /* součet nahoře naskočí, až když se vlna zvedne */
         var hold = k === 'res' && perf() - resT < RT.SAY && !R.reduced() ? p.i : -1, sum = 0;
@@ -504,9 +519,9 @@
         if (tot.textContent !== String(sum)) { tot.textContent = String(sum); if (k === 'res') { R.anim(tot, [{ transform: 'scale(1)' }, { transform: 'scale(1.5)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' }); x.haptic(sum && C.pts(E.log[p.i].t, E.log[p.i].x) === 4 ? 45 : 18); } }
       },
       tick: function (E, n, x) {
-        var p = E.p, k = p.k; if ((k === 'clue' || k === 'guess' || k === 'end') && ownOk && E.rk[me] === undefined && x.once('rek', 2500)) x.act({ t: 'rek', b: own });
-        if (k === 'guess' && !mine && D && !x.live() && moved && !dragging && Date.now() - savT > 1500 && p.x !== Math.round(pos)) { savT = Date.now(); x.act({ t: 'pos', i: p.i, x: Math.round(pos) }); }
-        if (k === 'end') keepBest(E);
+        var p = E.p, k = p.k; if ((k === 'clue' || k === 'guess' || k === 'end') && ownOk && E.rk[me] === undefined && x.once('rek', 2500)) x.act({ t: 'rek', b: own0 });
+        if (k === 'guess' && !mine && D && !x.live() && moved && !fixed() && !dragging && Date.now() - savT > 1500 && p.x !== Math.round(pos)) { savT = Date.now(); x.act({ t: 'pos', i: p.i, x: Math.round(pos) }); }
+        if (k === 'end') keepBest(E); sendLock();
       },
       head: function (E) { return E.p.why === 'konec' ? 'Hra ukončena' : C.verdict(C.total(E))[1]; },
       done: function (E, x) {
