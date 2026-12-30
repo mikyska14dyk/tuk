@@ -3,6 +3,7 @@
   'use strict';
   var NAMES = { teri: 'Teri', miki: 'Miki' };
   var STAKES = ['Masáž', 'Mačkání', 'Snídaně do postele', 'Nádobí', 'Výběr filmu', 'Den bez úklidu', 'Kytička', 'Pusa'];
+  var SPOLU = { vlna: 1 };   /* společné hry: nemají výherce, do vzájemného skóre se nepočítají */
   var EMOJI = ['❤️', '😂', '😮', '😈', '👏'];
   var qs = new URLSearchParams(location.search);
   var DEV = qs.has('dev');
@@ -116,6 +117,14 @@
     /* Troufneš si?: dvě bubliny s čísly */
     I.troufas = tile('#2A3150', P('M6 8h21a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H15l-6 5.500V26H8a4 4 0 0 1-4-4V10a2 2 0 0 1 2-2Z', '#BE4668') + T(17.500, 22, 13, '#fff', '7?') +
       G('translate(1 1.500)', P('M42 22H22a4 4 0 0 0-4 4v9a4 4 0 0 0 4 4h12l6 5v-5h2a4 4 0 0 0 3-4v-9a4 4 0 0 0-3-4Z', '#000', ' fill-opacity=".28"')) + P('M41 21H21a4 4 0 0 0-4 4v9a4 4 0 0 0 4 4h12l6 5v-5h2a4 4 0 0 0 4-4v-9a4 4 0 0 0-4-4Z', '#5B93BD') + T(31, 34, 13, '#fff', '9!'));
+
+    /* Na stejné vlně: moře ze dvou barev a korálek na hřebeni */
+    I.vlna = tile('#1D4E5F', P('M0 29q6-9 12 0t12 0V48H12A12 12 0 0 1 0 36Z', '#58B4E8') + P('M24 29q6-26 12 0t12 0V36a12 12 0 0 1-12 12H24Z', '#F26B4B') + L('M0 36q6-6 12 0t12 0t12 0t12 0', '#FBF5F0', 1.6, ' stroke-opacity=".4"') +
+      L('M1 28q5-7.500 11 1t12 0q6-26 12 0t11 .5', '#FBF5F0', 2.6) + C(30.600, 13.600, 6.600, '#000', ' fill-opacity=".25"') + C(30, 12, 6.600, '#FBF5F0') + C(30, 12, 4.700, '#F2B632'));
+
+    I.bomba = tile('#6A3B2C', C(23.200, 30, 14.500, '#000', ' fill-opacity=".26"') + L('M29.500 15.500C31 10 35.500 8 39 11', '#DDBE8E', 2.600) + G('translate(39.500 11)', P('M0-6 1.500-2 5.500-3 3 0 5.500 3 1.500 2 0 6-1.500 2-5.500 3-3 0-5.500-3-1.500-2Z', '#F08A24') + C(0, 0, 2, '#FFF6DD')) +
+      G('rotate(28 22 28)', R(17.500, 11, 9, 5, 1.500, '#5A617A')) + C(22, 28.500, 14.500, '#2C303F') + P('M35 22.200A14.300 14.300 0 0 1 11.900 38.600A17 17 0 0 0 35 22.200Z', '#1D2029') + L('M10.800 26.500A11.500 11.500 0 0 1 16 18.800', '#FFFFFF', 2, ' stroke-opacity=".85"') +
+      C(18, 25, 2.600, '#FBF5F0') + C(26, 25, 2.600, '#FBF5F0') + C(18.300, 25.300, 1.300, '#14151C') + C(25.700, 25.300, 1.300, '#14151C') + L('M18.500 33.500q3.500 3 7 0', '#F7C93E', 2));
 
     /* My dva: dvě překrývající se bubliny */
     I.mydva = tile('#F3E3DC',
@@ -614,7 +623,7 @@
   }
 
   function scoreOf() {
-    var s = { teri: 0, miki: 0, draw: 0 }, streak = { who: null, n: 0 }, list = (A.data && A.data.score) || [];
+    var s = { teri: 0, miki: 0, draw: 0 }, streak = { who: null, n: 0 }, list = ((A.data && A.data.score) || []).filter(function (x) { return !SPOLU[x.kind]; });
     list.forEach(function (x) { if (s[x.winner] !== undefined) s[x.winner]++; });
     for (var i = 0; i < list.length; i++) { var w = list[i].winner; if (w === 'draw') continue; if (!streak.who) { streak.who = w; streak.n = 1; } else if (w === streak.who) streak.n++; else break; }
     return { s: s, streak: streak, n: list.length };
@@ -744,7 +753,7 @@
             el('div', { style: 'font-size:15px;font-weight:600', text: g.name }),
             el('div', { style: 'font-size:12px;color:var(--muted);margin-top:2px', text: ago(g.updated_at) + (g.stake ? ' · o: ' + g.stake : '') })
           ]),
-          el('div', { class: 'h-pill', style: g.winner === 'draw' ? 'color:var(--muted)' : ('color:' + UI.color(g.winner)), text: g.winner === 'draw' ? 'remíza' : NAMES[g.winner] + ' 🏆' })
+          el('div', { class: 'h-pill', style: g.winner === 'draw' ? 'color:var(--muted)' : ('color:' + UI.color(g.winner)), text: g.winner === 'draw' ? ((g.state && g.state.spolu) || 'remíza') : NAMES[g.winner] + ' 🏆' })
         ]));
       });
       w.appendChild(bh);
@@ -761,9 +770,9 @@
       draw(); return box;
     }
     sh.appendChild(el('div', { style: 'display:flex;align-items:center;gap:12px;margin-bottom:6px' }, [gameIcon(m.id, m.icon, 56, { class: 'h-ico', style: 'background:var(--card)' }), el('div', null, [el('div', { class: 'h-title', text: m.name }), el('div', { class: 'h-sub', text: m.blurb || '' })])]));
-    sh.appendChild(el('div', { class: 'h-sec', text: 'O co hrajete' }));
+    if (!SPOLU[m.id]) sh.appendChild(el('div', { class: 'h-sec', text: 'O co hrajete' }));
     custom = el('input', { class: 'h-input', style: 'flex:none;width:100%;margin-top:10px;display:none', placeholder: 'Vlastní sázka…', maxlength: '50' });
-    sh.appendChild(chips([[null, 'Jen tak']].concat(STAKES.map(function (s) { return [s, s]; })).concat([['__c', 'Vlastní…']]), function () { return stake; }, function (v) { stake = v; custom.style.display = v === '__c' ? 'block' : 'none'; if (v === '__c') setTimeout(function () { custom.focus(); }, 30); }));
+    if (!SPOLU[m.id]) sh.appendChild(chips([[null, 'Jen tak']].concat(STAKES.map(function (s) { return [s, s]; })).concat([['__c', 'Vlastní…']]), function () { return stake; }, function (v) { stake = v; custom.style.display = v === '__c' ? 'block' : 'none'; if (v === '__c') setTimeout(function () { custom.focus(); }, 30); }));
     sh.appendChild(custom);
     /* hra může do výzvy přidat vlastní nastavení: options(ctx) → { get() } */
     var extra = null;
