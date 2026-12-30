@@ -126,6 +126,16 @@
       G('rotate(28 22 28)', R(17.500, 11, 9, 5, 1.500, '#5A617A')) + C(22, 28.500, 14.500, '#2C303F') + P('M35 22.200A14.300 14.300 0 0 1 11.900 38.600A17 17 0 0 0 35 22.200Z', '#1D2029') + L('M10.800 26.500A11.500 11.500 0 0 1 16 18.800', '#FFFFFF', 2, ' stroke-opacity=".85"') +
       C(18, 25, 2.600, '#FBF5F0') + C(26, 25, 2.600, '#FBF5F0') + C(18.300, 25.300, 1.300, '#14151C') + C(25.700, 25.300, 1.300, '#14151C') + L('M18.500 33.500q3.500 3 7 0', '#F7C93E', 2));
 
+    /* Lžeš!: hlava, které roste nos */
+    I.lzes = tile('#3F4729', G('translate(1.200 1.800)', C(18, 25, 12.500, '#000', ' fill-opacity=".26"') + L('M27 27.500H41', '#000', 5.400, ' stroke-opacity=".26"')) +
+      C(5.800, 25.500, 2.900, '#A63A5A') + C(18, 25, 12.500, '#D4567A') + L('M27 28.300H41', '#A63A5A', 5.200) + L('M27 27H41', '#F0A3B7', 5.200) +
+      C(14.600, 21.600, 3.300, '#FFFDF8') + C(22.400, 21.600, 3.300, '#FFFDF8') + C(15.900, 22.500, 1.500, '#1E2212') + C(23.700, 22.500, 1.500, '#1E2212') +
+      L('M12 15.800q2.400-2.400 5-1.600M20.500 14.200q2.800-.4 4.800 1.800', '#1E2212', 1.500) + L('M14.500 32.200q1.400-1.800 2.600 0t2.600 0 2.600 0', '#1E2212', 1.700));
+
+    /* Vzdušný hokej: javorový stůl s leštěnou deskou, dvě pálky a puk */
+    I.hokej = tile('#4B3527', R(9.200, 4.800, 32, 41, 7, '#000', ' fill-opacity=".28"') + R(8, 3.500, 32, 41, 7, '#E2BE87') + R(11, 6.500, 26, 35, 4.500, '#EDF5F8') + L('M11.500 24H36.500', '#B48A52', 1.500) + C(24, 24, 4.200, 'none', ' stroke="#B48A52" stroke-width="1.300"') +
+      R(18.500, 4, 11, 2.600, 1, '#3F6C8F') + R(18.500, 41.400, 11, 2.600, 1, '#BE4668') + C(18.600, 14.600, 5.400, '#000', ' fill-opacity=".2"') + C(18, 13.500, 5.400, '#3F6C8F') + C(18, 13.500, 2.300, '#E6C592') + C(30.100, 35.600, 5.900, '#000', ' fill-opacity=".2"') + C(29.500, 34.500, 5.900, '#BE4668') + C(29.500, 34.500, 2.500, '#E6C592') + C(27, 21.500, 3.300, '#2A262B', ' stroke="#E8B23A" stroke-width="1.200"'));
+
     /* My dva: dvě překrývající se bubliny */
     I.mydva = tile('#F3E3DC',
       P('M9 8h19a5 5 0 0 1 5 5v9a5 5 0 0 1-5 5H15l-7 6 1.500-6.500A5 5 0 0 1 4 22v-9a5 5 0 0 1 5-5Z', '#BE4668') +
@@ -653,6 +663,22 @@
       '<span style="position:absolute;left:20px;bottom:18px;display:block"><span style="display:block;font-family:var(--serif);font-size:27px;font-weight:600;line-height:1.1">Náš svět</span><span style="display:block;font-size:13px;margin-top:5px;opacity:.95">Ostrov jen pro nás dva. Otoč telefon na šířku.</span></span>';
     return b;
   }
+  /* Městečko: samostatná stránka mesto.html. Jméno a co se děje z místní kopie, kterou si hra uloží (jen v tomhle telefonu). */
+  function mestoKarta() {
+    var k = null, veta = 'Postavte si spolu vlastní vesnici.'; try { k = JSON.parse(localStorage.getItem('tuk:mesto:karta') || 'null'); } catch (e) {}
+    if (k && (k.kdo !== A.role || !k.jmeno)) k = null;
+    if (k) {
+      var ted = Date.now(), n = k.lidi || 0; veta = '';
+      (k.vety || []).some(function (v) { if (v.do && v.do < ted) { if (v.po) { veta = v.po; return true; } return false; } veta = v.t; return true; });
+      if (!veta) veta = n + ' ' + (n === 1 ? 'obyvatel' : n > 1 && n < 5 ? 'obyvatelé' : 'obyvatel') + '. Co je u vás nového?';
+    }
+    var b = el('button', { 'data-mesto': '1', 'aria-label': 'Městečko' + (k ? ' ' + k.jmeno : ''), style: 'display:block;width:100%;margin-top:14px;padding:0;border:0;border-radius:22px;overflow:hidden;position:relative;height:148px;text-align:left;background:#CFE3C0;color:#2B1E22;cursor:pointer', onclick: function () { location.href = 'mesto.html'; } });
+    b.innerHTML = '<img src="mesto-karta.webp?v=1" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center">' +
+      '<span style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(251,245,240,.94),rgba(251,245,240,.72) 46%,rgba(251,245,240,0) 72%)"></span>' +
+      '<span style="position:absolute;left:20px;right:42%;bottom:18px;display:block"><span data-n style="display:block;font-family:var(--serif);font-size:25px;font-weight:600;line-height:1.1;overflow-wrap:anywhere"></span><span data-v style="display:block;font-size:13px;line-height:1.35;margin-top:5px;color:var(--muted)"></span></span>';
+    b.querySelector('[data-n]').textContent = k ? k.jmeno : 'Městečko'; b.querySelector('[data-v]').textContent = veta;
+    return b;
+  }
   function renderLobby() {
     root.textContent = '';
     root.appendChild(header('Hry', 'jen my dva · na tahy', goHome));
@@ -670,6 +696,7 @@
       ]),
       el('div', { style: 'flex:1 1 0;text-align:center' }, [el('div', { style: 'font-size:12px;font-weight:600;color:var(--miki)', text: 'Miki' }), el('div', { style: 'font-family:var(--serif);font-size:40px;font-weight:600;line-height:1.1', text: String(so.s.miki) })])
     ]));
+    w.appendChild(mestoKarta());
     /* Náš svět: Miki ho vidí vždy, Teri až když jí Miki v nabídce hry zapne vánoční přivítání */
     if (me === 'miki' || svetProTeri()) w.appendChild(svetKarta());
     /* rozehrané */
