@@ -5879,8 +5879,10 @@ r Šéf říkal, ať přidáme. ~ Do kafe? ~ Taky.
     function dlazF(x, y) { var a = naStred(x, y), X = kam.x + a[0] / kam.z, Y = kam.y + a[1] / kam.z; return { X: X, Y: Y, x: (X / K + Y / L) / 2, y: (Y / L - X / K) / 2 }; }
     // dlaň: velká plocha, nebo dotyk hned vedle píšícího hrotu
     function dlan(e) {
-      if (e.pointerType !== 'touch') return false; var v = Math.max(e.width || 0, e.height || 0); if (v > 62) return true; if (nyni() - peroT > 700) return false; if (v > 40) return true;
-      var bl = false; prsty.forEach(function (p) { if (p.pero && Math.hypot(e.clientX - p.cx, e.clientY - p.cy) < 190) bl = true; }); return bl;
+      // iPad hlásí i obyčejný prst přes 60 bodů, takže bez tužky na skle se podle velikosti nic nezahazuje
+      if (e.pointerType !== 'touch') return false; var v = Math.max(e.width || 0, e.height || 0), pise = false, bl = false;
+      prsty.forEach(function (p) { if (p.pero) { pise = true; if (Math.hypot(e.clientX - p.cx, e.clientY - p.cy) < 190) bl = true; } });
+      return pise ? bl || v > 90 : nyni() - peroT < 400 && v > 90;
     }
     function kamery() { var a = []; prsty.forEach(function (p) { if (p.role === 'kamera') a.push(p); }); return a; }
     function kreslici() { var k = null; prsty.forEach(function (p) { if (p.role !== 'kamera') k = p; }); return k; }
@@ -5888,9 +5890,11 @@ r Šéf říkal, ať přidáme. ~ Do kafe? ~ Taky.
       var n = nahl; if (!n || n.pole) return false; var f = dlazF(x, y), o = 0.45 / kam.z; if (f.x > n.x - o && f.x < n.x + n.w + o && f.y > n.y - o && f.y < n.y + n.h + o) return true;
       var q = obrazekT(n.typ, n.o, n.w, n.h); return !!q && nepruhledny(q.z, q.zr, n.x, n.y, f.X, f.Y);
     }
+    /* ztracené zvednutí prstu (gesto systému, dlaň, přepnutí aplikace) by jinak mapu drželo dál: první prst na skle začíná načisto */
+    function uklidPrsty(jen) { var a = []; prsty.forEach(function (p, id) { if (!jen || p.typ === jen) a.push([p, id]); }); a.forEach(function (q) { if (q[0].role !== 'kamera') zrusTah(q[0]); q[0].konec = true; prsty.delete(q[1]); }); if (a.length) { clearTimeout(casovac); chci(); } }
     function dolu(e) {
-      if (e.pointerType === 'mouse' && e.button > 0) return; e.preventDefault(); if (dlan(e)) return;
-      var pero = e.pointerType === 'pen', m = mistni(e), r = rezim(), p = { cx: e.clientX, cy: e.clientY, x: m.x, y: m.y, x0: m.x, y0: m.y, t: nyni(), pero: pero, role: 'kamera', hnul: false, hist: [] };
+      if (e.pointerType === 'mouse' && e.button > 0) return; e.preventDefault(); if (e.isPrimary || e.pointerType === 'pen') uklidPrsty(e.pointerType); if (dlan(e)) return;
+      var pero = e.pointerType === 'pen', m = mistni(e), r = rezim(), p = { cx: e.clientX, cy: e.clientY, x: m.x, y: m.y, x0: m.x, y0: m.y, t: nyni(), pero: pero, typ: e.pointerType, role: 'kamera', hnul: false, hist: [] };
       try { cv.setPointerCapture(e.pointerId); } catch (_) { /* syntetický dotyk */ }
       if (pero) { peroT = nyni(); nastavNajeti(null); if (!peroVidel) { peroVidel = true; vysli('tuzka', {}); } }
       let_ = null; p.zastavil = !!rych; rych = null; pohybT = nyni(); clearTimeout(casovac);
@@ -5898,7 +5902,7 @@ r Šéf říkal, ať přidáme. ~ Do kafe? ~ Taky.
       if (r === 'cesta' || r === 'umisti') {
         if (pero) { if (r === 'cesta') peroCesty = true; p.role = r; if (kr) { zrusTah(kr); kr.role = 'kamera'; kr.hnul = true; } }
         else if (kr && !kr.pero) { zrusTah(kr); kr.role = 'kamera'; kr.hnul = p.hnul = true; }          // druhý prst = posun a přiblížení
-        else if (!kr && !jine && (r === 'cesta' ? !peroCesty : naNahledu(m.x, m.y))) p.role = r;
+        else if (!kr && !jine && (r === 'cesta' ? !(peroCesty || peroVidel || tuzkaKresli) : naNahledu(m.x, m.y))) p.role = r;
       } else if (pero && tuzkaKresli) p.role = 'linka';
       prsty.set(e.pointerId, p);
       if (p.role === 'cesta' || p.role === 'linka') tahC = { pole: [], je: {}, posl: null, zacal: false, p: p };
@@ -5986,7 +5990,7 @@ r Šéf říkal, ať přidáme. ~ Do kafe? ~ Taky.
     }
     function zadne(e) { if (e.cancelable) e.preventDefault(); }
     var st = cv.style; st.touchAction = 'none'; st.webkitUserSelect = st.userSelect = 'none'; st.webkitTouchCallout = 'none';
-    var ud = [[cv, 'pointerdown', dolu], [cv, 'pointermove', pohyb], [cv, 'pointerup', nahoru], [cv, 'pointercancel', nahoru], [cv, 'pointerleave', pryc], [cv, 'wheel', kolecko], [cv, 'gesturestart', zadne], [cv, 'touchstart', zadne], [cv, 'touchmove', zadne], [cv, 'contextmenu', zadne], [cv, 'contextlost', naZtratu], [cv, 'contextrestored', obnovPamet], [window, 'resize', naOkno], [window, 'orientationchange', naOkno], [window, 'pageshow', naZpet], [document, 'visibilitychange', naViditelnost]];
+    var ud = [[cv, 'pointerdown', dolu], [cv, 'pointermove', pohyb], [cv, 'pointerup', nahoru], [cv, 'pointercancel', nahoru], [cv, 'pointerleave', pryc], [cv, 'wheel', kolecko], [cv, 'gesturestart', zadne], [cv, 'touchstart', zadne], [cv, 'touchmove', zadne], [cv, 'contextmenu', zadne], [cv, 'contextlost', naZtratu], [cv, 'contextrestored', obnovPamet], [window, 'resize', naOkno], [window, 'orientationchange', naOkno], [window, 'pageshow', naZpet], [window, 'blur', function () { uklidPrsty(); }], [document, 'visibilitychange', naViditelnost]];
     ud.forEach(function (u) { u[0].addEventListener(u[1], u[2], { passive: false }); }); if (mq && mq.addEventListener) mq.addEventListener('change', naKlid);
 
     /* ---------- co je pod prstem ---------- */
@@ -7441,7 +7445,7 @@ r Šéf říkal, ať přidáme. ~ Do kafe? ~ Taky.
         var sil = S.cesty.size;
         s += '<div class="m-cisla">' + [['Obyvatelé', S.obyvatel], ['Volná místa', S.volnychMist != null ? Math.max(0, S.kapacita - S.obyvatel) : 0], ['Bez práce', S.bezPrace], ['Příjem za h', kc(S.prijemH)], ['Budovy', S.budovy.filter(function (b) { return T[b.t].druh !== 'ozdoby'; }).length], ['Dílky cest', sil]].map(function (x) { return '<div>' + x[0] + '<b>' + x[1] + '</b></div>'; }).join('') + '</div>';
         if (S.obyvatele.length) s += '<div class="m-oddil"><h3>Obyvatelé<small>' + S.obyvatele.length + '</small></h3><div class="m-lide">' + S.obyvatele.slice(0, vic ? 999 : 6).map(function (o) { return radekO(o); }).join('') + '</div>' + (S.obyvatele.length > 6 && !vic ? '<button class="m-odkaz" data-a="vsichni">Ukázat všechny</button>' : '') + '</div>';
-        s += '<div class="m-oddil"><h3>Nastavení</h3><button class="m-prep" role="switch" aria-checked="' + !!pam.tuzka + '" data-a="tuzka"><span>Tužka kreslí cesty<small>Apple Pencil kreslí, prsty posouvají mapu</small></span><i></i></button><button class="m-odkaz" style="padding-left:0" data-a="znovuPruvodce">Pustit průvodce znovu</button></div>';
+        s += '<div class="m-oddil"><h3>Nastavení</h3><button class="m-prep" role="switch" aria-checked="' + !!pam.tuzka + '" data-a="tuzka"><span>Tužka kreslí cesty<small>Apple Pencil kreslí, prsty posouvají mapu</small></span><i></i></button>' + (otocka() ? '<button class="m-odkaz" style="padding-left:0;margin-right:22px" data-a="vzhuruNohama">Otočit obraz vzhůru nohama</button>' : '') + '<button class="m-odkaz" style="padding-left:0" data-a="znovuPruvodce">Pustit průvodce znovu</button></div>';
       } else if (zalozka === 'spolu') {
         s += kSpolu();
       } else if (zalozka === 'album') s += kAlbum();
@@ -7914,6 +7918,7 @@ var F = { stavet: lStavet, prani: lPrani, radnice: lRadnice, pribeh: lPribeh, bu
       hlas: function () { var p = S.pribeh; if (!p) return; if (chci == null) return hlaska('Nejdřív vyber, co chceš ty.', 'kronika'); posli({ t: 'hlas', pribeh: p.id, volba: chci }).then(function (v) { if (v.ok) chci = null; }); },
       naCestu: function (d) { zacniCesty(d.t || (D.POVRCHY.cesta.uroven <= uSt() ? 'cesta' : 'pesina')); },
       tuzka: function () { uloz({ tuzka: pam.tuzka ? 0 : 1, tuzkaPtal: 1 }); if (V.tuzka) V.tuzka(!!pam.tuzka); kresliHned(); },
+      vzhuruNohama: function () { var o = otocka(); if (o) o(); },
       tuzkaAno: function () { uloz({ tuzka: 1, tuzkaPtal: 1 }); if (V.tuzka) V.tuzka(true); zavriOkno(); hlaska('Táhni tužkou po mapě a cesta je na světě.', 'tuzka'); },
       tuzkaNe: function () { uloz({ tuzka: 0, tuzkaPtal: 1 }); zavriOkno(); },
       zavriOkno: zavriOkno,
@@ -7955,6 +7960,7 @@ var F = { stavet: lStavet, prani: lPrani, radnice: lRadnice, pribeh: lPribeh, bu
 
     // klávesnice iOS zmenší viditelnou plochu, ne okno
     var vv = window.visualViewport;
+    function otocka() { try { return window.parent !== window && window.parent.mestoOtoceno && window.parent.mestoOtoceno() ? window.parent.mestoOtoc : null; } catch (e) { return null; } }
     function klavesnice() { var h = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0; h = h > 90 && ui.contains(document.activeElement) && document.activeElement.nodeName === 'INPUT' ? Math.round(h) : 0; if (ui._kl !== h) { ui._kl = h; ui.style.setProperty('--kl', h + 'px'); } }
     if (vv) { naslouchej(vv, 'resize', klavesnice); naslouchej(vv, 'scroll', klavesnice); }
     naslouchej(ui, 'focusout', function () { za(60, klavesnice); });
@@ -8542,7 +8548,7 @@ var F = { stavet: lStavet, prani: lPrani, radnice: lRadnice, pribeh: lPribeh, bu
 
   function zpet() {
     try { if (sklad) { sklad.uloz(); proKartu(); } } catch (e) {}   /* nezastavovat: Safari umí stránku při návratu jen rozmrazit; odchod ohlásí pagehide */
-    if (window.__tukBack) window.__tukBack('hry.html'); else location.href = 'hry.html';
+    if (window.__tukBack) window.__tukBack('hry.html'); else window.top.location.href = 'hry.html';
   }
   function hrac() { return sklad.radky.get('u/' + kdo) || {}; }
 
@@ -8679,7 +8685,7 @@ var F = { stavet: lStavet, prani: lPrani, radnice: lRadnice, pribeh: lPribeh, bu
       var s = '<div class="in"><h1>' + (h <= (uspor ? 36 : 20) ? 'Jede to hladce' : h <= (uspor ? 50 : 34) ? 'Jede to dobře' : 'Místy to trhá') + '</h1><div>' + zarizeni() + '<br><small>okno ' + innerWidth + '×' + innerHeight + ' · snímek uprostřed ' + cz(med) + ' ms (' + Math.round(1000 / Math.max(1, med)) + ' za sekundu) · verze ' + (ver ? ver.getAttribute('src').split('v=')[1] || '' : '') + '</small>' + (uspor ? '<br><b>Zařízení brzdí na 30 snímků za sekundu</b> (nejspíš režim nízké spotřeby). Pro přesné měření ho vypni.' : '') + '</div>';
       vysl.forEach(function (v) { s += '<h2>' + v.budov + ' budov, ' + v.lidi + ' lidí</h2><table><tr><th>ms: běžně / nejhorší</th><th>snímek</th><th>kreslení</th><th>život</th></tr>'; for (var k in v.casti) { var q = v.casti[k], kr = q.js.map(function (x, i) { return Math.max(0, x - q.ziv[i]); }); s += '<tr><td>' + JM[k] + '</td><td>' + barva(pul(q.sn, .5)) + ' / ' + barva(pul(q.sn, .95)) + '</td><td>' + cz(pul(kr, .5)) + ' / ' + cz(pul(kr, .95)) + '</td><td>' + cz(pul(q.ziv, .5)) + ' / ' + cz(pul(q.ziv, .95)) + '</td></tr>'; } var vs = [], tk = v.takt > 28 ? v.takt : 16.7; for (var k2 in v.casti) vs = vs.concat(v.casti[k2].sn); var vy = vs.reduce(function (n, x) { return n + Math.max(0, Math.round(x / tk) - 1); }, 0); s += '</table><small>Vynechané snímky <b>' + cz(vy * 100 / Math.max(1, vs.length + vy)) + ' %</b><br>Výpočet města ' + cz(pul(v.vyp, .5)) + ' / ' + cz(pul(v.vyp, .95)) + ' ms · ubraná kvalita ' + v.vykon + ' ze 3</small><br><small>Paměť na obrázky nejvýš <b>' + cz(v.pamet.celkem) + ' MB</b> (' + Object.keys(v.pamet.druhy || {}).map(function (k) { return k + ' ' + cz(v.pamet.druhy[k]); }).join(', ') + ')' + (v.pamet.meze ? ' · cíl ' + cz(v.pamet.meze.celkem) + ' MB, šetření ' + v.pamet.meze.uspora + ' ze 3' : '') + '</small>'; });
       s += '<h2>Obrázky</h2><div>staženo ' + img + ' souborů, ' + cz(mb / 1048576) + ' MB</div><div style="margin-top:12px"><small>Zelená = plynulé, žlutá = ještě dobré, červená = trhá. Stačí tuhle stránku vyfotit.</small></div><button type="button" data-z>Změřit znovu</button><button type="button" data-h>Zpátky do her</button></div>';
-      pr.className = 'mr v'; pr.innerHTML = s; pr.querySelector('[data-z]').onclick = function () { location.reload(); }; pr.querySelector('[data-h]').onclick = function () { location.href = 'hry.html'; }; G.__mereni = vysl;
+      pr.className = 'mr v'; pr.innerHTML = s; pr.querySelector('[data-z]').onclick = function () { location.reload(); }; pr.querySelector('[data-h]').onclick = function () { window.top.location.href = 'hry.html'; }; G.__mereni = vysl;
     }
     function chyba(e) { konec = true; console.error(e); pr.className = 'mr p'; pr.textContent = 'Měření se nepovedlo: ' + String(e && e.message || e).slice(0, 160); }
     var k = 0; (function dal() { if (k >= MESTA.length) return vysledek(); setTimeout(function () { try { mesto(k++, function (v) { vysl.push(v); dal(); }); } catch (e) { chyba(e); } }, 60); })();

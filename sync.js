@@ -89,7 +89,7 @@
       var d = ev.data || {}; if (!d.tukGo) return;
       var want = String(d.tukGo).split('/').pop().split('?')[0] || 'index.html', here = (location.pathname.split('/').pop() || 'index.html');
       if (want === 'index.html' || want === '' || want === '.') return;
-      if (want !== here) location.href = d.tukGo;
+      if (want !== here) (window.top || window).location.href = d.tukGo;
     }); } catch (e) {}
   }
   function swReg() {

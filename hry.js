@@ -28,6 +28,73 @@
     });
     return e;
   }
+  /* ---------- klávesnice telefonu pro hry ----------
+     Jedno neviditelné pole drží klávesnici otevřenou po celou hru. Hra dostává písmena (key), mazání (back) a odeslání (enter).
+     Když klávesnice vyjede, celá hra se zmenší do místa nad ní. iPhone ji smí otevřít jen po klepnutí, proto „Klepni a piš". */
+  var TukKb = window.TukKb = (function () {
+    var F = {}, h = null, num = false, on = false, pills = [], typed = false, ov = 0, tBlur = 0, mv = null, K = {};
+    var touch = false; try { touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0; } catch (e) {}
+    function clean(s) { return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(num ? /[^0-9]/g : /[^a-z0-9 ]/g, ''); }
+    function field(n) {
+      var k = n ? 'n' : 't'; if (F[k]) return F[k];
+      var i = el('input', { class: 'h-kbin', type: 'text', inputmode: n ? 'numeric' : 'text', 'aria-label': n ? 'Piš číslice' : 'Piš písmena', name: 'tuk-hra-' + k, autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'send', 'data-kb': k });
+      i._l = '';
+      i.addEventListener('input', function () {
+        var v = clean(i.value), l = i._l, p = 0, a, b; if (v === l) return; typed = true;
+        while (p < v.length && p < l.length && v[p] === l[p]) p++;
+        i._l = v; if (h) { for (a = l.length; a > p && h; a--) h.back(); for (b = p; b < v.length && h; b++) h.key(v[b]); }
+        show();
+      });
+      i.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return; e.preventDefault(); if (e.repeat) return; typed = true; if (h) h.enter();
+        if (!e.isComposing) { i.value = n ? '' : clean(i.value).trim().slice(-24) + ' '; i._l = i.value; }
+      });
+      i.addEventListener('focus', function () { end(i); fit(); });
+      i.addEventListener('blur', function () { typed = false; setTimeout(fit, 0); });
+      document.body.appendChild(i); F[k] = i; return i;
+    }
+    function end(i) { try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) {} }
+    function focused() { var a = document.activeElement; return a && (a === F.t || a === F.n) ? a : null; }
+    function up() { return !!focused() && (ov > 0 || typed || !touch); }
+    function show() { var u = up(); pills.forEach(function (p) { p.style.display = u ? 'none' : ''; }); }
+    function fit() {
+      var vv = K._vv || window.visualViewport, f = focused(), H = document.documentElement.clientHeight, o = f && vv ? Math.round(H - vv.height - vv.offsetTop) : 0; if (o < 50) o = 0;
+      var t = o ? Math.max(0, Math.round(vv.offsetTop)) : 0;
+      if (o !== ov || t !== K._t) { ov = o; K._t = t; root.style.bottom = o ? o + 'px' : ''; root.style.top = t ? t + 'px' : ''; root.classList.toggle('kbd', o > 0); root.classList.toggle('kbd-low', o > 0 && H - o < 640); root.classList.toggle('kbd-min', o > 0 && H - o < 440); }
+      show();
+    }
+    function focus() {
+      var i = field(num); clearTimeout(tBlur);
+      if (document.activeElement === i) { if (up()) return; i.blur(); }   /* bez klávesnice, i když je vybrané: znovu otevřít */
+      i.focus({ preventScroll: true }); end(i); fit();
+    }
+    function free(t) { return on && t && t.closest && !t.closest('button,a,input,textarea,.h-sheet-bg,.h-saybox'); }
+    root.addEventListener('touchstart', function (e) { var t = e.touches[0]; mv = e.touches.length === 1 ? [t.clientX, t.clientY] : null; }, { passive: true });
+    root.addEventListener('touchend', function (e) {
+      var t = e.changedTouches[0], ok = mv && Math.hypot(t.clientX - mv[0], t.clientY - mv[1]) < 14; mv = null;
+      if (ok && free(e.target)) { e.preventDefault(); focus(); }
+    }, { passive: false });
+    root.addEventListener('click', function (e) { if (free(e.target)) focus(); });
+    if (window.visualViewport) { window.visualViewport.addEventListener('resize', fit); window.visualViewport.addEventListener('scroll', fit); }
+    window.addEventListener('resize', fit);
+    /* hra chce psát; hh = { key, back, enter }, bez hh jen připraví klávesnici dopředu */
+    K.want = function (hh, n) {
+      var was = focused(); clearTimeout(tBlur); h = hh || null; on = true; if (num !== !!n) typed = false; num = !!n; var i = field(num); i.value = i._l = '';
+      if (was && was !== i && up()) i.focus({ preventScroll: true }); else if (!touch && !was) { var a = document.activeElement; if (!a || a === document.body || a.tagName === 'BUTTON') i.focus({ preventScroll: true }); }
+      fit(); return hh;
+    };
+    /* konec psaní; keep = mezi koly ji nech otevřenou */
+    K.off = function (hh, keep) { if (hh && hh !== h) return; h = null; on = !!keep; clearTimeout(tBlur); tBlur = setTimeout(function () { if (h) return; on = false; var f = focused(); if (f) f.blur(); fit(); }, keep ? 15000 : 120); };
+    K.pill = function (t) {
+      var b = el('button', { type: 'button', class: 'h-kbpill', 'data-kbpill': '1' }); b.innerHTML = '<svg width="24" height="18" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="3.500"/><path d="M5 5.500h.01M9 5.500h.01M13 5.500h.01M17 5.500h.01M5 9h.01M9 9h.01M13 9h.01M19 9h.01M7 12.800h10"/></svg>';
+      b.appendChild(el('span', null, t || 'Klepni a piš'));
+      b.addEventListener('touchend', function (e) { e.preventDefault(); on = true; focus(); }, { passive: false }); b.addEventListener('click', function () { on = true; focus(); });
+      pills = pills.filter(function (p) { return p.isConnected; }).concat(b); setTimeout(show, 0); return b;
+    };
+    K.reset = function () { h = null; on = false; clearTimeout(tBlur); var f = focused(); if (f) f.blur(); fit(); };
+    K.fit = fit; K.up = up; return K;
+  })();
+
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function uuid() { return (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); })); }
   function other(r) { return r === 'miki' ? 'teri' : 'miki'; }
@@ -623,7 +690,7 @@
   }
   /* keep = hra, která se hned kreslí znovu (nezahazovat) */
   function unmount(keep) {
-    closeLink();
+    closeLink(); TukKb.reset();
     if (A.inst && A.inst.destroy) { try { A.inst.destroy(); } catch (e) {} }
     var kind = A.instKind, stage = (gameDom && gameDom.stage) || (soloDom && soloDom.stage);
     /* plátna uvolnit hned, iPhone na ně má malý strop a nečeká na úklid paměti */

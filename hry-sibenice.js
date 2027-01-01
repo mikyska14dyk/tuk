@@ -302,6 +302,8 @@
     '.sb-k.ok{background:#4E8F6B;border-color:#4E8F6B;color:#fff;box-shadow:0 2px 0 #3B7155;pointer-events:none}',
     '.sb-k.bad{background:#F1E4E0;border-color:#F1E4E0;color:#B8A0A6;box-shadow:none;pointer-events:none}',
     '.sb-kb.off .sb-k{opacity:.55;pointer-events:none}',
+    '.sb-kb.nk .sb-kr{display:none}.sb-kb.nk{min-height:54px;justify-content:center}.sb-kb.nk.off{visibility:hidden}.kbd .sb-kb.nk{display:none!important}',
+    '@media (orientation:portrait){.kbd .sb-root[data-mode=tight]{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"scene" "word"}.kbd .sb-root[data-mode=tight] .sb-strip,.kbd .sb-root[data-mode=tight] .sb-bottom{display:none!important}.kbd .sb-root[data-mode=tight] .sb-word{padding-bottom:8px}}',
     '.sb-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px;text-align:center;box-sizing:border-box}',
     '.sb-panel .t{font:600 18px/1.2 var(--serif)}.sb-panel .s{font-size:13px;color:var(--muted);line-height:1.4;margin-top:4px}',
     '.sb-panel .h-btn{margin-top:10px;min-height:44px;width:100%}',
@@ -364,6 +366,12 @@
         r.split('').forEach(function (L) { var b = el('button', { class: 'sb-k', type: 'button', 'data-k': L, 'aria-label': 'Písmeno ' + L, text: L }); b.addEventListener('click', function () { press(L); }); keys[L] = b; row.appendChild(b); });
         kbEl.appendChild(row);
       });
+      /* písmena jdou z klávesnice telefonu; rychlá písmena po sobě počkají, až se zapíše to předchozí */
+      var TK = window.TukKb || null, kbOn = false, kq = [], kBusy = false;
+      var kh = { key: function (c) { var L = c.toUpperCase(); if (!/^[A-Z]$/.test(L) || kq.indexOf(L) >= 0) return; if (kq.length < 4) kq.push(L); kNext(); }, back: function () {}, enter: function () {} };
+      function kNext() { if (kBusy || !kq.length || destroyed) return; kBusy = true; Promise.resolve(press(kq[0])).then(null, function () {}).then(function () { kq.shift(); kBusy = false; kNext(); }); }
+      if (TK) { kbEl.classList.add('nk'); kbEl.appendChild(TK.pill('Klepni a hádej písmeno')); }
+      function kbWant(y) { if (!TK || y === kbOn) return; kbOn = y; if (y) TK.want(kh); else { kq.length = 0; TK.off(kh); } }
       bottomEl.appendChild(kbEl); bottomEl.appendChild(panelEl);
       mainEl.appendChild(stripEl); mainEl.appendChild(sceneBox); mainEl.appendChild(wordEl); mainEl.appendChild(bottomEl);
       var miniScene = null, miniHost = null, miniHold = false;
@@ -388,7 +396,7 @@
         if (m.gMe.indexOf(L) >= 0) return;
         lastAct = Date.now();
         api.haptic(m.my.set[L] ? 8 : 24);
-        api.commit(function (s, vw) {
+        return api.commit(function (s, vw) {
           var me = vw.me, o = vw.other, wo = s.w[o];
           if (!wo || !s.w[me]) return null;
           var gm = s.g[me] || '', st0 = stat(wo, gm);
@@ -405,7 +413,7 @@
       function onKey(e) {
         if (destroyed || e.ctrlKey || e.metaKey || e.altKey) return;
         var ae = document.activeElement; if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) return;
-        if (e.key && e.key.length === 1) { var b = baseOf(e.key); if (b && keys[b]) press(b); }
+        if (e.key && e.key.length === 1) { var b = baseOf(e.key); if (b && keys[b]) { if (TK) kh.key(b); else press(b); } }
       }
       document.addEventListener('keydown', onKey);
 
@@ -619,7 +627,7 @@
         }
         if (!showKb || m.phase !== 'wait') { if (panelEl.className !== 'sb-panel') panelEl.className = 'sb-panel'; }
         setDisp(kbEl, showKb ? '' : 'none'); setDisp(panelEl, showKb ? 'none' : '');
-        kbEl.classList.toggle('off', !(v.myTurn && !v.done));
+        kbEl.classList.toggle('off', !(v.myTurn && !v.done)); kbWant(showKb && v.myTurn && !v.done && !showSum);
         var pk = m.phase + ':' + (m.my ? m.my.wrong + ':' + m.my.solved : '') + ':' + (m.th ? m.th.over : '') + ':' + v.done;
         if (!showKb && panelEl._k !== pk) {
           panelEl._k = pk; panelEl.className = 'sb-panel';
@@ -689,7 +697,7 @@
       return {
         update: function (nv) { if (destroyed) return; v = nv; paintAll(); },
         destroy: function () {
-          destroyed = true; document.removeEventListener('keydown', onKey);
+          destroyed = true; kbWant(false); document.removeEventListener('keydown', onKey);
           if (ro) ro.disconnect(); window.removeEventListener('resize', relayout);
           if (window.visualViewport) { window.visualViewport.removeEventListener('resize', vvAdjust); window.visualViewport.removeEventListener('scroll', vvAdjust); }
           scenes.concat(sumScenes).forEach(function (sc) { sc.destroy(); }); if (rl) cancelAnimationFrame(rl); if (vvRaf) cancelAnimationFrame(vvRaf);

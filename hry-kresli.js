@@ -62,15 +62,27 @@
     /* klávesnice */
     '.tr-kb{flex:none;display:flex;flex-direction:column;gap:6px;width:100%;max-width:560px;margin:0 auto;touch-action:none}.tr-kb>div{display:flex;gap:4px;justify-content:center}',
     '.tr-kb button{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 0;max-width:52px;height:clamp(42px,6.4cqh,54px);border-radius:9px;background:var(--cream);color:#2B1E22;box-shadow:0 3px 0 var(--sh);font:600 19px/1 var(--sans);display:flex;align-items:center;justify-content:center;touch-action:none}.tr-kb button:active,.tr-kb button.dn{transform:translateY(2px);background:#E9DCD3}.tr-kb button.w2{flex:1.6 1 0;max-width:86px;background:#D8CBC2;font-size:15px}.tr-kb button.sp{flex:4 1 0;max-width:none;font-size:14px;font-weight:500;color:#6E595F}.tr-kb button.go{flex:2.4 1 0;max-width:none;background:var(--me);color:#fff;box-shadow:0 3px 0 var(--med);font-size:16px}',
+    '.tr-nk{flex:none;width:100%;max-width:560px;margin:0 auto}.kbd .tr-nk{display:none}.kbd .tr{padding-bottom:7px}.kbd-low .tr-sb{height:44px}.kbd-low .tr-pl{height:34px;border-radius:17px}.kbd-low .tr-pl b{height:27px;min-width:28px;font-size:17px}.kbd .tr-ar{border-radius:18px}',
     '.tr-kb.num button{max-width:none;height:clamp(50px,9cqh,74px);font:600 26px/1 var(--serif);font-variant-numeric:lining-nums}.tr-kb.num{max-width:380px}'
   ].join('\n');
   R.css = function (id, txt) { if (document.getElementById(id)) return; var s = document.createElement('style'); s.id = id; s.textContent = txt; document.head.appendChild(s); };
   R.reduced = function () { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   R.anim = function (e, f, o) { if (R.reduced() || !e || !e.animate) return null; try { return e.animate(f, o); } catch (x) { return null; } };
 
+  /* klávesnice telefonu (TukKb v hry.js); na počítači se píše rovnou */
+  R.phone = function (el, h, o) {
+    var K = G.TukKb, kb = el('div', 'tr-nk', [K.pill(o.num ? 'Klepni a piš číslice' : 'Klepni a piš')]); K.want(h, o.num);
+    function key(e) {
+      if (e.metaKey || e.ctrlKey || e.altKey || (e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) return; var k = e.key;
+      if (k === 'Backspace') { e.preventDefault(); h.back(); } else if (k === 'Enter') { if (e.target && e.target.tagName === 'BUTTON') return; e.preventDefault(); h.enter(); } else if (k.length === 1) { var n = k === ' ' ? ' ' : R.norm(k); if (n && (o.num ? /\d/ : /[a-z0-9 ]/).test(n)) { e.preventDefault(); h.key(n); } }
+    }
+    document.addEventListener('keydown', key); kb._off = function (keep) { document.removeEventListener('keydown', key); K.off(h, keep === true); };
+    return kb;
+  };
   /* písmenková klávesnice (bez háčků — hry je nepotřebují), nebo číselník. h.key(ch), h.back(), h.enter() */
   R.keyboard = function (el, h, o) {
-    o = o || {}; var kb = el('div', 'tr-kb' + (o.num ? ' num' : '')), rows = o.num ? ['123', '456', '789', '<0'] : ['qwertzuiop', 'asdfghjkl', 'yxcvbnm<'];
+    o = o || {}; if (G.TukKb) return R.phone(el, h, o);
+    var kb = el('div', 'tr-kb' + (o.num ? ' num' : '')), rows = o.num ? ['123', '456', '789', '<0'] : ['qwertzuiop', 'asdfghjkl', 'yxcvbnm<'];
     function fire(b, fn) { b.addEventListener('pointerdown', function (e) { if (e.button > 0) return; e.preventDefault(); b.classList.add('dn'); setTimeout(function () { b.classList.remove('dn'); }, 90); fn(); }); }
     rows.forEach(function (r) { var d = el('div'); r.split('').forEach(function (ch) { var b = el('button', { type: 'button', 'data-k': ch, class: ch === '<' && !o.num ? 'w2' : '', 'aria-label': ch === '<' ? 'smazat' : ch, text: ch === '<' ? '⌫' : ch.toUpperCase() }); fire(b, function () { if (ch === '<') h.back(); else h.key(ch); }); d.appendChild(b); }); if (o.num && r === '<0') d.appendChild(el('span', { style: 'flex:1 1 0' })); kb.appendChild(d); });
     if (!o.num) { var d = el('div'), s = el('button', { type: 'button', class: 'sp', 'data-k': ' ', text: 'mezera' }), g = el('button', { type: 'button', class: 'go', 'data-k': 'go', text: o.go || 'Zkusit' }); fire(s, function () { h.key(' '); }); fire(g, h.enter); d.appendChild(s); d.appendChild(g); kb.appendChild(d); }
@@ -308,7 +320,8 @@
     '.kr-opts{display:flex;flex-direction:column;gap:12px;width:100%;max-width:400px}.kr-o{all:unset;box-sizing:border-box;cursor:pointer;min-height:clamp(58px,10cqh,78px);padding:8px 14px;border-radius:19px;background:var(--cream);color:#2B1E22;box-shadow:0 5px 0 var(--sh);font:600 clamp(22px,6cqmin,30px)/1.15 var(--serif);text-align:center;display:flex;align-items:center;justify-content:center}.kr-o:active{transform:translateY(3px)}.kr-pt{width:min(220px,60cqw);height:6px;border-radius:3px;background:var(--sh);overflow:hidden}.kr-pt i{display:block;height:100%;background:var(--gold);transform-origin:0 50%}',
     '.kr-th{position:relative;border-radius:14px;overflow:hidden;background:#FFFDF8;box-shadow:0 4px 0 var(--sh)}.kr-th canvas{display:block;width:100%;height:100%}.kr-big{width:min(62cqw,44cqh,360px);aspect-ratio:1}.kr-plus{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.kr-plus span{padding:8px 16px;border-radius:17px;font:600 19px/1.1 var(--serif);color:#fff;font-variant-numeric:lining-nums}.kr-plus .teri{background:#BE4668}.kr-plus .miki{background:#3F6C8F}',
     '.kr-gal{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;width:100%}.kr-gi{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-width:0}.kr-gi .kr-th{aspect-ratio:1;border:3px solid #7C958F}.kr-gi.teri .kr-th{border-color:#BE4668}.kr-gi.miki .kr-th{border-color:#5B93BD}.kr-gi.no .kr-th{opacity:.55}.kr-gi b{font-size:12.5px;font-weight:600;text-align:center;line-height:1.2;overflow-wrap:anywhere}.kr-zoom{position:absolute;inset:0;z-index:8;background:rgba(20,40,36,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border-radius:24px;cursor:pointer}.kr-zoom .kr-th{width:min(90cqw,74cqh);aspect-ratio:1}.kr-zoom b{font:600 26px/1.2 var(--serif)}',
-    '@container (min-aspect-ratio:11/10){.kr-g.w{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,40%);grid-template-rows:auto minmax(0,1fr);column-gap:14px}.kr-g.w .kr-main{grid-column:1;grid-row:1/3}.kr-g.w .kr-hd{grid-column:2;grid-row:1;padding-top:8px}.kr-g.w .kr-tl,.kr-g.w .kr-gs{grid-column:2;grid-row:2;align-self:end;padding-bottom:6px}.kr-gal{max-width:560px}}'
+    '.kbd .kr-gs{flex-direction:row;align-items:center}.kbd .kr-in{flex:1 1 0;min-width:0;height:44px}.kbd .kr-pass{flex:none;padding:7px 4px;font-size:13px;max-width:96px;text-align:center}.kbd .kr-pass[style*=hidden]{display:none}.kbd .kr-g{gap:5px}',
+    '@container (min-aspect-ratio:11/10) and (min-width:600px){.kr-g.w{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,40%);grid-template-rows:auto minmax(0,1fr);column-gap:14px}.kr-g.w .kr-main{grid-column:1;grid-row:1/3}.kr-g.w .kr-hd{grid-column:2;grid-row:1;padding-top:8px}.kr-g.w .kr-tl,.kr-g.w .kr-gs{grid-column:2;grid-row:2;align-self:end;padding-bottom:6px}.kr-gal{max-width:560px}}'
   ].join('\n');
   function mark() { return '<svg viewBox="0 0 120 120"><rect x="14" y="16" width="78" height="86" rx="8" fill="#FFFDF8" stroke="#17302B" stroke-width="4"/><path d="M28 78c4-30 12-40 20-28s6 24 14 20 8-26 18-24" fill="none" stroke="#D8342F" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g transform="rotate(38 92 60)"><rect x="84" y="14" width="17" height="66" rx="3" fill="#E8B23A" stroke="#17302B" stroke-width="4"/><path d="M84 80h17l-8.500 18z" fill="#F2C9A5" stroke="#17302B" stroke-width="4" stroke-linejoin="round"/><rect x="84" y="14" width="17" height="11" fill="#D4607F" stroke="#17302B" stroke-width="4"/></g></svg>'; }
 
@@ -401,7 +414,7 @@
           x.card('pick|' + p.i + '|' + mine, function () {
             var tag = el('div', 'tr-tag', 'Kolo ' + (p.i + 1) + ' z ' + C.N), bar = el('div', 'kr-pt', [el('i')]);
             if (mine) return x.box([tag, el('h3', null, 'Co nakreslíš?'), el('div', 'kr-opts', E.o[p.i].map(function (w) { return el('button', { class: 'kr-o', 'data-w': String(w), text: C.W[w].w, onclick: function () { x.userAct({ t: 'pick', i: p.i, w: w }); } }); })), bar, el('div', 'tr-sm', 'Písmena ani číslice nekresli.')], ' pop');
-            return x.box([tag, x.svg(mark(), 'tr-mark'), el('h3', null, x.names[ot] + ' vybírá slovo'), el('p', null, 'Budeš hádat ty. Čím dřív, tím víc bodů.'), bar], ' pop');
+            return x.box([tag, x.svg(mark(), 'tr-mark'), el('h3', null, x.names[ot] + ' vybírá slovo'), el('p', null, 'Budeš hádat ty. Čím dřív, tím víc bodů.'), bar, G.TukKb ? G.TukKb.pill('Připravit klávesnici') : null], ' pop');
           });
           var bi = x.ov.querySelector('.kr-pt i'); if (bi) bi.style.transform = 'scaleX(' + left.toFixed(3) + ')';
         } else if (k === 'draw') {
